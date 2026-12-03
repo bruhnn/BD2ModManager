@@ -184,9 +184,7 @@ pub fn install_zip_mod(
         })?;
 
         if let Some(file_path) = file.enclosed_name() {
-            let path_str = file_path.to_string_lossy();
-
-            if !mod_root.is_empty() && !path_str.starts_with(&format!("{}/", mod_root)) {
+            if !mod_root.is_empty() && !file_path.starts_with(&mod_root) {
                 continue;
             }
 
