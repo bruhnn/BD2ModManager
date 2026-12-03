@@ -10,7 +10,7 @@ import { dirname } from '@tauri-apps/api/path'
 import { openUrl } from '../../utils/opener'
 import { open } from '@tauri-apps/plugin-dialog'
 
-import { useSettingsStore, type LocatedGame } from '../../stores/settings'
+import { useSettingsStore, type Language, type LocatedGame } from '../../stores/settings'
 import { useLoggingStore } from '../../stores/logging'
 import { globalModals } from '../../composables/useGlobalModals.ts'
 // import { useLocale } from '../../composables/useLocale.ts'
@@ -29,7 +29,7 @@ const {
     closeModal
 } = globalModals.welcome
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const loggingStore = useLoggingStore()
 const settingsStore = useSettingsStore()
 const { settings } = storeToRefs(settingsStore)
@@ -108,6 +108,20 @@ watch(isOpen, async (isVisible) => {
     }
 })
 
+const languages = [
+    { label: 'English', value: 'en_US' },
+    { label: '简体中文', value: 'zh_CN' },
+    { label: '繁體中文', value: 'zh_TW' },
+    { label: '日本語', value: 'ja_JP' },
+    { label: '한국어', value: 'ko_KR' },
+    { label: 'Português', value: 'pt_BR' },
+]
+
+async function handleLanguageSelected(language: string) {
+    await saveSettings({ language: language as Language })
+    errorMessage.value = null
+}
+
 const GITHUB_URL = 'https://github.com/bruhnn/BD2ModManager'
 const DISCORD_URL = 'https://discord.gg/B3Aqz6tDG2'
 // const KOFI_URL = 'https://ko-fi.com/bruhnn'
@@ -148,6 +162,23 @@ const DISCORD_URL = 'https://discord.gg/B3Aqz6tDG2'
                     <DiscordIcon class="w-4 h-4 fill-text-primary" />
                     {{ $t('app.modals.welcome.chips.discord') }}
                 </span>
+            </div>
+
+            <div class="flex flex-col gap-2">
+                <p class="text-sm font-medium text-text-primary">
+                    {{ $t('settingsTab.general.sections.application.language.label') }}
+                </p>
+                <div class="flex flex-wrap gap-x-4.5 gap-y-1">
+                    <button v-for="language in languages" :key="language.value" type="button"
+                        :lang="language.value.replace('_', '-')" :aria-pressed="locale === language.value"
+                        class="py-0.5 text-sm border-b-2 cursor-pointer transition-colors outline-none focus-visible:text-accent"
+                        :class="locale === language.value
+                            ? 'text-text-primary border-accent'
+                            : 'text-text-secondary border-transparent hover:text-text-primary'"
+                        @click="handleLanguageSelected(language.value)">
+                        {{ language.label }}
+                    </button>
+                </div>
             </div>
 
             <div class="flex flex-col gap-3">
