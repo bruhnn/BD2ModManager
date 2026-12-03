@@ -10,6 +10,16 @@ const { isOpen, closeModal } = globalModals.whatsNew
 
 const versions = [
     {
+        version: '4.4.1',
+        highlights: [],
+        changelog: [
+            'whatsNew.release441.zipInstall',
+            'whatsNew.release441.modSearch',
+            'whatsNew.release441.spineTrailingCommas',
+            'whatsNew.release441.newCharacters'
+        ]
+    },
+    {
         version: '4.4.0',
         highlights: [
             { title: 'whatsNew.release440.spineTitle', description: 'whatsNew.release440.spineDescription' },

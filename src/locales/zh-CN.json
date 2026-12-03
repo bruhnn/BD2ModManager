@@ -5,6 +5,12 @@
         "versionEnd": "{version} 版本结束",
         "changelog": "更新日志",
         "allReleases": "所有版本",
+        "release441": {
+            "zipInstall": "修复了在 Windows 上安装 ZIP 模组时提示文件或文件夹不存在的问题。",
+            "modSearch": "改进了模组搜索：可用任意语言搜索角色名称，并支持 character:、author: 和 mod: 筛选。",
+            "spineTrailingCommas": "修复了部分 JSON 文件带有多余逗号的 Spine 4.1 模组无法转换的问题（Issue #115）。",
+            "newCharacters": "新增 4 个角色。"
+        },
         "release440": {
             "linuxTitle": "Linux 支持（测试版）",
             "linuxDescription": "BD2ModManager 现在可以在 Linux 上以 AppImage 或 .deb 运行。设置保存在 ~/.config，模组保存在 ~/Games/BD2ModManager/mods。",

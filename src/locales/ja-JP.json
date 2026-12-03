@@ -5,6 +5,12 @@
         "versionEnd": "{version} の更新情報はここまで",
         "changelog": "変更履歴",
         "allReleases": "すべてのリリース",
+        "release441": {
+            "zipInstall": "WindowsでZIPファイルのMODをインストールすると、ファイルまたはフォルダーが存在しないというエラーで失敗する問題を修正しました。",
+            "modSearch": "MOD検索を改善しました。どの言語のキャラクター名でも検索でき、character:、author:、mod: で絞り込めます。",
+            "spineTrailingCommas": "JSONファイルに余分なカンマがある一部のSpine 4.1 MODを変換できない問題を修正しました（Issue #115）。",
+            "newCharacters": "新しいキャラクターを4人追加しました。"
+        },
         "release440": {
             "linuxTitle": "Linux対応（ベータ）",
             "linuxDescription": "BD2ModManagerがLinuxでAppImageまたは.debとして動作するようになりました。設定は ~/.config、MODは ~/Games/BD2ModManager/mods に保存します。",

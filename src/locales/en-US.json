@@ -5,6 +5,12 @@
         "versionEnd": "End of {version}",
         "changelog": "Changelog",
         "allReleases": "All releases",
+        "release441": {
+            "zipInstall": "Fixed mods in ZIP files failing to install on Windows with \"That file or folder doesn't exist\".",
+            "modSearch": "Improved the mod search: it finds character names in any language and accepts character:, author: and mod: filters.",
+            "spineTrailingCommas": "Fixed converting some Spine 4.1 mods whose JSON files have trailing commas (issue #115).",
+            "newCharacters": "Added 4 new characters."
+        },
         "release440": {
             "linuxTitle": "Linux support (beta)",
             "linuxDescription": "BD2ModManager now runs on Linux as an AppImage or .deb. It keeps its settings in ~/.config and mods in ~/Games/BD2ModManager/mods.",

@@ -5,6 +5,12 @@
         "versionEnd": "Fim da versão {version}",
         "changelog": "Alterações",
         "allReleases": "Todas as versões",
+        "release441": {
+            "zipInstall": "Corrigida a instalação de mods em arquivos ZIP no Windows, que falhava dizendo que o arquivo ou a pasta não existe.",
+            "modSearch": "Busca de mods melhorada: encontra nomes de personagens em qualquer idioma e aceita os filtros character:, author: e mod:.",
+            "spineTrailingCommas": "Corrigida a conversão de alguns mods do Spine 4.1 com vírgulas sobrando nos arquivos JSON (issue #115).",
+            "newCharacters": "Adicionados 4 novos personagens."
+        },
         "release440": {
             "linuxTitle": "Suporte a Linux (beta)",
             "linuxDescription": "O BD2ModManager agora funciona no Linux como AppImage ou .deb. Ele guarda as configurações em ~/.config e os mods em ~/Games/BD2ModManager/mods.",
