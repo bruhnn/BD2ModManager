@@ -1,5 +1,5 @@
 {
-    "version": "0.0.34",
+    "version": "0.0.35",
     "characters": [
         {
             "id": "000708",
@@ -7777,6 +7777,154 @@
                 "character_image": "illust_inven_char067203_230.png",
                 "skill_image": "illust_skill_char067203_230.png"
             }
+        },
+        {
+            "id": "003502",
+            "character": "Sacred Justia",
+            "costume": "Pure Santa",
+            "is_collab": false,
+            "cutscene": true,
+            "standing": true,
+            "dating_id": null,
+            "character_image": "illust_inven_char003502_231.png",
+            "skill_preview_image": "illust_skill_char003502_231.png",
+            "release_date": "2026-12-03",
+            "gender": "female",
+            "costume_id": "003502",
+            "character_id": 35,
+            "character_name": {
+                "en": "Sacred Justia",
+                "cn": "神圣悠丝缇亚",
+                "jp": "神聖ユースティア",
+                "tw": "神聖悠絲緹亞",
+                "kr": "신성 유스티아"
+            },
+            "costume_name": {
+                "en": "Pure Santa",
+                "cn": "纯白圣诞",
+                "jp": "ピュア・サンタ",
+                "tw": "純白聖誕",
+                "kr": "퓨어 산타"
+            },
+            "skin_type": "normal",
+            "grade": 5,
+            "element": "light",
+            "assets": {
+                "head_image": "icon_char003502_237.png",
+                "character_image": "illust_inven_char003502_231.png",
+                "skill_image": "illust_skill_char003502_231.png"
+            }
+        },
+        {
+            "id": "003694",
+            "character": "Olivier",
+            "costume": "Magical Winter",
+            "is_collab": false,
+            "cutscene": true,
+            "standing": true,
+            "dating_id": null,
+            "character_image": "illust_inven_char003694_234.png",
+            "skill_preview_image": "illust_skill_char003694_234.png",
+            "release_date": "2026-12-03",
+            "gender": "female",
+            "costume_id": "003694",
+            "character_id": 36,
+            "character_name": {
+                "en": "Olivier",
+                "cn": "奥利维耶",
+                "jp": "オリビエ",
+                "tw": "奧利維爾",
+                "kr": "올리비에"
+            },
+            "costume_name": {
+                "en": "Magical Winter",
+                "cn": "魔法冬日",
+                "jp": "マジカル・ウィンター",
+                "tw": "魔法冬日",
+                "kr": "매지컬 윈터"
+            },
+            "skin_type": "special",
+            "grade": 5,
+            "element": "light",
+            "assets": {
+                "head_image": "icon_char003694_240.png",
+                "character_image": "illust_inven_char003694_234.png",
+                "skill_image": "illust_skill_char003694_234.png"
+            }
+        },
+        {
+            "id": "067592",
+            "character": "Luvencia",
+            "costume": "Override Santa",
+            "is_collab": false,
+            "cutscene": true,
+            "standing": true,
+            "dating_id": "23",
+            "character_image": "illust_inven_char067592_233.png",
+            "skill_preview_image": "illust_skill_char067592_233.png",
+            "release_date": "2026-12-03",
+            "gender": "female",
+            "costume_id": "067592",
+            "character_id": 675,
+            "character_name": {
+                "en": "Luvencia",
+                "cn": "卢班希亚",
+                "jp": "ルベンシア",
+                "tw": "盧班希亞",
+                "kr": "루벤시아"
+            },
+            "costume_name": {
+                "en": "Override Santa",
+                "cn": "逾矩圣诞",
+                "jp": "オーバーライド・サンタ",
+                "tw": "疾馳聖誕",
+                "kr": "오버라이드 산타"
+            },
+            "skin_type": "prestige",
+            "grade": 5,
+            "element": "dark",
+            "assets": {
+                "head_image": "icon_char067592_239.png",
+                "character_image": "illust_inven_char067592_233.png",
+                "skill_image": "illust_skill_char067592_233.png"
+            }
+        },
+        {
+            "id": "067804",
+            "character": "Mamonir",
+            "costume": "Miracle Santa",
+            "is_collab": false,
+            "cutscene": true,
+            "standing": true,
+            "dating_id": null,
+            "character_image": "illust_inven_char067804_232.png",
+            "skill_preview_image": "illust_skill_char067804_232.png",
+            "release_date": "2026-12-03",
+            "gender": "female",
+            "costume_id": "067804",
+            "character_id": 678,
+            "character_name": {
+                "en": "Mamonir",
+                "cn": "马莫尼勒",
+                "jp": "マモニル",
+                "tw": "馬莫尼勒",
+                "kr": "마모니르"
+            },
+            "costume_name": {
+                "en": "Miracle Santa",
+                "cn": "奇迹圣诞",
+                "jp": "ミラクル・サンタ",
+                "tw": "奇蹟聖誕",
+                "kr": "미라클 산타"
+            },
+            "skin_type": "normal",
+            "grade": 5,
+            "element": "water",
+            "assets": {
+                "head_image": "icon_char067804_238.png",
+                "character_image": "illust_inven_char067804_232.png",
+                "skill_image": "illust_skill_char067804_232.png"
+            }
         }
     ],
     "dating": {
@@ -7801,6 +7949,7 @@
         "19": "067104",
         "20": "061302",
         "21": "065193",
-        "22": "067902"
+        "22": "067902",
+        "23": "067592"
     }
 }
