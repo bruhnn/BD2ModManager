@@ -56,6 +56,18 @@ pub enum AppError {
     #[cfg_attr(windows, allow(dead_code))]
     #[error("Launching without mods is not supported on this system yet")]
     LaunchWithoutModsUnsupported,
+    #[cfg_attr(windows, allow(dead_code))]
+    #[error("No Wine or Proton runner is set")]
+    RunnerNotSet,
+    #[cfg_attr(windows, allow(dead_code))]
+    #[error("Runner not found at '{path}'")]
+    RunnerNotFound { path: String },
+    #[cfg_attr(windows, allow(dead_code))]
+    #[error("No Wine prefix is set")]
+    PrefixNotSet,
+    #[cfg_attr(windows, allow(dead_code))]
+    #[error("umu-run was not found in PATH")]
+    UmuNotFound,
     #[error("Failed to launch the game: {reason}")]
     GameLaunchFailed { reason: String },
     #[error("Failed to move mods: {mods}")]
@@ -110,6 +122,10 @@ impl serde::Serialize for AppError {
             AppError::GameExecutableNotFound { .. }
             | AppError::GameLauncherNotFound
             | AppError::LaunchWithoutModsUnsupported
+            | AppError::RunnerNotSet
+            | AppError::RunnerNotFound { .. }
+            | AppError::PrefixNotSet
+            | AppError::UmuNotFound
             | AppError::GameLaunchFailed { .. }
             | AppError::ModsMoveFailed { .. }
             | AppError::SyncDisabledInGameFolder
@@ -133,6 +149,10 @@ impl serde::Serialize for AppError {
             AppError::GameExecutableNotFound { .. } => "GameExecutableNotFound".to_string(),
             AppError::GameLauncherNotFound => "GameLauncherNotFound".to_string(),
             AppError::LaunchWithoutModsUnsupported => "LaunchWithoutModsUnsupported".to_string(),
+            AppError::RunnerNotSet => "RunnerNotSet".to_string(),
+            AppError::RunnerNotFound { .. } => "RunnerNotFound".to_string(),
+            AppError::PrefixNotSet => "PrefixNotSet".to_string(),
+            AppError::UmuNotFound => "UmuNotFound".to_string(),
             AppError::GameLaunchFailed { .. } => "GameLaunchFailed".to_string(),
             AppError::ModsMoveFailed { .. } => "ModsMoveFailed".to_string(),
             AppError::SyncDisabledInGameFolder => "SyncDisabledInGameFolder".to_string(),
@@ -156,6 +176,8 @@ impl serde::Serialize for AppError {
             AppError::GameExecutableNotFound { path } => serde_json::json!({ "path": path }),
             AppError::GameLauncherNotFound => serde_json::Value::Null,
             AppError::LaunchWithoutModsUnsupported => serde_json::Value::Null,
+            AppError::RunnerNotSet | AppError::PrefixNotSet | AppError::UmuNotFound => serde_json::Value::Null,
+            AppError::RunnerNotFound { path } => serde_json::json!({ "path": path }),
             AppError::GameLaunchFailed { reason } => serde_json::json!({ "reason": reason }),
             AppError::ModsMoveFailed { mods } => serde_json::json!({ "mods": mods }),
             AppError::SyncDisabledInGameFolder => serde_json::Value::Null,

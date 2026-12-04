@@ -26,6 +26,12 @@ pub fn ensure_bepinex_override(game_dir: &Path, prefix: Option<&Path>) {
     }
 }
 
+/// whether user.reg already has the override; None if the prefix has no user.reg yet
+pub fn has_bepinex_override(prefix: &Path) -> Option<bool> {
+    let text = fs::read_to_string(wine_prefix(prefix).join("user.reg")).ok()?;
+    Some(with_override(&text, "winhttp", "native,builtin").is_none())
+}
+
 pub fn is_prefix(path: &Path) -> bool {
     path.join("drive_c").is_dir() && path.join("user.reg").is_file()
 }
