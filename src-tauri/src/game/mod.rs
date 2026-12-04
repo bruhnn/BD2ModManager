@@ -1,3 +1,4 @@
+pub mod diagnostics;
 pub mod game;
 pub mod installer;
 pub mod launchers;

@@ -1,7 +1,7 @@
 use std::{fs, path::PathBuf};
 #[cfg(not(windows))]
 use std::path::Path;
-use crate::{game::{game::{self, VersionResult}, installer::{self, is_bdx_archive, is_bepinex_archive, is_configmanager_archive}, locate::{self, LocatedGame}}, utils::path::get_characters_path};
+use crate::{game::{diagnostics, game::{self, VersionResult}, installer::{self, is_bdx_archive, is_bepinex_archive, is_configmanager_archive}, locate::{self, LocatedGame}}, utils::path::get_characters_path};
 #[cfg(not(windows))]
 use crate::{config::LaunchMode, game::{launchers::{self, custom}, runners, wine}};
 #[cfg(not(windows))]
@@ -199,6 +199,72 @@ fn game_prefix(launch: &crate::config::LinuxLaunchConfig, game_path: &Path) -> O
     } else {
         launchers::entry_for(game_path).and_then(|entry| entry.prefix)
     }
+}
+
+/// the end of BepInEx/LogOutput.log, None when BepInEx never wrote it
+#[tauri::command]
+pub fn read_bepinex_log(state: tauri::State<AppState>) -> Result<Option<diagnostics::BepInExLog>, AppError> {
+    let Some(game_path) = get_game_path(&state) else {
+        return Ok(None);
+    };
+    diagnostics::read_bepinex_log(&game_path).map_err(|e| AppError::Unknown(e.to_string()))
+}
+
+#[tauri::command]
+pub async fn run_diagnostics(state: tauri::State<'_, AppState>) -> Result<Vec<diagnostics::Check>, AppError> {
+    let (game_path, use_game_folder_as_staging, launch) = {
+        let config = state.config.lock().unwrap();
+        (
+            config.game_directory.as_ref().map(PathBuf::from),
+            config.use_game_folder_as_staging,
+            config.linux_launch.clone(),
+        )
+    };
+
+    tokio::task::spawn_blocking(move || {
+        #[cfg(windows)]
+        let winhttp = { let _ = launch; None };
+        #[cfg(not(windows))]
+        let winhttp = Some(match &game_path {
+            _ if launch.mode == LaunchMode::Manual => diagnostics::WinhttpOverride::SetAtLaunch,
+            Some(game_path) => match game_prefix(&launch, game_path) {
+                Some(prefix) => diagnostics::WinhttpOverride::Prefix {
+                    set: wine::has_bepinex_override(&prefix),
+                    prefix,
+                },
+                None => diagnostics::WinhttpOverride::UnknownPrefix,
+            },
+            None => diagnostics::WinhttpOverride::UnknownPrefix,
+        });
+
+        let options = diagnostics::Options { use_game_folder_as_staging, winhttp };
+        diagnostics::run(game_path.as_deref(), &options)
+    })
+    .await
+    .map_err(|e| AppError::Unknown(e.to_string()))
+}
+
+/// add the winhttp override to the game's prefix, the fix offered by the diagnostics
+#[cfg(not(windows))]
+#[tauri::command]
+pub fn fix_winhttp_override(state: tauri::State<AppState>) -> Result<(), AppError> {
+    let (game_path, launch) = {
+        let config = state.config.lock().unwrap();
+        (config.game_directory.as_ref().map(PathBuf::from), config.linux_launch.clone())
+    };
+    let game_path = game_path.ok_or(AppError::GameDirectoryNotSet)?;
+    let prefix = game_prefix(&launch, &game_path).ok_or(AppError::PrefixNotSet)?;
+    wine::ensure_bepinex_override(&game_path, Some(&prefix));
+    match wine::has_bepinex_override(&prefix) {
+        Some(true) => Ok(()),
+        _ => Err(AppError::Unknown(format!("couldn't write the override to {:?}", prefix))),
+    }
+}
+
+#[cfg(windows)]
+#[tauri::command]
+pub fn fix_winhttp_override() -> Result<(), AppError> {
+    Err(AppError::Unknown("only on Linux".into()))
 }
 
 /// Wine and Proton builds found on the system

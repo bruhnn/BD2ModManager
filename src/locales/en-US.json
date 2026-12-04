@@ -1007,6 +1007,96 @@
             "VersionMismatch": "Installed outside BD2ModManager",
             "PluginsInstalled": "Remove other plugins first",
             "NotInstalled": "Not installed."
+        },
+        "views": {
+            "manager": "Manager",
+            "bepinexLog": "BepInEx log",
+            "diagnostics": "Diagnostics"
+        },
+        "bepinexLog": {
+            "notFound": "BepInEx/LogOutput.log doesn't exist yet: BepInEx hasn't started. Launch the game once, then refresh.",
+            "lastWritten": "Last written {date}",
+            "truncated": "Only the end of the file is shown.",
+            "empty": "No lines match this filter.",
+            "filters": {
+                "all": "All",
+                "browndustx": "BrownDustX",
+                "problems": "Warnings and errors"
+            },
+            "open": "Open the file"
+        },
+        "diagnostics": {
+            "run": "Check again",
+            "fix": "Fix",
+            "fixed": "The winhttp override was added to the prefix.",
+            "intro": "Checks why BepInEx or BrownDustX might not load. Launch the game once after installing so the BepInEx log can be checked too.",
+            "checks": {
+                "gameDirectory": {
+                    "label": "Game folder",
+                    "ok": "{detail}",
+                    "error": "The game folder is not set, or BrownDust II.exe isn't in it."
+                },
+                "bepinex": {
+                    "label": "BepInEx",
+                    "ok": "BepInEx is installed.",
+                    "error": "BepInEx/core was not found. Install BepInEx."
+                },
+                "doorstopDll": {
+                    "label": "Doorstop (winhttp.dll)",
+                    "ok": "winhttp.dll is in the game folder.",
+                    "error": "winhttp.dll is missing from the game folder, so BepInEx can't start. Reinstall BepInEx."
+                },
+                "doorstopConfig": {
+                    "label": "Doorstop config",
+                    "ok": "doorstop_config.ini is valid.",
+                    "error": "doorstop_config.ini is missing. Reinstall BepInEx."
+                },
+                "doorstopDisabled": {
+                    "label": "Doorstop config",
+                    "error": "Doorstop is turned off: set enabled = true in doorstop_config.ini."
+                },
+                "doorstopTarget": {
+                    "label": "Doorstop config",
+                    "error": "doorstop_config.ini points to {detail}, which doesn't exist. Reinstall BepInEx."
+                },
+                "browndustx": {
+                    "label": "BrownDustX",
+                    "ok": "BrownDustX is installed.",
+                    "error": "BrownDustX is not installed."
+                },
+                "modsSynced": {
+                    "label": "Synced mods",
+                    "ok": "The BD2MM folder is in BrownDustX/mods.",
+                    "warn": "Mods were never synced: BrownDustX/mods/BD2MM doesn't exist."
+                },
+                "modsOutdated": {
+                    "label": "Synced mods",
+                    "warn": "Some changes aren't synced yet."
+                },
+                "winhttpOverride": {
+                    "label": "Wine override (winhttp)",
+                    "ok": "winhttp is set to native,builtin ({detail}).",
+                    "error": "Wine uses its own winhttp.dll in {detail}, so BepInEx doesn't start.",
+                    "skip": "No Wine prefix was found for this game folder, so the override can't be checked."
+                },
+                "bepinexLog": {
+                    "label": "BepInEx log",
+                    "ok": "BepInEx has started (LogOutput.log found).",
+                    "warn": "LogOutput.log doesn't exist: BepInEx has never started. Launch the game once. If it's still missing, Doorstop isn't loaded.",
+                    "skip": "Install BepInEx first.",
+                    "error": "Couldn't read LogOutput.log: {detail}"
+                },
+                "browndustxLoaded": {
+                    "label": "BrownDustX loaded",
+                    "ok": "BrownDustX was loaded the last time the game started.",
+                    "error": "BrownDustX wasn't loaded the last time the game started. See the BepInEx log."
+                },
+                "logErrors": {
+                    "label": "Errors in the log",
+                    "ok": "No errors in the last BepInEx log.",
+                    "warn": "{detail} error(s) in the last BepInEx log. See the BepInEx log."
+                }
+            }
         }
     },
     "settingsTab": {
