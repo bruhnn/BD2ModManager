@@ -238,6 +238,8 @@ pub fn run() {
             game::commands::validate_game_path,
             game::commands::validate_staging_path,
             game::commands::launch_game,
+            game::commands::list_runners,
+            game::commands::preview_launch_command,
             game::commands::get_game_version,
             game::commands::get_browndustx_version,
             game::commands::get_bepinex_version,

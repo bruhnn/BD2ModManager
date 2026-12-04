@@ -1,16 +1,20 @@
 <script setup lang="ts">
 import { Tab, TabGroup, TabList, TabPanels } from '@headlessui/vue';
-import { CircleArrowUp, FlaskConical, Monitor, Settings } from '@lucide/vue';
+import { CircleArrowUp, FlaskConical, Monitor, Settings, Wine } from '@lucide/vue';
 import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import GeneralTab from './tabs/GeneralTab.vue';
 import InterfaceTab from './tabs/InterfaceTab.vue';
 import UpdateTab from './tabs/UpdateTab.vue';
 import ExperimentalTab from './tabs/ExperimentalTab.vue';
+import LinuxTab from './tabs/LinuxTab.vue';
 import { useDev } from '../../composables/useDev.ts';
 
 
 const { t } = useI18n()
+
+// the Wine / Proton tab only makes sense where the game runs through Wine
+const isLinux = navigator.userAgent.includes('Linux')
 
 const tabs = computed(() => [{
     label: t(`settingsTab.general.label`),
@@ -24,7 +28,11 @@ const tabs = computed(() => [{
     label: t('settingsTab.updates.label'),
     value: 'updates',
     icon: CircleArrowUp
-}, {
+}, ...(isLinux ? [{
+    label: t('settingsTab.linux.label'),
+    value: 'linux',
+    icon: Wine
+}] : []), {
     label: t('settingsTab.experimental.label'),
     value: 'experimental',
     icon: FlaskConical
@@ -84,6 +92,7 @@ onMounted(() => {
                 <GeneralTab />
                 <InterfaceTab />
                 <UpdateTab />
+                <LinuxTab v-if="isLinux" />
                 <ExperimentalTab />
             </TabPanels>
         </TabGroup>

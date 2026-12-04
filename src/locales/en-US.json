@@ -1249,6 +1249,63 @@
                 }
             }
         },
+        "linux": {
+            "label": "Wine / Proton",
+            "sections": {
+                "mode": {
+                    "title": "Launch mode",
+                    "description": "How the game is started when you press Launch.",
+                    "auto": {
+                        "label": "Auto",
+                        "description": "Through the launcher that installed the game (Lutris, Heroic, Bottles, Faugus, Steam), or the system Wine in the prefix that contains the game."
+                    },
+                    "manual": {
+                        "label": "Manual",
+                        "description": "With the Wine or Proton runner and the prefix chosen below. Launching without mods also works in this mode."
+                    }
+                },
+                "runner": {
+                    "title": "Runner",
+                    "type": "Type",
+                    "detected": "Detected",
+                    "detectedPlaceholder": "Choose a detected runner",
+                    "noneDetected": "No runner found",
+                    "path": "Path",
+                    "wineHint": "A wine binary, a Wine build folder or a command name. Empty uses wine from PATH.",
+                    "protonHint": "The Proton folder (the one containing the proton script).",
+                    "umuProtonHint": "The Proton folder. Empty lets umu download and use UMU-Proton.",
+                    "useUmu": {
+                        "label": "Use umu-launcher",
+                        "description": "Recommended for Proton outside Steam: umu-run sets up the Steam Runtime the way Steam does."
+                    },
+                    "umuMissing": "umu-run was not found in PATH.",
+                    "refresh": "Search again"
+                },
+                "prefix": {
+                    "title": "Prefix",
+                    "label": "Wine prefix",
+                    "wineHint": "Empty uses ~/.wine.",
+                    "protonHint": "The compatdata folder (or its pfx folder). It is created on the first launch."
+                },
+                "advanced": {
+                    "title": "Advanced",
+                    "wrapper": {
+                        "label": "Wrapper command",
+                        "placeholder": "gamemoderun mangohud"
+                    },
+                    "env": {
+                        "label": "Environment variables",
+                        "key": "Name",
+                        "value": "Value",
+                        "add": "Add variable"
+                    }
+                },
+                "preview": {
+                    "title": "Command",
+                    "description": "What will run when you press Launch. The game output is written to game.log in the logs folder."
+                }
+            }
+        },
         "experimental": {
             "label": "Experimental",
             "sections": {
@@ -1318,13 +1375,17 @@
             "SyncMethodInvalid": "Invalid sync method: {method}",
             "GameRunning": "The game is already running.",
             "GameExecutableNotFound": "The game executable was not found at \"{path}\".",
-            "GameLauncherNotFound": "No launcher was found for this game folder. Launch the game from your launcher.",
-            "LaunchWithoutModsUnsupported": "Launching without mods is not supported on this system yet.",
+            "GameLauncherNotFound": "No launcher was found for this game folder. Launch the game from your launcher, or set a Wine/Proton runner in Settings › Wine / Proton.",
+            "LaunchWithoutModsUnsupported": "Launching without mods needs the manual mode. Set a Wine/Proton runner in Settings › Wine / Proton.",
             "GameLaunchFailed": "Failed to launch the game: {reason}",
             "BackupDirectoryInvalid": "The backup folder “{path}” can't be inside your mods folder or BrownDustX/mods. Choose another folder.",
             "ModsMoveFailed": "Could not move these mods: {mods}. A mod with the same name may already exist in the destination folder, or the folder is in use.",
             "SyncDisabledInGameFolder": "Sync is not available while the game folder is used as staging.",
-            "Unknown": "An unexpected error occurred. Check logs for more details."
+            "Unknown": "An unexpected error occurred. Check logs for more details.",
+            "RunnerNotSet": "No Wine or Proton runner is set. Choose one in Settings › Wine / Proton.",
+            "RunnerNotFound": "No Wine or Proton runner was found at \"{path}\".",
+            "PrefixNotSet": "No Wine prefix is set. Choose one in Settings › Wine / Proton.",
+            "UmuNotFound": "umu-run was not found. Install umu-launcher, or turn off \"Use umu-launcher\"."
         },
         "Io": {
             "NotFound": "That file or folder doesn't exist.",

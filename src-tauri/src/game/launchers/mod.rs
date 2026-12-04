@@ -5,6 +5,8 @@ use serde::Serialize;
 #[cfg(not(windows))]
 mod bottles;
 #[cfg(not(windows))]
+pub mod custom;
+#[cfg(not(windows))]
 mod faugus;
 #[cfg(not(windows))]
 mod heroic;
@@ -122,7 +124,7 @@ mod linux {
         launcher.launch(entry)
     }
 
-    pub(super) fn flatpak_dir(app_id: &str, kind: &str) -> Option<PathBuf> {
+    pub(crate) fn flatpak_dir(app_id: &str, kind: &str) -> Option<PathBuf> {
         dirs::home_dir().map(|home| home.join(".var/app").join(app_id).join(kind))
     }
 
