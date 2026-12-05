@@ -4,9 +4,10 @@ use semver::Version;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use tauri::{AppHandle, ipc::Channel};
+use reqwest::{header::{CONTENT_RANGE, RANGE}, StatusCode};
 use tokio::io::AsyncWriteExt;
 
-use crate::{errors::AppError, previewer::{loader::{get_current_preview_version, set_preview_version}, manifest::{PreviewManifest, verify_manifest}}, supporter::status::SupporterState, utils::{commands::get_machine_id, path::get_previews_dir}};
+use crate::{errors::AppError, previewer::{loader::{get_current_preview_version, set_preview_version}, manifest::{PreviewManifest, verify_manifest}}, supporter::status::SupporterState, utils::{commands::get_machine_id, path::{get_preview_downloads_dir, get_previews_dir}}};
 
 const RELEASES_URL: &str = "https://shy-waterfall-2797.bruhnn.workers.dev/v2/preview";
 // const DOWNLOAD_URL : &str = "https://shy-waterfall-2797.bruhnn.workers.dev/v2/preview/1.7.0/preview.zip";
@@ -151,48 +152,92 @@ async fn download_zip(
         .build()
         .map_err(|error| unknown(error.to_string()))?;
 
-    let mut request = client
-        .get(&preview.url)
-        .header("X-Machine-ID", &machine_id)
-        .header("X-Manager-Version", app_handle.package_info().version.to_string());
-    if let Some(token) = &token {
-        request = request.bearer_auth(token);
+    let mut downloaded = tokio::fs::metadata(path).await.map(|metadata| metadata.len()).unwrap_or(0);
+
+    let mut response = loop {
+        let mut request = client
+            .get(&preview.url)
+            .header("X-Machine-ID", &machine_id)
+            .header("X-Manager-Version", app_handle.package_info().version.to_string());
+        if let Some(token) = &token {
+            request = request.bearer_auth(token);
+        }
+        if downloaded > 0 {
+            request = request.header(RANGE, format!("bytes={downloaded}-"));
+        }
+
+        let response = request
+            .send()
+            .await
+            .map_err(|error| unknown(format!("preview download failed: {error}")))?;
+
+        if response.status() == StatusCode::RANGE_NOT_SATISFIABLE && downloaded > 0 {
+            let _ = tokio::fs::remove_file(path).await;
+            downloaded = 0;
+            continue;
+        }
+
+        break response
+            .error_for_status()
+            .map_err(|error| unknown(format!("preview download failed: {error}")))?;
+    };
+
+    let resumed = response.status() == StatusCode::PARTIAL_CONTENT;
+    if resumed {
+        let expected_range = format!("bytes {downloaded}-");
+        let range_matches = response
+            .headers()
+            .get(CONTENT_RANGE)
+            .and_then(|value| value.to_str().ok())
+            .is_some_and(|value| value.starts_with(&expected_range));
+        if !range_matches {
+            let _ = tokio::fs::remove_file(path).await;
+            return Err(unknown("the server sent the wrong part of the preview"));
+        }
+    } else {
+        downloaded = 0;
     }
 
-    let mut response = request
-        .send()
-        .await
-        .and_then(|response| response.error_for_status())
-        .map_err(|error| unknown(format!("preview download failed: {error}")))?;
-
     let _ = on_event.send(ModPreviewDownloadEvent::Started {
-        total_size: response.content_length(),
+        total_size: response.content_length().map(|length| length + downloaded),
         version_available: preview.version.clone(),
     });
 
-    let mut file = tokio::fs::File::create(path)
-        .await
-        .map_err(|error| unknown(format!("could not create {}: {error}", path.display())))?;
-    let mut hash = Sha256::new();
-
-    while let Some(chunk) = response
-        .chunk()
-        .await
-        .map_err(|error| unknown(format!("preview download failed: {error}")))?
-    {
-        file.write_all(&chunk)
+    let mut file = if resumed {
+        let _ = on_event.send(ModPreviewDownloadEvent::Progress { chunk_length: downloaded as usize });
+        tokio::fs::OpenOptions::new()
+            .append(true)
+            .open(path)
             .await
-            .map_err(|error| unknown(format!("could not write {}: {error}", path.display())))?;
-        hash.update(&chunk);
-        let _ = on_event.send(ModPreviewDownloadEvent::Progress { chunk_length: chunk.len() });
+            .map_err(|error| unknown(format!("could not open {}: {error}", path.display())))?
+    } else {
+        tokio::fs::File::create(path)
+            .await
+            .map_err(|error| unknown(format!("could not create {}: {error}", path.display())))?
+    };
+
+    let streamed = async {
+        while let Some(chunk) = response
+            .chunk()
+            .await
+            .map_err(|error| unknown(format!("preview download failed: {error}")))?
+        {
+            file.write_all(&chunk)
+                .await
+                .map_err(|error| unknown(format!("could not write {}: {error}", path.display())))?;
+            let _ = on_event.send(ModPreviewDownloadEvent::Progress { chunk_length: chunk.len() });
+        }
+        Ok::<_, AppError>(())
     }
+    .await;
 
     file.flush()
         .await
         .map_err(|error| unknown(format!("could not write {}: {error}", path.display())))?;
     drop(file);
+    streamed?;
 
-    if !hex::encode(hash.finalize()).eq_ignore_ascii_case(expected_sha256) {
+    if !zip_matches(path, expected_sha256).await? {
         let _ = tokio::fs::remove_file(path).await;
         return Err(unknown("the downloaded preview does not match its signed hash"));
     }
@@ -281,7 +326,11 @@ pub async fn download_update(
 
     let preview_path = previews_root.join(&manifest.version);
     let staging = previews_root.join(format!("{}.extracting", manifest.version));
-    let download_path = previews_root.join(format!("preview-{}.zip.download", manifest.version));
+    let downloads_root = get_preview_downloads_dir(app_handle).ok_or_else(|| unknown("could not resolve the preview download folder"))?;
+    tokio::fs::create_dir_all(&downloads_root)
+        .await
+        .map_err(|error| unknown(format!("could not create {}: {error}", downloads_root.display())))?;
+    let download_path = downloads_root.join(format!("{}.zip.download", manifest.zip_sha256));
 
     if !zip_matches(&download_path, &manifest.zip_sha256).await? {
         download_zip(app_handle, supporter_state, &preview_metadata, &download_path, &manifest.zip_sha256, &on_event).await?;
@@ -310,7 +359,7 @@ pub async fn download_update(
     tokio::fs::rename(&staging, &preview_path)
         .await
         .map_err(|error| unknown(format!("could not install the preview: {error}")))?;
-    let _ = tokio::fs::remove_file(&download_path).await;
+    let _ = tokio::fs::remove_dir_all(&downloads_root).await;
 
     if let Ok(version) = Version::parse(&manifest.version) {
         set_preview_version(version);
