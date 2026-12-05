@@ -48,7 +48,7 @@ const reject = () => {
                 <span v-else></span>
                 <span class="shrink-0">
                   <X @click="reject"
-                    class="text-text-primary hover:text-accent-hover! w-[1.5em] h-[1.5em] transition-colors cursor-pointer" />
+                    class="text-text-primary size-5 hover:text-accent! cursor-pointer" />
                 </span>
               </div>
 

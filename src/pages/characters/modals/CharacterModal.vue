@@ -159,9 +159,9 @@ const charName = computed(() => {
                         </div>
 
                         <button @click="show = false"
-                            class="text-text-secondary cursor-pointer hover:text-text-primary transition-colors p-1 rounded-sm hover:bg-state-hover"
+                            class="shrink-0 text-text-primary hover:text-accent cursor-pointer"
                             :aria-label="$t('common.actions.close')">
-                            <X class="w-4 h-4" />
+                            <X class="size-5" />
                         </button>
                     </div>
 

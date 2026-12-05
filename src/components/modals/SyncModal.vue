@@ -160,10 +160,9 @@ const {isDev} = useDev()
           @click="sM()">
           <RefreshCcw class="w-4 h-4" />
         </button>
-        <button class="shrink-0 flex items-center justify-center p-1 rounded-full
-                 text-text-secondary hover:text-text-primary hover:bg-state-hover transition-colors cursor-pointer"
-          @click="closeModal">
-          <X class="w-4 h-4" />
+        <button class="shrink-0 text-text-primary hover:text-accent cursor-pointer"
+          :aria-label="t('common.actions.close')" @click="closeModal">
+          <X class="size-5" />
         </button>
       </div>
     </template>
