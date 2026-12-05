@@ -184,7 +184,7 @@ async fn download_missing_assets(
     for (character_id, must_download_standing, must_download_head) in
         characters_w_missing_assets.iter()
     {
-        info!("Downloading missing assets for {character_id}; standing: {must_download_standing}, head: {must_download_head}");
+        debug!("Downloading missing assets for {character_id}; standing: {must_download_standing}, head: {must_download_head}");
 
         if *must_download_standing {
             let standing_url = format!("{}{}.png", STANDING_ASSETS_BASE_URL, character_id);

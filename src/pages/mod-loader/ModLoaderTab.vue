@@ -1,4 +1,5 @@
 ﻿<script setup lang="ts">
+import { isOverPreviewPanel } from '../../utils/previewPanel';
 import { RefreshCcw, AlertTriangle, TriangleAlert } from '@lucide/vue';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -150,7 +151,9 @@ async function uninstallComponent(command: string, confirmKey: string, scope: Lo
 const unlistenDragDrop = ref<(() => void) | null>(null)
 
 async function setupDragAndDrop() {
-    unlistenDragDrop.value = await listen<{ paths: string[] }>("tauri://drag-drop", async (event) => {
+    unlistenDragDrop.value = await listen<{ paths: string[]; position: { x: number; y: number } }>("tauri://drag-drop", async (event) => {
+        if (isOverPreviewPanel(event.payload?.position)) return
+
         for (const path of event.payload?.paths as string[]) {
             const lower = path.toLowerCase()
             if (!lower.endsWith('.zip') && !lower.endsWith('.rar') && !lower.endsWith('.7z')) {

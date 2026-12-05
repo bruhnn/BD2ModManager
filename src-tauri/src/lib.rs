@@ -1,10 +1,10 @@
+use log::warn;
 use percent_encoding::percent_decode_str;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 use tauri::{http, Manager};
 
 mod state;
-mod ipc;
 
 pub mod config;
 pub mod errors;
@@ -16,6 +16,8 @@ pub mod profiles;
 pub mod updater;
 pub mod themes;
 pub mod utils;
+pub mod supporter;
+pub mod previewer;
 
 pub use state::AppState;
 
@@ -35,18 +37,22 @@ use crate::utils::path::{get_default_profiles_dir, get_default_staging_dir};
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    let context: tauri::Context = tauri::generate_context!();
+    let mut context: tauri::Context = tauri::generate_context!();
+    previewer::loader::set_preview_assets(&mut context);
+
     let bundle_id = context.config().identifier.clone();
     if let Some(data_dir) = dirs::data_local_dir() {
         let logs_dir = data_dir.join(&bundle_id).join("logs");
         rotate_logs(&logs_dir);
     }
 
+    let verbose_logs = std::env::var_os("BD2MM_VERBOSE_LOGS").is_some();
+
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
-            let _ = app.get_webview_window("main")
-            .expect("no main window")
-            .set_focus();
+            if let Some(window) = app.get_webview_window("main") {
+                let _ = window.set_focus();
+            }
         }))
         .register_uri_scheme_protocol("bd2assets", |ctx, request| {
             // standing/065001,065002
@@ -85,6 +91,7 @@ pub fn run() {
         .plugin(tauri_plugin_os::init())
         .plugin(tauri_plugin_shell::init())
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_fs::init())
         .plugin(tauri_plugin_store::Builder::new().build())
         .plugin(tauri_plugin_window_state::Builder::new().build())
         .plugin(
@@ -101,10 +108,16 @@ pub fn run() {
                         },
                     ),
                 ])
-                .filter(|metadata| {
+                .filter(move |metadata| {
+                    let target = metadata.target();
+                    let noisy = matches!(
+                        target,
+                        "reqwest::connect" | "bd2modmanager_lib::mods::discover" | "bd2modmanager_lib::utils::misc" | "bd2modmanager_lib::updater::game_data"
+                    ) || target.starts_with("tauri_plugin_updater");
                     !(cfg!(debug_assertions)
-                        && metadata.target() == "reqwest::connect"
-                        && metadata.level() <= log::Level::Debug)
+                        && !verbose_logs
+                        && noisy
+                        && metadata.level() >= log::Level::Debug)
                 })
                 .max_file_size(10_000_000) // 10mb
                 .level(log::LevelFilter::Debug)
@@ -195,17 +208,28 @@ pub fn run() {
             }
 
             app.manage(app_state);
-            app.manage(ipc::PreviewIpc::default());
             app.manage(PendingUpdate(std::sync::Mutex::new(None)));
+            app.manage(previewer::commands::PreviewQueue::default());
+            app.manage(supporter::status::SupporterState(std::sync::Mutex::new(
+                supporter::status::load_supporter_status(&app_handle)
+            )));
+
+            previewer::loader::choose_preview(&app_handle);
 
             // move data to appdata
             data::move_data_to_appdata(&app_handle).expect("Failed to move data to appdata");
 
+            let handle = app_handle.clone();
+            tauri::async_runtime::spawn(async move {
+                let state = handle.state::<supporter::status::SupporterState>();
+                if let Err(err) = supporter::commands::refresh_supporter_status(&handle, &state).await {
+                    warn!("supporter check failed: {err}");
+                }
+            });
+
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
-            ipc::start_preview_ipc,
-            ipc::publish_preview_mods,
             // mods
             mods::commands::discover_mods,
             mods::commands::get_mods,
@@ -276,7 +300,29 @@ pub fn run() {
             utils::commands::get_user_locale,
             utils::commands::open_external,
             utils::commands::get_logs_directory,
-        ])
-        .run(tauri::generate_context!())
+            utils::commands::get_machine_id,
+
+            supporter::commands::get_supporter_status,
+            supporter::commands::check_supporter_status,
+            supporter::commands::redeem_supporter_code,
+
+            // previewer v2
+            previewer::commands::get_preview_path,
+            previewer::commands::open_previewer_window,
+            previewer::commands::dock_preview_window,
+            previewer::commands::get_preview_mods,
+            previewer::commands::get_spine_assets,
+            previewer::commands::get_mod_backgrounds,
+            previewer::commands::get_preview_mod_state,
+            previewer::commands::set_preview_mod_enabled,
+            previewer::asset_download::missing_assets,
+            previewer::game_backgrounds::get_game_background,
+            previewer::game_backgrounds::has_game_backgrounds,
+            previewer::game_backgrounds::get_game_background_cache_size,
+            previewer::game_backgrounds::clear_game_background_cache,
+            previewer::preview_audio::get_dating_audio,
+            previewer::preview_audio::get_cutscene_audio,
+            ])
+        .run(context)
         .expect("error while running tauri application");
 }

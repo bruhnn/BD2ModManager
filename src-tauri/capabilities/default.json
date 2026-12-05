@@ -2,7 +2,7 @@
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
   "description": "Capability for the main window",
-  "windows": [
+  "webviews": [
     "main"
   ],
   "permissions": [
@@ -24,6 +24,62 @@
       "allow": [
         {
           "path": "**"
+        }
+      ]
+    },
+    "fs:allow-write-file",
+    {
+      "identifier": "fs:allow-exists",
+      "allow": [
+        {
+          "path": "$APPDATA/cutscenes"
+        },
+        {
+          "path": "$APPDATA/cutscenes/**"
+        }
+      ]
+    },
+    {
+      "identifier": "fs:allow-mkdir",
+      "allow": [
+        {
+          "path": "$APPDATA/cutscenes"
+        },
+        {
+          "path": "$APPDATA/cutscenes/**"
+        }
+      ]
+    },
+    {
+      "identifier": "fs:allow-read-text-file",
+      "allow": [
+        {
+          "path": "$APPDATA/cutscenes"
+        },
+        {
+          "path": "$APPDATA/cutscenes/**"
+        }
+      ]
+    },
+    {
+      "identifier": "fs:allow-write-text-file",
+      "allow": [
+        {
+          "path": "$APPDATA/cutscenes"
+        },
+        {
+          "path": "$APPDATA/cutscenes/**"
+        }
+      ]
+    },
+    {
+      "identifier": "fs:allow-rename",
+      "allow": [
+        {
+          "path": "$APPDATA/cutscenes"
+        },
+        {
+          "path": "$APPDATA/cutscenes/**"
         }
       ]
     }

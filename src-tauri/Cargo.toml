@@ -34,9 +34,11 @@ chrono = { version = "0.4.41", features = ["serde"] }
 tempfile = "3.21.0"
 tauri-plugin-store = "2"
 tauri-plugin-dialog = "2"
+tauri-plugin-fs = "2"
 pelite = "0.10.0"
 zip = "9"
 sha2 = "0.10.9"
+minisign-verify = "0.3.0"
 tauri-plugin-shell = "2"
 anyhow = "1.0.99"
 reqwest = {version="0.12.23", features= ["json", "stream", "blocking"] }
@@ -53,6 +55,9 @@ dirs = "6.0.0"
 sys-locale = "0.3.2"
 percent-encoding = "2.3.2"
 rapidhash = "4.5.1"
+hex = "0.4.3"
+base64 = "0.22.1"
+ring = "0.17.14"
 
 [target.'cfg(windows)'.dependencies]
 winreg = "0.55.0"

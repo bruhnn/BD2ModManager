@@ -1453,5 +1453,9 @@
         "noDescription": "暂无描述。",
         "unmanagedButInStaging": "此模组已在游戏文件夹中，但不是由 BD2MM 安装的，因此即使启用，同步也不会更改它。请使用“同步并移除未受管理的模组”来替换它。",
         "spineVersion41": "此 Mod 是用旧版 Spine (4.1) 制作的，必须转换后才能在游戏中使用。请使用 设置 › 模组管理 › 转换 Spine Mod。"
+    },
+    "previewPanel": {
+        "openInWindow": "Open in a separate window",
+        "close": "Close Preview"
     }
 }

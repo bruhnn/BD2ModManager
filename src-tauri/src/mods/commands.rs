@@ -1,10 +1,10 @@
-use std::{collections::HashMap, io::ErrorKind, path::PathBuf};
+use std::{collections::HashMap, path::PathBuf};
 
 use crate::{
-    errors::AppError, mods::{BD2Mod, delete::ModDeleteError, spine::{ConvertProgress, ConvertResult, OldSpineMod, convert_mods as convert_old_spine_mods_in_staging, extract_converter, default_backup_dir, find_old_spine_mods, is_valid_backup_dir}, preview::{PreviewError, is_texture_mod, preview_image}, sync::{SyncMethod, SyncResult}, types::BD2ModError}, utils::path::{get_game_dir, get_game_folder_base, get_mod_preview_path, get_staging_dir, get_tools_dir},
+    errors::AppError, mods::{BD2Mod, delete::ModDeleteError, preview::{PreviewError, is_texture_mod, preview_image}, spine::{ConvertProgress, ConvertResult, OldSpineMod, convert_mods as convert_old_spine_mods_in_staging, default_backup_dir, extract_converter, find_old_spine_mods, is_valid_backup_dir}, sync::{SyncMethod, SyncResult}, types::BD2ModError}, previewer::{self, commands::open_previewer_window}, utils::path::{get_game_dir, get_game_folder_base, get_staging_dir, get_tools_dir},
 };
 use serde::Serialize;
-use tauri::{AppHandle, ipc::Channel};
+use tauri::{AppHandle, Emitter, Manager, ipc::Channel};
 
 use crate::AppState;
 use log::{error};
@@ -72,71 +72,63 @@ pub async fn preview_mods(
     state: tauri::State<'_, AppState>,
     mod_names: Vec<String>,
 ) -> Result<(), AppError> {
-    let mod_manager_handle = state.mod_manager.clone();
+    let mods = {
+        let mod_manager = state.mod_manager.lock().map_err(|error| PreviewError::PreviewFailed { reason: error.to_string() })?;
 
-    let result = tauri::async_runtime::spawn_blocking(move || -> Result<(), AppError> {
-        let mod_manager = mod_manager_handle.lock().unwrap();
-        let mods = mod_names.iter().map(|mod_name| {
+        mod_names.iter().map(|mod_name| {
             mod_manager.get_mod_by_name(mod_name).ok_or_else(|| PreviewError::ModNotFound {
                 mod_name: mod_name.clone(),
             })
-        }).collect::<Result<Vec<_>, _>>()?;
-        drop(mod_manager);
+        }).collect::<Result<Vec<_>, _>>()?
+    };
 
-        let mut paths = Vec::new();
-        for _mod in &mods {
-            // check if the mod has errors, like it is a zip file that is not extracted, or a folder that is missing required files, but for example it is only missing modfile there is no problem
-            // BD2ModError
-            if _mod.errors.iter().any(|e| {
-                !matches!(
-                    e,
-                    BD2ModError::MissingModfile|BD2ModError::Unmanaged|BD2ModError::UnmanagedButInStaging|BD2ModError::SpineVersion41
-                )
-            }) {
-                return Err(PreviewError::ModHasErrors {
-                    mod_name: _mod.name.clone(),
-                })?;
-            }
-
-            let path_buf = PathBuf::from(&_mod.path);
-
-            if !path_buf.exists() {
-                return Err(PreviewError::ModNotFound {
-                    mod_name: _mod.name.clone(),
-                })?;
-            }
-
-            if mods.len() == 1 && is_texture_mod(&path_buf) {
-                return Ok(preview_image(app_handle, &path_buf)?);
-            }
-
-            paths.push(path_buf);
-        }
-
-        if paths.is_empty() {
-            return Ok(());
-        }
-
-        let mod_preview_exe = get_mod_preview_path(&app_handle)
-            .ok_or(PreviewError::ModPreviewNotFound)?;
-        crate::utils::process::host_command(mod_preview_exe)
-            .args(&paths)
-            .spawn()
-            .map_err(|err| match err.kind() {
-                ErrorKind::NotFound => PreviewError::ModPreviewNotFound,
-                _ => PreviewError::PreviewFailed {
-                    reason: err.to_string(),
-                },
+    let mut paths = Vec::new();
+    for _mod in &mods {
+        // check if the mod has errors, like it is a zip file that is not extracted, or a folder that is missing required files, but for example it is only missing modfile there is no problem
+        if _mod.errors.iter().any(|e| {
+            !matches!(
+                e,
+                BD2ModError::MissingModfile|BD2ModError::Unmanaged|BD2ModError::UnmanagedButInStaging|BD2ModError::SpineVersion41
+            )
+        }) {
+            return Err(PreviewError::ModHasErrors {
+                mod_name: _mod.name.clone(),
             })?;
+        }
 
-        Ok(())
-    })
-    .await;
+        if !_mod.path.exists() {
+            return Err(PreviewError::ModNotFound {
+                mod_name: _mod.name.clone(),
+            })?;
+        }
 
-    result.map_err(|error| {
-        error!("Preview mod task panicked: {:?}", error);
-        AppError::Unknown(format!("{:?}", error))
-    })?
+        if mods.len() == 1 && is_texture_mod(&_mod.path) {
+            return Ok(preview_image(app_handle, &_mod.path)?);
+        }
+
+        paths.push(_mod.path.clone());
+    }
+
+    if paths.is_empty() {
+        return Ok(());
+    }
+
+    let preview_queue = app_handle.state::<previewer::commands::PreviewQueue>();
+    preview_queue.0.lock().map_err(|error| PreviewError::PreviewFailed { reason: error.to_string() })?.extend(paths);
+
+    if app_handle.get_webview_window("BD2ModPreview").is_some() {
+        open_previewer_window(app_handle.clone()).await.map_err(|error| AppError::Unknown(error.to_string()))?;
+    } else {
+        app_handle
+            .emit_to("main", "preview:show", ())
+            .map_err(|error| AppError::Unknown(error.to_string()))?;
+    }
+
+    app_handle
+        .emit("preview:mods-queued", ())
+        .map_err(|error| AppError::Unknown(error.to_string()))?;
+
+    Ok(())
 }
 
 #[tauri::command]

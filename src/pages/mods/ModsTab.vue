@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { isOverPreviewPanel } from '../../utils/previewPanel';
 import { Folder, FolderMinus, FolderPlus, FolderSync, Info, RefreshCcw, X } from '@lucide/vue'
 
 import { computed, defineComponent, h, onActivated, onDeactivated, reactive, ref, useTemplateRef, watch } from 'vue'
@@ -461,6 +462,8 @@ async function setupEventListeners() {
     console.log('Setting up event listeners for ModsTab')
 
     const unlistenDragDrop = await listen('tauri://drag-drop', async (event: any) => {
+        if (isOverPreviewPanel(event.payload?.position)) return
+
         const paths = event.payload?.paths as string[]
 
         for (const path of paths) {

@@ -205,6 +205,10 @@ impl BD2ModManager {
         self.cached_mods.get(mod_name).cloned()
     }
 
+    pub fn get_mod_by_path(&self, mod_path: &Path) -> Option<&BD2Mod> {
+        self.cached_mods.values().find(|_mod| _mod.path == mod_path)
+    }
+
     pub fn enable_mods(&mut self, mod_names: Vec<String>, game_folder: Option<&Path>) -> Result<Vec<BD2Mod>, AppError> {
         self.change_mods_state(mod_names, true, game_folder)
     }

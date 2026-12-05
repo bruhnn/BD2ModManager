@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { watch, onMounted, onUnmounted } from "vue"
+import { ref, watch, onMounted, onUnmounted } from "vue"
+import { listen } from "@tauri-apps/api/event"
 import { storeToRefs } from "pinia"
 import { useI18n } from "vue-i18n"
 
@@ -9,7 +10,7 @@ import { useSettingsStore } from "./stores/settings"
 import { useModsStore } from "./stores/mods"
 
 import { useAppInitializer } from "./composables/useAppInit"
-import { usePreviewIpc } from "./composables/usePreviewIpc"
+import { usePreviewModChanges } from "./composables/usePreviewModChanges"
 import { provideHeader } from "./composables/useHeader"
 import { useDev } from "./composables/useDev.ts"
 import { useConfirm } from "./plugins/ConfirmService"
@@ -17,6 +18,8 @@ import { useConfirm } from "./plugins/ConfirmService"
 import Titlebar from "./components/Titlebar.vue"
 import Header from "./components/Header.vue"
 import Sidebar from "./components/sidebar/Sidebar.vue"
+import PreviewPanel from "./components/preview/PreviewPanel.vue"
+import { invoke } from "@tauri-apps/api/core"
 import WelcomeModal from "./components/modals/WelcomeModal.vue"
 import UpdateAvailableModal from "./components/modals/UpdateAvailableModal.vue"
 import NotificationContainer from "./components/notification/NotificationContainer.vue"
@@ -44,8 +47,20 @@ const modsStore = useModsStore()
 const { isDev } = useDev()
 
 let unlistenClose: (() => void) | null = null
+let unlistenPreviewShow: (() => void) | null = null
 
-usePreviewIpc()
+const isPreviewOpen = ref(false)
+
+function showPreview() {
+  isPreviewOpen.value = true
+}
+
+async function openPreviewInWindow() {
+  isPreviewOpen.value = false
+  await invoke("open_previewer_window").catch(error => useLoggingStore().logError("Could not open the Preview window:", error))
+}
+
+usePreviewModChanges()
 provideHeader()
 
 watch(
@@ -62,13 +77,18 @@ watch(
       useLoggingStore().logWarning(`Theme ${theme} has no colors, falling back to dark-1`)
       html.setAttribute("data-theme", "dark-1")
     }
+
+    localStorage.setItem("PREVIEW_THEME", html.getAttribute("data-theme")!)
   },
   { immediate: true, deep: true, flush: "post" },
 )
 
 watch(
   () => settings.value.language,
-  (newLanguage) => (locale.value = newLanguage || "en_US"),
+  (newLanguage) => {
+    locale.value = newLanguage || "en_US"
+    localStorage.setItem("PREVIEW_LANGUAGE", locale.value)
+  },
   { immediate: true }
 )
 
@@ -76,6 +96,8 @@ onMounted(async () => {
   if (!isDev.value) {
     document.addEventListener("contextmenu", (event) => event.preventDefault())
   }
+
+  unlistenPreviewShow = await listen("preview:show", showPreview)
 
   const currentWindow = getCurrentWindow()
 
@@ -102,6 +124,7 @@ onMounted(async () => {
 
 onUnmounted(() => {
   unlistenClose?.()
+  unlistenPreviewShow?.()
 })
 </script>
 
@@ -126,6 +149,8 @@ onUnmounted(() => {
           </router-view>
         </div>
       </div>
+
+      <PreviewPanel v-if="isPreviewOpen" @close="isPreviewOpen = false" @open-in-window="openPreviewInWindow" />
     </div>
 
     <ConfirmationDialog />

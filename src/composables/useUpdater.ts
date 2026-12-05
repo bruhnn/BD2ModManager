@@ -19,7 +19,7 @@ export interface AppUpdateAvailable {
 export interface ModPreviewUpdateAvailable {
     versionAvailable: string,
     currentVersion?: string,
-    downloadUrl?: string
+    channel?: string
 }
 
 export type DownloadEvent =
@@ -38,6 +38,10 @@ export type DownloadEvent =
     | {
         event: "Finished"
     }
+
+type ModPreviewDownloadEvent =
+    | Exclude<DownloadEvent, { event: "Started" }>
+    | { event: "Started", data: { totalSize: number | null, versionAvailable: string } }
 
 // characters.json (for now), assets, etc.
 type GameDataResources =
@@ -119,7 +123,7 @@ type ModPreviewState = | null
     | { status: UpdateStatus.UpdateAvailable, update: ModPreviewUpdateAvailable }
     | { status: UpdateStatus.Downloading, update: ModPreviewUpdateAvailable, progress: DownloadProgress }
     | { status: UpdateStatus.Downloaded, update: ModPreviewUpdateAvailable }
-    | { status: UpdateStatus.Updating, update: ModPreviewUpdateAvailable }
+    | { status: UpdateStatus.Updating }
     | { status: UpdateStatus.Updated, update: ModPreviewUpdateAvailable }
     | { status: UpdateStatus.Failed, error: string }
 
@@ -287,19 +291,22 @@ export function useUpdater() {
         }
     }
 
-    async function checkForModPreviewUpdate(downloadAndInstall?: boolean) {
-        loggingStore.logDebug("Checking for mod preview update...")
+    function isModPreviewUpdateInProgress() {
+        const status = state.modPreview?.status
+        return status === UpdateStatus.CheckingForUpdates
+            || status === UpdateStatus.Downloading
+            || status === UpdateStatus.Updating
+    }
 
-        if (state.modPreview?.status === UpdateStatus.CheckingForUpdates
-            || state.modPreview?.status === UpdateStatus.Downloading
-            || state.modPreview?.status === UpdateStatus.Updating) {
-            loggingStore.logDebug("Update check for mod preview already in progress.")
-            return null
+    async function checkForModPreviewUpdate(downloadAndInstall?: boolean) {
+        if (downloadAndInstall) {
+            return downloadAndInstallModPreview()
         }
 
-        state.modPreview = { status: UpdateStatus.CheckingForUpdates }
+        if (isModPreviewUpdateInProgress()) return
 
-        // const onEvent = new Channel()
+        loggingStore.logDebug("Checking for mod preview update...")
+        state.modPreview = { status: UpdateStatus.CheckingForUpdates }
 
         try {
             const result = await invoke<ModPreviewUpdateAvailable | null>("check_for_mod_preview_update")
@@ -315,11 +322,6 @@ export function useUpdater() {
                 status: UpdateStatus.UpdateAvailable,
                 update: result
             }
-
-            // download and install
-            if (downloadAndInstall) {
-                await downloadAndInstallModPreview()
-            }
         } catch (error) {
             const errorMessage = getErrorMessage(t, error)
 
@@ -329,34 +331,23 @@ export function useUpdater() {
             }
 
             loggingStore.logError("Failed to check for Mod Preview updates", JSON.stringify(error))
-            return null
         }
-
     }
 
     async function downloadAndInstallModPreview() {
+        if (isModPreviewUpdateInProgress()) return
+
         loggingStore.logDebug("Downloading and installing mod preview")
-        if (state.modPreview?.status !== UpdateStatus.UpdateAvailable) {
-            loggingStore.logDebug(`Update for mod preview is diff of update available ${JSON.stringify(state.modPreview?.status)}`)
-            return
-        }
+        state.modPreview = { status: UpdateStatus.CheckingForUpdates }
 
-        // state.modPreview = {
-        //     status: UpdateStatus.
-        // }
-        const update = state.modPreview.update
-        state.modPreview = {
-            status: UpdateStatus.Downloading,
-            update,
-            progress: { total: null, downloaded: 0 }
-        }
+        const onEvent = new Channel((event: ModPreviewDownloadEvent) => {
+            if (!isModPreviewUpdateInProgress()) return
 
-        const onEvent = new Channel((event: DownloadEvent) => {
             switch (event.event) {
                 case "Started":
                     state.modPreview = {
                         status: UpdateStatus.Downloading,
-                        update,
+                        update: { versionAvailable: event.data.versionAvailable },
                         progress: {
                             total: event.data.totalSize,
                             downloaded: 0
@@ -369,14 +360,15 @@ export function useUpdater() {
                     }
                     break
                 case "Finished":
+                    state.modPreview = { status: UpdateStatus.Updating }
                     break
             }
         })
 
         try {
-            const result = await invoke<boolean>("download_mod_preview", { onEvent })
+            const update = await invoke<ModPreviewUpdateAvailable | null>("download_mod_preview", { onEvent })
 
-            if (!result) {
+            if (!update) {
                 state.modPreview = null
                 loggingStore.logDebug("No update available for mod preview")
                 return
@@ -413,8 +405,7 @@ export function useUpdater() {
                 closable: true,
             })
 
-            loggingStore.logError("Failed to download and install mod preview")
-            throw error
+            loggingStore.logError("Failed to download and install mod preview", JSON.stringify(error))
         }
     }
 

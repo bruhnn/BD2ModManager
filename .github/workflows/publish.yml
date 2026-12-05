@@ -30,7 +30,6 @@ jobs:
             args: --no-bundle --features portable
             uploadPlainBinary: true
             assetNamePattern: 'BD2ModManager_[version]-Windows-portable[ext]'
-          # AppImage gets the linux-x86_64 updater entry in latest.json
           - name: linux
             os: ubuntu-22.04
             args: --bundles appimage,deb
@@ -60,13 +59,11 @@ jobs:
 
       - uses: swatinem/rust-cache@v2
 
-      # BD2ModPreview.exe is only bundled on Windows (tauri.windows.conf.json)
-      - name: Download bundled tools
-        if: runner.os == 'Windows'
-        run: pnpm download:modpreview
-
       - name: Install frontend dependencies
         run: pnpm install --frozen-lockfile
+
+      - name: Download the built-in Mod Preview
+        run: pnpm download:modpreview
 
       - name: Get version
         id: get_version

@@ -1431,5 +1431,9 @@
         "unmanagedButInStaging": "This mod is already in the game folder but not installed by BD2MM, so sync won't change it even if enabled. Use \"Sync and Remove unmanaged mods\" to replace it.",
         "spineVersion41": "This mod was made for an older version of Spine (4.1) and has to be converted to work with the game. Use Settings › Mod Management › Convert Spine Mods.",
         "noDescription": "No description provided."
+    },
+    "previewPanel": {
+        "openInWindow": "Open in a separate window",
+        "close": "Close Preview"
     }
 }

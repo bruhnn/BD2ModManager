@@ -14,7 +14,7 @@ pub fn move_data_to_appdata(app_handle: &tauri::AppHandle) -> Result<(), String>
     let chars_path = app_data.join("characters.json");
 
     if !chars_path.exists() {
-        println!("Seeding characters.json to appdata");
+        log::info!("Characters data: none saved, copying the bundled one");
         fs::write(&chars_path, CHARACTERS).map_err(|e| e.to_string())?;
     } else {
         let bundled_version = semver::Version::parse(
@@ -35,13 +35,13 @@ pub fn move_data_to_appdata(app_handle: &tauri::AppHandle) -> Result<(), String>
         )
         .map_err(|e| e.to_string())?;
 
-        println!(
-            "characters.json bundled v{} vs appdata v{}",
-            bundled_version, existing_version
+        let update = bundled_version > existing_version;
+        log::info!(
+            "Characters data: bundled {bundled_version}, saved {existing_version}{}",
+            if update { ", updating from bundled" } else { "" },
         );
 
-        if bundled_version > existing_version {
-            println!("Updating characters.json from bundled (newer version)");
+        if update {
             fs::write(&chars_path, CHARACTERS).map_err(|e| e.to_string())?;
         }
     }
