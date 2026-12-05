@@ -1453,5 +1453,9 @@
         "noDescription": "설명이 없습니다.",
         "unmanagedButInStaging": "이 모드는 이미 게임 폴더에 있지만 BD2MM으로 설치되지 않았기 때문에, 활성화해도 동기화로 변경되지 않습니다. 교체하려면 \"동기화 후 관리되지 않는 모드 삭제\"를 사용하세요.",
         "spineVersion41": "이 모드는 이전 버전의 Spine(4.1)으로 제작되어 게임에서 작동하려면 변환이 필요합니다. 설정 › 모드 관리 › Spine 모드 변환을 사용하세요."
+    },
+    "previewPanel": {
+        "openInWindow": "Open in a separate window",
+        "close": "Close Preview"
     }
 }

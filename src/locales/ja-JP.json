@@ -1453,5 +1453,9 @@
         "noDescription": "説明はありません。",
         "unmanagedButInStaging": "このMODはすでにゲームフォルダーにありますが、BD2MMでインストールされたものではないため、有効にしても同期では変更されません。置き換えるには「同期して管理対象外を削除」を使用してください。",
         "spineVersion41": "このModは旧バージョンのSpine (4.1) で作成されているため、ゲームで動作させるには変換が必要です。設定 › MOD管理 › Spine Modの変換 を使用してください。"
+    },
+    "previewPanel": {
+        "openInWindow": "Open in a separate window",
+        "close": "Close Preview"
     }
 }

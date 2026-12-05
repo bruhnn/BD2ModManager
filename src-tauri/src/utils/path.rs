@@ -98,17 +98,8 @@ pub fn get_game_dir(config: &BD2Config) -> Option<PathBuf> {
     }
 }
 
-#[cfg(windows)]
-pub const MOD_PREVIEW_FILE: &str = "BD2ModPreview.exe";
-#[cfg(not(windows))]
-pub const MOD_PREVIEW_FILE: &str = "BD2ModPreview.AppImage";
-
 pub fn get_tools_dir(app: &AppHandle) -> Option<PathBuf> {
     app.path().resolve("tools", BaseDirectory::AppData).ok()
-}
-
-pub fn get_mod_preview_path(app: &AppHandle) -> Option<PathBuf> {
-    get_tools_dir(app).map(|path| path.join(MOD_PREVIEW_FILE))
 }
 
 pub fn get_characters_path(app_handle: &AppHandle) -> Option<PathBuf> {
@@ -121,4 +112,12 @@ pub fn get_characters_path(app_handle: &AppHandle) -> Option<PathBuf> {
 
 pub fn get_session_path(app: &AppHandle) -> Option<PathBuf> {
     app.path().resolve("session.json", BaseDirectory::AppData).ok()
+}
+
+pub fn get_preview_cache_dir(app: &AppHandle) -> Option<PathBuf> {
+    app.path().resolve("preview", BaseDirectory::AppCache).ok()
+}
+
+pub fn get_previews_dir(app: &AppHandle) -> Option<PathBuf> {
+    app.path().resolve("preview", BaseDirectory::AppData).ok()
 }

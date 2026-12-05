@@ -1453,5 +1453,9 @@
         "noDescription": "Nenhuma descrição fornecida.",
         "unmanagedButInStaging": "Este mod já está na pasta do jogo, mas não foi instalado pelo BD2MM, então a sincronização não o alterará mesmo se estiver ativado. Use \"Sincronizar e Remover Não Gerenciados\" para substituí-lo.",
         "spineVersion41": "Este mod foi feito para uma versão antiga do Spine (4.1) e precisa ser convertido para funcionar com o jogo. Use Configurações › Gerenciamento de Mods › Converter Mods do Spine."
+    },
+    "previewPanel": {
+        "openInWindow": "Open in a separate window",
+        "close": "Close Preview"
     }
 }

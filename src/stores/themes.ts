@@ -112,6 +112,7 @@ export const useThemesStore = defineStore('themes', () => {
             const vars = Object.entries(theme.colors).map(([key, value]) => `--${key}: ${value};`).join(' ')
             return `[data-theme=${JSON.stringify(theme.name)}] { ${vars} }`
         }).join('\n')
+        localStorage.setItem('PREVIEW_USER_THEMES', styleElem.textContent)
     }, { immediate: true, deep: true })
 
     return {

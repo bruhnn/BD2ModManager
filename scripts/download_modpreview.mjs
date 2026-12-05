@@ -1,33 +1,58 @@
-import { createWriteStream, mkdirSync } from 'fs'
-import { pipeline } from 'stream/promises'
-import { get } from 'https'
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
-const URL = 'https://github.com/bruhnn/bd2modpreview/releases/latest/download/BD2ModPreview.exe'
-const OUT = 'src-tauri/resources/BD2ModPreview.exe'
+const RELEASE_URL = process.env.PREVIEW_RELEASE_URL ?? 'https://github.com/bruhnn/BD2ModPreview/releases/latest/download';
+const FOLDER_OUTPUT = 'public/preview';
 
-mkdirSync('src-tauri/resources', { recursive: true })
-
-function download(url) {
-  get(url, { headers: { 'User-Agent': 'BD2ModManager' } }, async res => {
-    if (res.statusCode === 301 || res.statusCode === 302) {
-      download(res.headers.location)
-    } else if (res.statusCode === 200) {
-      try {
-        await pipeline(res, createWriteStream(OUT))
-        console.log('Download completed successfully')
-        process.exit(0)
-      } catch (err) {
-        console.error(`Failed to save file: ${err.message}`)
-        process.exit(1)
-      }
-    } else {
-      console.error(`Unexpected status: ${res.statusCode}`)
-      process.exit(1)
+async function download(name) {
+    const response = await fetch(`${RELEASE_URL}/${name}`);
+    if (!response.ok) {
+        throw new Error(`Could not download ${name}: HTTP ${response.status}`);
     }
-  }).on('error', err => {
-    console.error(`Download failed: ${err.message}`)
-    process.exit(1)
-  })
+    return Buffer.from(await response.arrayBuffer());
 }
 
-download(URL)
+function versionParts(version) {
+    return version.split('-')[0].split('.').map(Number);
+}
+
+function isNewer(version, than) {
+    const [a, b] = [versionParts(version), versionParts(than)];
+    for (let i = 0; i < 3; i++) {
+        if (a[i] !== b[i]) return a[i] > b[i];
+    }
+    return false;
+}
+
+function extract(zipPath, destination) {
+    if (process.platform === 'win32') {
+        execFileSync('tar', ['-xf', zipPath, '-C', destination]);
+    } else {
+        execFileSync('unzip', ['-q', zipPath, '-d', destination]);
+    }
+}
+
+const manifest = JSON.parse((await download('manifest.json')).toString());
+const managerVersion = JSON.parse(readFileSync('src-tauri/tauri.conf.json', 'utf8')).version;
+
+if (isNewer(manifest.min_manager_version, managerVersion)) {
+    throw new Error(`Preview ${manifest.version} needs BD2ModManager ${manifest.min_manager_version}, this is ${managerVersion}`);
+}
+
+const zip = await download('preview.zip');
+const hash = createHash('sha256').update(zip).digest('hex');
+if (hash !== manifest.zip_sha256.toLowerCase()) {
+    throw new Error(`preview.zip does not match its manifest (sha256 ${hash})`);
+}
+
+const zipPath = join(mkdtempSync(join(tmpdir(), 'bd2-preview-')), 'preview.zip');
+writeFileSync(zipPath, zip);
+
+rmSync(FOLDER_OUTPUT, { recursive: true, force: true });
+mkdirSync(FOLDER_OUTPUT, { recursive: true });
+extract(zipPath, FOLDER_OUTPUT);
+
+console.log(`Downloaded Preview ${manifest.version} into ${FOLDER_OUTPUT}`);

@@ -5,7 +5,6 @@ use std::sync::{Arc, Mutex};
 use tauri::{http, Manager};
 
 mod state;
-mod ipc;
 
 pub mod config;
 pub mod errors;
@@ -18,6 +17,7 @@ pub mod updater;
 pub mod themes;
 pub mod utils;
 pub mod supporter;
+pub mod previewer;
 
 pub use state::AppState;
 
@@ -37,7 +37,9 @@ use crate::utils::path::{get_default_profiles_dir, get_default_staging_dir};
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    let context: tauri::Context = tauri::generate_context!();
+    let mut context: tauri::Context = tauri::generate_context!();
+    previewer::loader::set_preview_assets(&mut context);
+
     let bundle_id = context.config().identifier.clone();
     if let Some(data_dir) = dirs::data_local_dir() {
         let logs_dir = data_dir.join(&bundle_id).join("logs");
@@ -89,6 +91,7 @@ pub fn run() {
         .plugin(tauri_plugin_os::init())
         .plugin(tauri_plugin_shell::init())
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_fs::init())
         .plugin(tauri_plugin_store::Builder::new().build())
         .plugin(tauri_plugin_window_state::Builder::new().build())
         .plugin(
@@ -205,11 +208,13 @@ pub fn run() {
             }
 
             app.manage(app_state);
-            app.manage(ipc::PreviewIpc::default());
             app.manage(PendingUpdate(std::sync::Mutex::new(None)));
+            app.manage(previewer::commands::PreviewQueue::default());
             app.manage(supporter::status::SupporterState(std::sync::Mutex::new(
                 supporter::status::load_supporter_status(&app_handle)
             )));
+
+            previewer::loader::choose_preview(&app_handle);
 
             // move data to appdata
             data::move_data_to_appdata(&app_handle).expect("Failed to move data to appdata");
@@ -225,8 +230,6 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
-            ipc::start_preview_ipc,
-            ipc::publish_preview_mods,
             // mods
             mods::commands::discover_mods,
             mods::commands::get_mods,
@@ -302,7 +305,24 @@ pub fn run() {
             supporter::commands::get_supporter_status,
             supporter::commands::check_supporter_status,
             supporter::commands::redeem_supporter_code,
-        ])
-        .run(tauri::generate_context!())
+
+            // previewer v2
+            previewer::commands::get_preview_path,
+            previewer::commands::open_previewer_window,
+            previewer::commands::dock_preview_window,
+            previewer::commands::get_preview_mods,
+            previewer::commands::get_spine_assets,
+            previewer::commands::get_mod_backgrounds,
+            previewer::commands::get_preview_mod_state,
+            previewer::commands::set_preview_mod_enabled,
+            previewer::asset_download::missing_assets,
+            previewer::game_backgrounds::get_game_background,
+            previewer::game_backgrounds::has_game_backgrounds,
+            previewer::game_backgrounds::get_game_background_cache_size,
+            previewer::game_backgrounds::clear_game_background_cache,
+            previewer::preview_audio::get_dating_audio,
+            previewer::preview_audio::get_cutscene_audio,
+            ])
+        .run(context)
         .expect("error while running tauri application");
 }

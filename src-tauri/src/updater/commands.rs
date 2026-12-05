@@ -1,8 +1,10 @@
 use crate::{
-    updater::{self, game_data::GameDataUpdateError, mod_preview::ModPreviewUpdateError},
-    utils::path::get_mod_preview_path,
+    errors::AppError,
+    previewer,
+    supporter::status::SupporterState,
+    updater::{self, game_data::GameDataUpdateError, mod_preview::{ModPreviewDownloadEvent, PreviewMetadataInfo}},
 };
-use log::{debug, info};
+use log::{info};
 use serde::{Deserialize, Serialize};
 use std::sync::Mutex;
 use tauri::ipc::Channel;
@@ -10,7 +12,6 @@ use tauri::AppHandle;
 #[cfg(not(feature = "portable"))]
 use tauri::State;
 use tauri_plugin_updater::Update;
-use tokio::io::AsyncWriteExt;
 
 #[cfg(feature = "portable")]
 mod portable {
@@ -134,133 +135,35 @@ pub fn get_app_version(app: &AppHandle) -> String {
 }
 
 #[tauri::command]
-pub fn get_mod_preview_version(app_handle: AppHandle) -> Option<String> {
-    updater::mod_preview::get_mod_preview_version(app_handle)
+pub fn get_mod_preview_version() -> String {
+    previewer::loader::get_current_preview_version().to_string()
 }
 
 #[tauri::command]
 pub async fn check_for_mod_preview_update(
     app_handle: AppHandle,
-) -> Result<Option<ModPreviewUpdateMetadata>, ModPreviewUpdateError> {
-
-    let update = updater::mod_preview::check_for_update(&app_handle).await?;
-
-    let current_version =
-        updater::mod_preview::get_mod_preview_version(app_handle).unwrap_or_default();
-
-    if let Some(update) = update {
-        debug!(
-            "Checked for mod preview update: latest version {}, download URL: {}",
-            update.version, update.download_url
-        );
-        info!(
-            "Mod preview update available: version {}, URL: {}",
-            update.version, update.download_url
-        );
-
-        return Ok(Some(ModPreviewUpdateMetadata {
-            version_available: update.version,
-            current_version,
-            download_url: update.download_url,
-        }));
-    }
-
-    Ok(None)
+    supporter_state: tauri::State<'_, SupporterState>,
+) -> Result<Option<PreviewMetadataInfo>, AppError> {
+    let update = updater::mod_preview::check_for_update(&app_handle, &supporter_state).await?;
+    Ok(update.map(|(_, info)| info))
 }
-
-static MOD_PREVIEW_DOWNLOAD: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
 
 #[tauri::command]
 pub async fn download_mod_preview(
     app_handle: AppHandle,
-    on_event: Channel<DownloadEvent>,
-) -> Result<bool, ModPreviewUpdateError> {
-    use futures_util::StreamExt;
-    use sha2::{Digest, Sha256};
-
-    let _download = MOD_PREVIEW_DOWNLOAD.lock().await;
-    let Some(update) = updater::mod_preview::check_for_update(&app_handle).await? else {
-        return Ok(false);
-    };
-    let dest_path = get_mod_preview_path(&app_handle)
-        .ok_or(ModPreviewUpdateError::InstallationPathNotFound)?;
-    let download_path = dest_path.with_file_name(format!("{}.download", crate::utils::path::MOD_PREVIEW_FILE));
-    let expected_hash = update.digest.as_deref()
-        .and_then(|digest| digest.strip_prefix("sha256:"))
-        .ok_or_else(|| ModPreviewUpdateError::CheckFailed {
-            reason: "The release does not provide a SHA-256 hash".into(),
-        })?;
-
-    if let Some(parent) = dest_path.parent() {
-        tokio::fs::create_dir_all(parent).await.map_err(|source| {
-            ModPreviewUpdateError::SaveFailed {
-                path: parent.to_string_lossy().into_owned(), source,
-            }
-        })?;
-    }
-
-    // use a completed download
-    let download_matches = match tokio::fs::read(&download_path).await {
-        Ok(bytes) => format!("{:x}", Sha256::digest(&bytes)).eq_ignore_ascii_case(expected_hash),
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => false,
-        Err(source) => return Err(ModPreviewUpdateError::SaveFailed {
-            path: download_path.to_string_lossy().into_owned(), source,
-        }),
+    supporter_state: tauri::State<'_, SupporterState>,
+    on_event: Channel<ModPreviewDownloadEvent>,
+) -> Result<Option<PreviewMetadataInfo>, AppError> {
+    let Some((preview_metadata, info)) =
+        updater::mod_preview::check_for_update(&app_handle, &supporter_state).await?
+    else {
+        info!("No update for mod preview available.");
+        return Ok(None);
     };
 
-    if !download_matches {
-        let response = reqwest::Client::new()
-            .get(&update.download_url)
-            .header("User-Agent", "BD2ModManager")
-            .send().await
-            .and_then(|response| response.error_for_status())
-            .map_err(|error| ModPreviewUpdateError::DownloadFailed {
-                reason: error.to_string(),
-            })?;
-        let _ = on_event.send(DownloadEvent::Started { total_size: response.content_length() });
-        let mut file = tokio::fs::File::create(&download_path).await
-            .map_err(|source| ModPreviewUpdateError::SaveFailed {
-                path: download_path.to_string_lossy().into_owned(), source,
-            })?;
-        let mut hash = Sha256::new();
-        let mut stream = response.bytes_stream();
-        while let Some(chunk) = stream.next().await {
-            let chunk = chunk.map_err(|error| ModPreviewUpdateError::DownloadFailed {
-                reason: error.to_string(),
-            })?;
-            file.write_all(&chunk).await.map_err(|source| ModPreviewUpdateError::SaveFailed {
-                path: download_path.to_string_lossy().into_owned(), source,
-            })?;
-            hash.update(&chunk);
-            let _ = on_event.send(DownloadEvent::Progress { chunk_length: chunk.len() });
-        }
-        file.flush().await.map_err(|source| ModPreviewUpdateError::SaveFailed {
-            path: download_path.to_string_lossy().into_owned(), source,
-        })?;
-        drop(file);
-        if !format!("{:x}", hash.finalize()).eq_ignore_ascii_case(expected_hash) {
-            return Err(ModPreviewUpdateError::DownloadFailed {
-                reason: "The downloaded file does not match the release hash".into(),
-            });
-        }
-    }
-
-    #[cfg(not(windows))]
-    {
-        use std::os::unix::fs::PermissionsExt;
-        tokio::fs::set_permissions(&download_path, std::fs::Permissions::from_mode(0o755)).await
-            .map_err(|source| ModPreviewUpdateError::InstallFailed { source })?;
-    }
-
-    tokio::fs::rename(&download_path, &dest_path).await
-        .map_err(|source| ModPreviewUpdateError::InstallFailed { source })?;
-
-    #[cfg(not(windows))]
-    tokio::fs::write(updater::mod_preview::version_file_path(&dest_path), &update.version).await
-        .map_err(|source| ModPreviewUpdateError::InstallFailed { source })?;
-
-    let _ = on_event.send(DownloadEvent::Finished);
-    Ok(true)
+    updater::mod_preview::download_update(&app_handle, &supporter_state, on_event, preview_metadata)
+        .await?;
+    Ok(Some(info))
 }
 
 

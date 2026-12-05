@@ -10,13 +10,14 @@
     "frontendDist": "../dist"
   },
   "app": {
+    "withGlobalTauri": true,
     "windows": [
       {
         "title": "BD2ModManager",
         "width": 1000,
-        "height": 600,
-        "minWidth": 1000,
-        "minHeight": 600,
+        "height": 540,
+        "minWidth": 960,
+        "minHeight": 540,
         "dragDropEnabled": true,
         "visible": false,
         "decorations": false,
@@ -27,11 +28,12 @@
       }
     ],
     "security": {
-      "csp": "default-src 'self' ipc: http://ipc.localhost; connect-src 'self' ipc: http://ipc.localhost https://shy-waterfall-2797.bruhnn.workers.dev https://api.github.com; img-src 'self' asset: http://asset.localhost bd2assets: http://bd2assets.localhost",
+      "csp": "default-src 'self' ipc: http://ipc.localhost; style-src 'self' 'unsafe-inline'; connect-src 'self' ipc: http://ipc.localhost asset: http://asset.localhost https://shy-waterfall-2797.bruhnn.workers.dev https://bd2mm.seladonia.cyou https://api.github.com https://cdn.jsdelivr.net https://raw.githubusercontent.com https://www.google.com https://httpbin.org https://www.baidu.com https://www.cloudflare.com https://www.bing.com https://cn.bing.com; img-src 'self' asset: http://asset.localhost bd2assets: http://bd2assets.localhost data: blob: https://cdn.jsdelivr.net https://raw.githubusercontent.com",
       "assetProtocol": {
         "enable": true,
         "scope": [
-          "$APPDATA/assets/**"
+          "$APPDATA/assets/**",
+          "$APPCACHE/preview/**"
         ]
       }
     }
@@ -43,12 +45,7 @@
     "icon": [
       "icons/icon.ico",
       "icons/icon.png"
-    ],
-    "windows": {
-      "nsis": {
-        "installerHooks": "./windows/hooks.nsh"
-      }
-    }
+    ]
   },
   "plugins": {
     "updater": {

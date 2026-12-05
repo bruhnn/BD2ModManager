@@ -48,13 +48,11 @@ jobs:
 
       - uses: swatinem/rust-cache@v2
 
-      # BD2ModPreview.exe is only bundled on Windows (tauri.windows.conf.json)
-      - name: Download bundled tools
-        if: runner.os == 'Windows'
-        run: pnpm download:modpreview
-
       - name: Install frontend dependencies
         run: pnpm install --frozen-lockfile
+
+      - name: Download the built-in Mod Preview
+        run: pnpm download:modpreview
 
       - name: Get version
         id: get_version
