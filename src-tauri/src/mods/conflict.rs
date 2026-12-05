@@ -1,44 +1,80 @@
 use std::collections::HashMap;
 
-use crate::mods::{BD2Mod, BD2ModType};
+use crate::mods::BD2Mod;
 
 pub fn detect_conflicts(mods: &mut HashMap<String, BD2Mod>) {
-    let mut conflict_map: HashMap<BD2ModType, Vec<String>> = HashMap::new();
+    let mut conflict_map: HashMap<String, Vec<String>> = HashMap::new();
 
     for (name, bd2_mod) in mods.iter_mut() {
         bd2_mod.conflicts_with.clear();
-        if let Some(ref mod_type) = bd2_mod.mod_type {
+        if bd2_mod.mod_type.is_none() {
+            continue;
+        }
+        if let Some(ref asset) = bd2_mod.asset {
             conflict_map
-                .entry(mod_type.clone())
+                .entry(asset.clone())
                 .or_default()
                 .push(name.clone());
         }
     }
 
-    let mut conflicts_to_apply: Vec<(String, Vec<String>)> = Vec::new();
-
-    for (_mod_type, names) in conflict_map.iter() {
-        if names.len() > 1 {
-            // Each mod conflicts with all others of the same type + id
-            // Dating also compares real_id, so different parts don't conflict
-            for name in names {
-                let mut conflict_with = names.clone();
-                conflict_with.retain(|n| n != name);
-                conflicts_to_apply.push((name.clone(), conflict_with));
-            }
+    for names in conflict_map.values() {
+        if names.len() < 2 {
+            continue;
         }
-    }
-
-    for (name, conflict_with) in conflicts_to_apply {
-        if let Some(m) = mods.get_mut(&name) {
-            //     if !m.errors.contains(&BD2ModError::HasConflict) {
-            //         m.errors.push(BD2ModError::HasConflict);
-            //     }
-            for conflict_name in conflict_with {
-                if !m.conflicts_with.contains(&conflict_name) {
-                    m.conflicts_with.push(conflict_name);
+        for name in names {
+            if let Some(m) = mods.get_mut(name) {
+                for other in names {
+                    if other != name && !m.conflicts_with.contains(other) {
+                        m.conflicts_with.push(other.clone());
+                    }
                 }
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::mods::BD2ModType;
+
+    fn cutscene(name: &str, asset: &str) -> (String, BD2Mod) {
+        (
+            name.to_string(),
+            BD2Mod {
+                name: name.to_string(),
+                mod_type: Some(BD2ModType::Cutscene { id: "003694".into() }),
+                asset: Some(asset.into()),
+                ..Default::default()
+            },
+        )
+    }
+
+    #[test]
+    fn split_cutscene_parts_do_not_conflict() {
+        let mut mods: HashMap<_, _> = [
+            cutscene("Olivier/main", "cutscene_char003694"),
+            cutscene("Olivier/main_1", "cutscene_char003694_1"),
+        ]
+        .into_iter()
+        .collect();
+        detect_conflicts(&mut mods);
+        assert!(mods.values().all(|m| m.conflicts_with.is_empty()));
+    }
+
+    #[test]
+    fn same_asset_conflicts() {
+        let mut mods: HashMap<_, _> = [
+            cutscene("A", "cutscene_char003694"),
+            cutscene("B", "cutscene_char003694"),
+            cutscene("C", "cutscene_char003694_1"),
+        ]
+        .into_iter()
+        .collect();
+        detect_conflicts(&mut mods);
+        assert_eq!(mods["A"].conflicts_with, vec!["B".to_string()]);
+        assert_eq!(mods["B"].conflicts_with, vec!["A".to_string()]);
+        assert!(mods["C"].conflicts_with.is_empty());
     }
 }

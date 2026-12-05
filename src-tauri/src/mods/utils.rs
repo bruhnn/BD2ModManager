@@ -70,6 +70,21 @@ pub fn get_mod_type(folder_path: &Path) -> Option<BD2ModType> {
     None
 }
 
+pub fn get_mod_asset(folder_path: &Path) -> Option<String> {
+    fs::read_dir(folder_path).ok()?.flatten().find_map(|entry| {
+        let path = entry.path();
+        let is_modfile = path.is_file()
+            && path
+                .extension()
+                .map_or(false, |ext| ext.eq_ignore_ascii_case("modfile"));
+        if !is_modfile {
+            return None;
+        }
+        let stem = path.file_stem()?.to_string_lossy().to_lowercase();
+        (stem != "intro").then_some(stem)
+    })
+}
+
 pub fn game_folder_name(mod_name: &str) -> String {
     format!(
         "{}_{:016x}",

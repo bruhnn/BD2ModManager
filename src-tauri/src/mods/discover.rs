@@ -6,7 +6,7 @@ use std::{
 };
 
 use crate::{
-    mods::{BD2Mod, sync::load_manifest, types::BD2ModError, utils::{game_folder_name, get_mod_type}}, utils::{files::has_extension, is_archive},
+    mods::{BD2Mod, sync::load_manifest, types::BD2ModError, utils::{game_folder_name, get_mod_asset, get_mod_type}}, utils::{files::has_extension, is_archive},
 };
 
 
@@ -141,6 +141,7 @@ pub fn create_mod(staging_directory: &Path, path: &Path, error: Option<BD2ModErr
         name: full_name,
         display_name,
         mod_type: get_mod_type(path),
+        asset: get_mod_asset(path),
         errors,
         ..Default::default()
     }
