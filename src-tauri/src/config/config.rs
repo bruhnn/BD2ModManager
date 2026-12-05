@@ -5,6 +5,7 @@ use serde::{Deserialize, Serialize};
 use tauri::AppHandle;
 use tauri_plugin_store::StoreExt;
 
+use crate::config::launch::LinuxLaunchConfig;
 use crate::utils::path::get_config_file_path;
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
@@ -27,6 +28,7 @@ pub struct AppConfig {
     pub update_channel: String,
     pub recent_game_directories: Vec<String>,
     pub recent_staging_directories: Vec<String>,
+    pub linux_launch: LinuxLaunchConfig,
 }
 
 #[derive(Deserialize, Serialize, Debug, Clone)]
@@ -46,7 +48,8 @@ pub struct PartialAppConfig {
     pub auto_sync_mods: Option<bool>,
     pub auto_sync_mods_delay: Option<u64>,
     pub is_first_launch: Option<bool>,
-    pub update_channel: Option<String>
+    pub update_channel: Option<String>,
+    pub linux_launch: Option<LinuxLaunchConfig>,
 }
 
 impl AppConfig {
@@ -98,6 +101,9 @@ impl AppConfig {
         if let Some(is_first_launch) = partial.is_first_launch {
             self.is_first_launch = is_first_launch;
         }
+        if let Some(linux_launch) = partial.linux_launch {
+            self.linux_launch = linux_launch;
+        }
     }
 }
 
@@ -130,6 +136,7 @@ impl Default for AppConfig {
             update_channel: "stable".into(),
             recent_game_directories: Vec::new(),
             recent_staging_directories: Vec::new(),
+            linux_launch: LinuxLaunchConfig::default(),
         }
     }
 }
@@ -151,7 +158,8 @@ impl Default for PartialAppConfig {
             auto_sync_mods: None,
             auto_sync_mods_delay: None,
             is_first_launch: None,
-            update_channel: None
+            update_channel: None,
+            linux_launch: None,
         }
     }
 }

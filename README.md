@@ -96,6 +96,21 @@ Creates shortcuts instead of copying files.
 
 ---
 
+## 🐧 Linux (Wine / Proton)
+
+Download the `-Linux.AppImage` from [GitHub Releases](https://github.com/bruhnn/BD2ModManager/releases). The game runs through Wine or Proton; the mod manager handles that for you in **Settings › Wine / Proton**.
+
+- **Auto** (default): the game is started through the launcher that installed it: Lutris, Heroic, Bottles, Faugus or a Steam non-Steam shortcut. If none is found, the system `wine` is used in the prefix that contains the game folder.
+- **Manual**: choose the runner yourself.
+  - **Wine**: a `wine` binary, a Wine build folder (e.g. a Lutris `wine-ge` runner) or a command in `PATH`. The prefix defaults to `~/.wine`.
+  - **Proton**: a Proton folder (Steam, GE-Proton...). With **umu-launcher** turned on (recommended), the game is started with `umu-run`, which sets up the Steam Runtime like Steam does. Without it, the `proton run` script is used directly. The prefix is the `compatdata` folder (or its `pfx` folder).
+  - A **wrapper** command (`gamemoderun`, `mangohud`...) and extra **environment variables** can be added. The settings show the exact command that will run.
+  - **Launch without mods** works in this mode: BepInEx is turned off with `WINEDLLOVERRIDES=winhttp=b`.
+
+BepInEx needs the `winhttp` DLL override: the mod manager adds it to the prefix and to `WINEDLLOVERRIDES` when it launches the game. If you launch from another launcher, add `WINEDLLOVERRIDES="winhttp=n,b"` there.
+
+In manual mode the game's output is written to `game.log` in the logs folder.
+
 ## 📸 Screenshots
 
 ### Mods Page (v4.0.1)

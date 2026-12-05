@@ -14,6 +14,8 @@ import { useConfirm } from '../../plugins/ConfirmService';
 import { useLoggingStore } from '../../stores/logging';
 import GithubInstallModal from './modals/GithubInstallModal.vue';
 import ComponentRow from './ComponentRow.vue';
+import BepInExLogPanel from './BepInExLogPanel.vue';
+import DiagnosticsPanel from './DiagnosticsPanel.vue';
 import { PluginState, Status } from './types';
 
 const { t } = useI18n()
@@ -209,6 +211,10 @@ useHeader({
     }]
 })
 
+type LogView = 'manager' | 'bepinexLog' | 'diagnostics'
+const logView = ref<LogView>('manager')
+const logViews: LogView[] = ['manager', 'bepinexLog', 'diagnostics']
+
 const logsContainer = useTemplateRef<HTMLElement | null>('logsContainer')
 watch(logs, async () => {
     await nextTick()
@@ -307,10 +313,17 @@ const CONFIGMANAGER_ASSETS_FILTER_REGEX = /BepInEx/i
             </div>
 
             <div class="flex-1 flex flex-col min-h-0">
-                <h3 class="text-text-secondary uppercase text-xs tracking-wider mb-2">
-                    {{ $t('modLoaderTab.labels.logs') }}
-                </h3>
-                <div ref="logsContainer"
+                <div class="flex gap-1 mb-2">
+                    <button v-for="view in logViews" :key="view" type="button"
+                        class="px-2 py-0.5 rounded-sm uppercase text-xs tracking-wider cursor-pointer transition-colors hover:bg-state-hover"
+                        :class="logView === view ? 'bg-accent-muted text-text-primary font-semibold' : 'text-text-secondary'"
+                        @click="logView = view">
+                        {{ $t(`modLoaderTab.views.${view}`) }}
+                    </button>
+                </div>
+                <BepInExLogPanel v-if="logView === 'bepinexLog'" />
+                <DiagnosticsPanel v-else-if="logView === 'diagnostics'" />
+                <div v-else ref="logsContainer"
                     class="flex-1 flex flex-col text-text-secondary overflow-y-auto bg-bg-surface p-2 border border-border-default rounded min-h-0"
                     :class="{ 'items-center justify-center': logs.length === 0 }">
                     <template v-if="logs.length === 0">
