@@ -42,6 +42,8 @@ pub fn run() {
         rotate_logs(&logs_dir);
     }
 
+    let verbose_logs = std::env::var_os("BD2MM_VERBOSE_LOGS").is_some();
+
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
             let _ = app.get_webview_window("main")
@@ -101,10 +103,16 @@ pub fn run() {
                         },
                     ),
                 ])
-                .filter(|metadata| {
+                .filter(move |metadata| {
+                    let target = metadata.target();
+                    let noisy = matches!(
+                        target,
+                        "reqwest::connect" | "bd2modmanager_lib::mods::discover" | "bd2modmanager_lib::utils::misc" | "bd2modmanager_lib::updater::game_data"
+                    ) || target.starts_with("tauri_plugin_updater");
                     !(cfg!(debug_assertions)
-                        && metadata.target() == "reqwest::connect"
-                        && metadata.level() <= log::Level::Debug)
+                        && !verbose_logs
+                        && noisy
+                        && metadata.level() >= log::Level::Debug)
                 })
                 .max_file_size(10_000_000) // 10mb
                 .level(log::LevelFilter::Debug)
