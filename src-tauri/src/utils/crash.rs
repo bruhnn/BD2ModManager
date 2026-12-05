@@ -4,6 +4,9 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::OnceLock;
 
+#[cfg(windows)]
+const ISSUES_URL: &str = "https://github.com/bruhnn/BD2ModManager/issues/new";
+
 struct CrashContext {
     logs_dir: PathBuf,
     os_version: String,
@@ -43,7 +46,7 @@ fn install_panic_hook() {
         let thread = std::thread::current();
         let thread_name = thread.name().unwrap_or("unnamed");
 
-        log::error!("PANIC in thread '{thread_name}' at {location}: {message}");
+        log::error!("PANIC in thread '{thread_name}' at {location}: {}", mask_user(&message));
         record(
             "Panic",
             &message,
@@ -60,6 +63,7 @@ fn record(kind: &str, error: &str, location: &str, show_dialog: bool) {
         return;
     };
 
+    let error = mask_user(error);
     let webview = ctx.webview_version.as_deref().unwrap_or("not found");
     let now = chrono::Local::now().format("%Y-%m-%d %H:%M:%S").to_string();
 
@@ -79,11 +83,10 @@ fn record(kind: &str, error: &str, location: &str, show_dialog: bool) {
 
     #[cfg(windows)]
     if show_dialog && !DIALOG_SHOWN.swap(true, Ordering::SeqCst) {
-        let text = dialog_text(ctx, kind, error, location, &now);
-        let logs_dir = ctx.logs_dir.clone();
+        let report = build_report(ctx, kind, &error, location, &now);
         let handle = std::thread::Builder::new()
             .name("crash-dialog".to_string())
-            .spawn(move || native::show_dialog(&text, &logs_dir));
+            .spawn(move || native::show_dialog(&report));
         if let Ok(handle) = handle {
             let _ = handle.join();
         }
@@ -94,41 +97,107 @@ fn record(kind: &str, error: &str, location: &str, show_dialog: bool) {
 }
 
 #[cfg(windows)]
-fn dialog_text(ctx: &CrashContext, kind: &str, error: &str, location: &str, now: &str) -> String {
-    let error = truncate(error, 400);
-    let webview = match &ctx.webview_version {
-        Some(v) => v.clone(),
-        None => "NOT FOUND".to_string(),
-    };
-    let webview_hint = if ctx.webview_version.is_none() {
-        "\n未检测到 WebView2，请安装 Microsoft Edge WebView2 Runtime 后重试。\n\
-         WebView2 was not found. Install Microsoft Edge WebView2 Runtime and try again.\n"
-    } else {
-        ""
+struct Report {
+    content: String,
+    issue_url: String,
+    logs_dir: PathBuf,
+}
+
+#[cfg(windows)]
+fn build_report(ctx: &CrashContext, kind: &str, error: &str, location: &str, now: &str) -> Report {
+    let version = env!("CARGO_PKG_VERSION");
+    let webview = ctx
+        .webview_version
+        .clone()
+        .unwrap_or_else(|| "NOT FOUND".to_string());
+
+    let details = |error_max: usize| {
+        format!(
+            "Version: {version}\n\
+             System: {}\n\
+             WebView2: {webview}\n\
+             Time: {now}\n\
+             Type: {kind}\n\
+             Where: {location}\n\
+             Error: {}",
+            ctx.os_version,
+            truncate(error, error_max),
+        )
     };
 
-    format!(
-        "BD2ModManager 遇到错误，需要关闭。\n\
-         BD2ModManager ran into an error and has to close.\n\n\
-         请将此窗口的截图和 crash.log 文件发送给 bruhnn，\n\
-         或在 github.com/bruhnn/BD2ModManager/issues 提交新问题。\n\
-         Please send a screenshot of this window and the crash.log file to bruhnn,\n\
-         or open a new issue at github.com/bruhnn/BD2ModManager/issues.\n\
-         {webview_hint}\n\
-         ------------------------------\n\
-         Version: {}\n\
-         System: {}\n\
-         WebView2: {webview}\n\
-         Time: {now}\n\
-         Type: {kind}\n\
-         Where: {location}\n\
-         Error: {error}\n\
-         ------------------------------\n\n\
-         是否打开日志文件夹（crash.log）？\n\
-         Open the log folder (crash.log)?",
-        env!("CARGO_PKG_VERSION"),
-        ctx.os_version,
-    )
+    let mut content = String::new();
+    for hint in hints(error, ctx.webview_version.is_none()) {
+        content.push_str(hint);
+        content.push_str("\n\n");
+    }
+    content.push_str(
+        "请点击“在 GitHub 上报告”，并附上此窗口的截图和 crash.log 文件。\n\
+         Click \"Report on GitHub\" and attach a screenshot of this window and crash.log.\n\n",
+    );
+    content.push_str("------------------------------\n");
+    content.push_str(&details(400));
+    content.push_str("\n------------------------------");
+
+    let title = format!("Crash: {}", truncate(error, 80));
+    let body = format!(
+        "**Crash report**\n\n```\n{}\n```\n\n\
+         Please attach `crash.log` (click \"Open log folder\" in the error window).\n\n\
+         **What were you doing when it happened?**\n\n",
+        details(1500),
+    );
+    let encode = |s: &str| {
+        percent_encoding::utf8_percent_encode(s, percent_encoding::NON_ALPHANUMERIC).to_string()
+    };
+    let issue_url = format!("{ISSUES_URL}?title={}&body={}", encode(&title), encode(&body));
+
+    Report {
+        content,
+        issue_url,
+        logs_dir: ctx.logs_dir.clone(),
+    }
+}
+
+#[cfg(windows)]
+fn hints(error: &str, webview_missing: bool) -> Vec<&'static str> {
+    let mut hints = Vec::new();
+
+    if error.contains("(os error 5)") || error.contains("PermissionDenied") {
+        hints.push(
+            "拒绝访问：Windows 不允许 BD2ModManager 写入下方错误中显示的位置。\n\
+             解决方法：\n\
+             1. 将 BD2ModManager 移到普通文件夹，例如 D:\\BD2ModManager（不要放在 C:\\Program Files 等系统文件夹中）。\n\
+             2. 如果开启了“受控文件夹访问”，请允许 BD2ModManager.exe：Windows 安全中心 > 病毒和威胁防护 > 勒索软件防护。\n\
+             3. 确认该文件夹不是只读的，且没有被杀毒软件拦截。\n\n\
+             Access denied: Windows won't let BD2ModManager write to the location shown in the error below.\n\
+             How to fix:\n\
+             1. Move BD2ModManager to a normal folder such as D:\\BD2ModManager (not C:\\Program Files or another system folder).\n\
+             2. If \"Controlled folder access\" is on, allow BD2ModManager.exe: Windows Security > Virus & threat protection > Ransomware protection.\n\
+             3. Make sure the folder isn't read-only and isn't blocked by antivirus.",
+        );
+    }
+
+    if error.contains("(os error 32)") || error.contains("(os error 33)") {
+        hints.push(
+            "文件正被其他程序使用。请关闭其他正在运行的 BD2ModManager 后重试，杀毒软件也可能导致此问题。\n\
+             A file is being used by another program. Close any other running BD2ModManager and try again. Antivirus software can also cause this.",
+        );
+    }
+
+    if error.contains("(os error 112)") || error.contains("(os error 39)") {
+        hints.push(
+            "磁盘空间不足。请释放一些空间后重试。\n\
+             The disk is full. Free up some space and try again.",
+        );
+    }
+
+    if webview_missing {
+        hints.push(
+            "未检测到 WebView2，请安装 Microsoft Edge WebView2 Runtime 后重试。\n\
+             WebView2 was not found. Install Microsoft Edge WebView2 Runtime and try again.",
+        );
+    }
+
+    hints
 }
 
 #[cfg(windows)]
@@ -137,6 +206,13 @@ fn truncate(text: &str, max: usize) -> String {
         text.to_string()
     } else {
         format!("{}...", text.chars().take(max).collect::<String>())
+    }
+}
+
+fn mask_user(text: &str) -> String {
+    match std::env::var("USERPROFILE").or_else(|_| std::env::var("HOME")) {
+        Ok(home) if home.len() > 3 => text.replace(&home, "%USERPROFILE%"),
+        _ => text.to_string(),
     }
 }
 
@@ -166,7 +242,11 @@ fn os_version() -> String {
         Err(_) => "Windows",
     };
 
-    format!("{name} {display} ({build}.{ubr})")
+    if display.is_empty() {
+        format!("{name} ({build}.{ubr})")
+    } else {
+        format!("{name} {display} ({build}.{ubr})")
+    }
 }
 
 #[cfg(not(windows))]
@@ -176,17 +256,30 @@ fn os_version() -> String {
 
 #[cfg(windows)]
 mod native {
-    use std::path::Path;
+    use super::Report;
+    use windows_sys::core::HRESULT;
+    use windows_sys::Win32::Foundation::{HWND, LPARAM, WPARAM};
     use windows_sys::Win32::System::Diagnostics::Debug::{
         SetUnhandledExceptionFilter, EXCEPTION_POINTERS,
     };
     use windows_sys::Win32::System::LibraryLoader::{
-        GetModuleFileNameW, GetModuleHandleExW, GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS,
-        GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+        GetModuleFileNameW, GetModuleHandleExW, GetProcAddress, LoadLibraryW,
+        GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS, GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
     };
+    use windows_sys::Win32::UI::Controls::{
+        TASKDIALOGCONFIG, TASKDIALOG_BUTTON, TDCBF_CLOSE_BUTTON, TDF_ALLOW_DIALOG_CANCELLATION,
+        TDF_SIZE_TO_CONTENT, TDN_BUTTON_CLICKED, TD_ERROR_ICON,
+    };
+    use windows_sys::Win32::UI::Shell::ShellExecuteW;
     use windows_sys::Win32::UI::WindowsAndMessaging::{
-        MessageBoxW, IDYES, MB_ICONERROR, MB_SETFOREGROUND, MB_TOPMOST, MB_YESNO,
+        MessageBoxW, IDYES, MB_ICONERROR, MB_SETFOREGROUND, MB_TOPMOST, MB_YESNO, SW_SHOWNORMAL,
     };
+
+    const BUTTON_OPEN_LOGS: i32 = 100;
+    const BUTTON_REPORT: i32 = 101;
+
+    type TaskDialogIndirectFn =
+        unsafe extern "system" fn(*const TASKDIALOGCONFIG, *mut i32, *mut i32, *mut i32) -> HRESULT;
 
     pub fn install() {
         unsafe {
@@ -242,22 +335,128 @@ mod native {
         }
     }
 
-    pub fn show_dialog(text: &str, logs_dir: &Path) {
-        let wide = |s: &str| s.encode_utf16().chain(std::iter::once(0)).collect::<Vec<u16>>();
-        let text_w = wide(text);
-        let title_w = wide("BD2ModManager - Error");
+    fn wide(s: &str) -> Vec<u16> {
+        s.encode_utf16().chain(std::iter::once(0)).collect()
+    }
 
+    fn open(target: &str) {
+        let operation = wide("open");
+        let target = wide(target);
+        unsafe {
+            ShellExecuteW(
+                std::ptr::null_mut(),
+                operation.as_ptr(),
+                target.as_ptr(),
+                std::ptr::null(),
+                std::ptr::null(),
+                SW_SHOWNORMAL,
+            );
+        }
+    }
+
+    unsafe extern "system" fn callback(
+        _hwnd: HWND,
+        msg: u32,
+        wparam: WPARAM,
+        _lparam: LPARAM,
+        data: isize,
+    ) -> HRESULT {
+        if msg as i32 != TDN_BUTTON_CLICKED {
+            return 0;
+        }
+        let report = unsafe { &*(data as *const Report) };
+        match wparam as i32 {
+            BUTTON_OPEN_LOGS => {
+                open(&report.logs_dir.to_string_lossy());
+                1
+            }
+            BUTTON_REPORT => {
+                open(&report.issue_url);
+                1
+            }
+            _ => 0,
+        }
+    }
+
+    fn task_dialog_indirect() -> Option<TaskDialogIndirectFn> {
+        let library = wide("comctl32.dll");
+        unsafe {
+            let module = LoadLibraryW(library.as_ptr());
+            if module.is_null() {
+                return None;
+            }
+            let proc = GetProcAddress(module, c"TaskDialogIndirect".as_ptr() as *const u8)?;
+            Some(std::mem::transmute::<
+                unsafe extern "system" fn() -> isize,
+                TaskDialogIndirectFn,
+            >(proc))
+        }
+    }
+
+    pub fn show_dialog(report: &Report) {
+        let title = wide("BD2ModManager - Error");
+        let instruction = wide(
+            "BD2ModManager 遇到错误，需要关闭\nBD2ModManager ran into an error and has to close",
+        );
+        let content = wide(&report.content);
+        let open_logs = wide("打开日志文件夹 / Open log folder");
+        let report_issue = wide("在 GitHub 上报告 / Report on GitHub");
+        let buttons = [
+            TASKDIALOG_BUTTON {
+                nButtonID: BUTTON_OPEN_LOGS,
+                pszButtonText: open_logs.as_ptr(),
+            },
+            TASKDIALOG_BUTTON {
+                nButtonID: BUTTON_REPORT,
+                pszButtonText: report_issue.as_ptr(),
+            },
+        ];
+
+        if let Some(task_dialog) = task_dialog_indirect() {
+            let mut config = TASKDIALOGCONFIG::default();
+            config.cbSize = std::mem::size_of::<TASKDIALOGCONFIG>() as u32;
+            config.dwFlags = TDF_ALLOW_DIALOG_CANCELLATION | TDF_SIZE_TO_CONTENT;
+            config.dwCommonButtons = TDCBF_CLOSE_BUTTON;
+            config.pszWindowTitle = title.as_ptr();
+            config.Anonymous1.pszMainIcon = TD_ERROR_ICON;
+            config.pszMainInstruction = instruction.as_ptr();
+            config.pszContent = content.as_ptr();
+            config.cButtons = buttons.len() as u32;
+            config.pButtons = buttons.as_ptr();
+            config.pfCallback = Some(callback);
+            config.lpCallbackData = report as *const Report as isize;
+
+            let result = unsafe {
+                task_dialog(
+                    &config,
+                    std::ptr::null_mut(),
+                    std::ptr::null_mut(),
+                    std::ptr::null_mut(),
+                )
+            };
+            if result >= 0 {
+                return;
+            }
+        }
+
+        let text = wide(&format!(
+            "BD2ModManager 遇到错误，需要关闭。\n\
+             BD2ModManager ran into an error and has to close.\n\n\
+             {}\n\n\
+             是否打开日志文件夹（crash.log）？\n\
+             Open the log folder (crash.log)?",
+            report.content
+        ));
         let result = unsafe {
             MessageBoxW(
                 std::ptr::null_mut(),
-                text_w.as_ptr(),
-                title_w.as_ptr(),
+                text.as_ptr(),
+                title.as_ptr(),
                 MB_YESNO | MB_ICONERROR | MB_SETFOREGROUND | MB_TOPMOST,
             )
         };
-
         if result == IDYES {
-            let _ = std::process::Command::new("explorer").arg(logs_dir).spawn();
+            open(&report.logs_dir.to_string_lossy());
         }
     }
 }

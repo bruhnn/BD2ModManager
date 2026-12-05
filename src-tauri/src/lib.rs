@@ -32,7 +32,7 @@ use crate::utils::data;
 use crate::utils::files::ensure_dir_exists;
 use crate::utils::logs::rotate_logs;
 use crate::utils::misc::get_game_asset;
-use crate::utils::path::{get_default_profiles_dir, get_default_staging_dir};
+use crate::utils::path::{get_config_file_path, get_default_profiles_dir, get_default_staging_dir};
 
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -166,15 +166,24 @@ pub fn run() {
                             staging_directory: Some(staging_dir.to_string_lossy().to_string()),
                             ..Default::default()
                         })
-                        .expect("Failed to update config with default staging directory");
+                        .unwrap_or_else(|e| {
+                            panic!(
+                                "Failed to save config to {}: {e}",
+                                get_config_file_path().display()
+                            )
+                        });
 
                     staging_dir
                 }
             };
 
             // ensure_dir_exists(&temp_dir).expect("Failed to create temp directory");
-            ensure_dir_exists(&profiles_dir).expect("Failed to get profiles dir");
-            ensure_dir_exists(&staging_dir).expect("Failed to create mods directory");
+            ensure_dir_exists(&profiles_dir).unwrap_or_else(|e| {
+                panic!("Failed to create profiles folder {}: {e}", profiles_dir.display())
+            });
+            ensure_dir_exists(&staging_dir).unwrap_or_else(|e| {
+                panic!("Failed to create mods folder {}: {e}", staging_dir.display())
+            });
 
             let profile_manager: ProfileManager = ProfileManager::new(profiles_dir);
 
