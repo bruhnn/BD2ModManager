@@ -1456,7 +1456,8 @@
         "spineVersion41": "このModは旧バージョンのSpine (4.1) で作成されているため、ゲームで動作させるには変換が必要です。設定 › MOD管理 › Spine Modの変換 を使用してください。"
     },
     "previewPanel": {
-        "openInWindow": "Open in a separate window",
+        "title": "Preview",
+        "openInWindow": "Open in window",
         "close": "Close Preview"
     }
 }

@@ -1456,7 +1456,8 @@
         "spineVersion41": "이 모드는 이전 버전의 Spine(4.1)으로 제작되어 게임에서 작동하려면 변환이 필요합니다. 설정 › 모드 관리 › Spine 모드 변환을 사용하세요."
     },
     "previewPanel": {
-        "openInWindow": "Open in a separate window",
+        "title": "Preview",
+        "openInWindow": "Open in window",
         "close": "Close Preview"
     }
 }

@@ -1456,7 +1456,8 @@
         "spineVersion41": "此 Mod 是用旧版 Spine (4.1) 制作的，必须转换后才能在游戏中使用。请使用 设置 › 模组管理 › 转换 Spine Mod。"
     },
     "previewPanel": {
-        "openInWindow": "Open in a separate window",
+        "title": "Preview",
+        "openInWindow": "Open in window",
         "close": "Close Preview"
     }
 }

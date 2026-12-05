@@ -47,22 +47,24 @@ onUnmounted(stopResize);
     <aside data-preview-panel class="relative flex flex-col shrink-0 min-h-0 border-l border-border-default bg-surface-app" :style="{ width: `${width}px` }">
         <div class="absolute -left-1 top-0 bottom-0 w-2 cursor-col-resize z-10" @pointerdown.prevent="startResize" />
 
-        <div class="flex items-center justify-end gap-1 px-2 py-1">
+        <div class="flex items-center gap-2 h-8.5 pl-2.5 pr-1.5 border-b border-border-subtle text-text-secondary">
             <button
                 type="button"
-                class="p-1.5 rounded-md text-text-secondary hover:bg-state-hover hover:text-text-primary"
-                :title="$t('previewPanel.openInWindow')"
-                @click="$emit('openInWindow')"
-            >
-                <ExternalLink class="w-4 h-4" />
-            </button>
-            <button
-                type="button"
-                class="p-1.5 rounded-md text-text-secondary hover:bg-state-hover hover:text-text-primary"
+                class="shrink-0 hover:text-accent cursor-pointer"
+                :aria-label="$t('previewPanel.close')"
                 :title="$t('previewPanel.close')"
                 @click="$emit('close')"
             >
-                <X class="w-4 h-4" />
+                <X class="size-4" />
+            </button>
+            <span class="flex-1 min-w-0 truncate text-[13px] font-medium">{{ $t('previewPanel.title') }}</span>
+            <button
+                type="button"
+                class="shrink-0 inline-flex items-center gap-1.5 h-6 px-2 rounded-xs text-xs hover:bg-state-hover hover:text-text-primary cursor-pointer"
+                @click="$emit('openInWindow')"
+            >
+                <ExternalLink class="size-3.5" />
+                {{ $t('previewPanel.openInWindow') }}
             </button>
         </div>
 

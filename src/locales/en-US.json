@@ -1434,7 +1434,8 @@
         "noDescription": "No description provided."
     },
     "previewPanel": {
-        "openInWindow": "Open in a separate window",
+        "title": "Preview",
+        "openInWindow": "Open in window",
         "close": "Close Preview"
     }
 }
