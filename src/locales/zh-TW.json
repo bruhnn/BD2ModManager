@@ -1448,6 +1448,7 @@
         "archiveNotExtracted": "此模組是一個尚未解壓縮的壓縮檔，請在嘗試啟用前先解壓縮。",
         "shouldBeInFolder": "此模組應放置在一個資料夾內，請建立一個與模組同名的資料夾，並將模組檔案移入其中。",
         "missingAtlasFile": "此模組缺少圖集檔案。",
+        "multipleModfiles": "此資料夾中有多個 .modfile，BrownDustX 會略過該資料夾，模組不會載入。每個資料夾只保留一個 .modfile，並將各部分分別放到獨立的資料夾中。",
         "unmanaged": "此模組位於遊戲資料夾中，但未由 BD2MM 管理，無法在此啟用或停用。",
         "noDescription": "未提供描述。",
         "unmanagedButInStaging": "此模組已在遊戲資料夾中，但不是由 BD2MM 安裝的，因此即使啟用，同步也不會變更它。請使用「同步並移除未受管理的模組」來替換它。",

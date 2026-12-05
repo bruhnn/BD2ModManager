@@ -6,6 +6,7 @@ pub enum BD2ModError {
     MissingModfile,
     MissingTextures,
     MissingAtlasFile,
+    MultipleModfiles,
     ShouldBeInFolder,
     ArchiveNotExtracted,
     Unmanaged, // not in staging, but in game folder

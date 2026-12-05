@@ -1448,6 +1448,7 @@
         "archiveNotExtracted": "Este mod é um arquivo compactado que ainda não foi extraído. Por favor, extraia-o antes de tentar ativá-lo.",
         "shouldBeInFolder": "Este mod deve estar dentro de uma pasta. Por favor, crie uma pasta com o mesmo nome do mod e mova o arquivo do mod para dentro dela.",
         "missingAtlasFile": "Este mod está sem o arquivo de atlas.",
+        "multipleModfiles": "Esta pasta tem mais de um .modfile, então o BrownDustX a ignora e o mod não é carregado. Deixe apenas um .modfile por pasta e coloque cada parte em sua própria pasta.",
         "unmanaged": "Este mod está na pasta do jogo, mas não é gerenciado pelo BD2MM. Não é possível ativá-lo ou desativá-lo por aqui.",
         "noDescription": "Nenhuma descrição fornecida.",
         "unmanagedButInStaging": "Este mod já está na pasta do jogo, mas não foi instalado pelo BD2MM, então a sincronização não o alterará mesmo se estiver ativado. Use \"Sincronizar e Remover Não Gerenciados\" para substituí-lo.",

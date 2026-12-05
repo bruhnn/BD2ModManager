@@ -17,6 +17,7 @@ static MOD_EXTENSIONS: &[&str] = &["png", "modfile", "atlas", "skel", "json"];
 #[derive(Debug, Default)]
 struct ModAnalysis {
     has_modfile: bool,
+    modfile_count: usize,
     has_images: bool,
     has_skel: bool,
     has_atlas: bool,
@@ -49,7 +50,15 @@ impl ModAnalysis {
         if metadata.is_file() {
             if let Some(ext) = path.extension().and_then(OsStr::to_str) {
                 match ext.to_ascii_lowercase().as_str() {
-                    "modfile" => self.has_modfile = true,
+                    "modfile" => {
+                        self.has_modfile = true;
+                        let is_intro = path
+                            .file_stem()
+                            .map_or(false, |stem| stem.eq_ignore_ascii_case("intro"));
+                        if !is_intro {
+                            self.modfile_count += 1;
+                        }
+                    }
                     "png" => self.has_images = true,
                     "skel" | "json" => self.has_skel = true,
                     "atlas" => self.has_atlas = true,
@@ -77,6 +86,10 @@ impl ModAnalysis {
 
         if !self.has_modfile {
             return (true, Some(BD2ModError::MissingModfile));
+        }
+
+        if self.modfile_count > 1 {
+            return (true, Some(BD2ModError::MultipleModfiles));
         }
 
         if self.has_skel && !self.has_atlas {
@@ -364,4 +377,35 @@ pub fn discover_unmanaged_mods(game_directory: &Path, staging_mods: &mut [BD2Mod
     }
 
     mods_unmanaged
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn mod_dir(name: &str, files: &[&str]) -> std::path::PathBuf {
+        let dir = std::env::temp_dir().join(format!("bd2mm_discover_{}_{}", name, std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        for f in files {
+            fs::write(dir.join(f), b"").unwrap();
+        }
+        dir
+    }
+
+    #[test]
+    fn multiple_modfiles_is_an_error() {
+        let dir = mod_dir("multi", &["a.modfile", "b.modfile", "a.skel", "a.atlas", "a.png"]);
+        let result = analyze_mod_path(&dir).unwrap();
+        fs::remove_dir_all(&dir).unwrap();
+        assert_eq!(result, (true, Some(BD2ModError::MultipleModfiles)));
+    }
+
+    #[test]
+    fn intro_modfile_is_not_counted() {
+        let dir = mod_dir("intro", &["intro.modfile", "a.modfile", "a.skel", "a.atlas", "a.png"]);
+        let result = analyze_mod_path(&dir).unwrap();
+        fs::remove_dir_all(&dir).unwrap();
+        assert_eq!(result, (true, None));
+    }
 }
