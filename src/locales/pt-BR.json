@@ -207,6 +207,7 @@
             "logs": {
                 "title": "Logs do Aplicativo",
                 "noLogs": "Nenhum log disponível.",
+                "searchPlaceholder": "Pesquisar logs...",
                 "levels": {
                     "debug": "Depuração",
                     "success": "Sucesso",

@@ -207,6 +207,7 @@
             "logs": {
                 "title": "애플리케이션 로그",
                 "noLogs": "사용 가능한 로그가 없습니다.",
+                "searchPlaceholder": "로그 검색...",
                 "levels": {
                     "debug": "디버그",
                     "success": "성공",

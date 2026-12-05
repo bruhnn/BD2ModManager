@@ -207,6 +207,7 @@
             "logs": {
                 "title": "应用程序日志",
                 "noLogs": "暂无日志。",
+                "searchPlaceholder": "搜索日志...",
                 "levels": {
                     "debug": "调试",
                     "success": "成功",

@@ -11,6 +11,7 @@ import {
     FolderOpen,
     Monitor,
     Server,
+    Search,
 } from '@lucide/vue'
 
 import { computed, ref } from 'vue'
@@ -27,6 +28,7 @@ import { globalModals } from '../../composables/useGlobalModals.ts'
 
 import Button from '../common/Button.vue'
 import Modal from '../common/Modal.vue'
+import Input from '../common/Input.vue'
 
 const { t } = useI18n()
 const notificationStore = useNotificationStore()
@@ -44,6 +46,7 @@ const loggingStore = useLoggingStore()
 
 const selectedLevels = ref<LogLevel[]>([])
 const selectedSources = ref<LogSource[]>([])
+const searchQuery = ref('')
 
 const filteredLogs = computed(() => {
     let logs = loggingStore.logs
@@ -54,6 +57,11 @@ const filteredLogs = computed(() => {
 
     if (selectedSources.value.length > 0) {
         logs = logs.filter(log => selectedSources.value.includes(log.source))
+    }
+
+    const query = searchQuery.value.trim().toLowerCase()
+    if (query) {
+        logs = logs.filter(log => log.message.toLowerCase().includes(query))
     }
 
     return logs
@@ -126,6 +134,12 @@ async function openLogsFolder() {
             <!-- header -->
             <div class="flex flex-row justify-between items-center">
                 <div class="flex flex-row gap-2 items-center">
+                    <!-- search -->
+                    <div class="w-56">
+                        <Input v-model="searchQuery" :icon-left="Search" clearable size="md"
+                            :placeholder="t('app.modals.logs.searchPlaceholder')" />
+                    </div>
+
                     <!-- level  -->
                     <div class="flex gap-1 p-1 bg-surface-input rounded-lg">
                         <Button :label="t('app.modals.logs.levels.debug')" :icon="Bug" size="sm" variant="text" :class="[

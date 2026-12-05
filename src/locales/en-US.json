@@ -207,6 +207,7 @@
             "logs": {
                 "title": "Logs",
                 "noLogs": "No logs available.",
+                "searchPlaceholder": "Search logs...",
                 "levels": {
                     "debug": "Debug",
                     "success": "Success",

@@ -207,6 +207,7 @@
             "logs": {
                 "title": "アプリケーションログ",
                 "noLogs": "利用可能なログはありません。",
+                "searchPlaceholder": "ログを検索...",
                 "levels": {
                     "debug": "デバッグ",
                     "success": "成功",

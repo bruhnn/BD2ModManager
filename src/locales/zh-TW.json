@@ -207,6 +207,7 @@
             "logs": {
                 "title": "應用程式日誌",
                 "noLogs": "沒有可用的日誌。",
+                "searchPlaceholder": "搜尋日誌...",
                 "levels": {
                     "debug": "偵錯",
                     "success": "成功",
