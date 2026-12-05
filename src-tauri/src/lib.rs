@@ -44,6 +44,7 @@ pub fn run() {
     if let Some(data_dir) = dirs::data_local_dir() {
         let logs_dir = data_dir.join(&bundle_id).join("logs");
         rotate_logs(&logs_dir);
+        crate::utils::crash::install(logs_dir);
     }
 
     let verbose_logs = std::env::var_os("BD2MM_VERBOSE_LOGS").is_some();
@@ -324,5 +325,5 @@ pub fn run() {
             previewer::preview_audio::get_cutscene_audio,
             ])
         .run(context)
-        .expect("error while running tauri application");
+        .unwrap_or_else(|e| panic!("error while running tauri application: {e}"));
 }
