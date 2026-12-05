@@ -4,7 +4,7 @@ use crate::{
     migrate::migrate::MigrateError, mods::{
         delete::ModDeleteError, install::ModInstallError, metadata::MetadataError,
         preview::PreviewError, rename::ModRenameError, sync::ModSyncError,
-    }, profiles::types::ProfileError, themes::commands::ThemesError,
+    }, profiles::types::ProfileError, supporter::error::SupporterError, themes::commands::ThemesError,
 };
 
 fn get_type_name<T>() -> &'static str {
@@ -64,6 +64,8 @@ pub enum AppError {
     SyncDisabledInGameFolder,
     #[error("Backup folder '{path}' can't be inside the mods folder or BrownDustX/mods")]
     BackupDirectoryInvalid { path: String },
+    #[error("Machine ID not found")]
+    MachineIdNotFound,
 
     #[error(transparent)]
     Install(#[from] ModInstallError),
@@ -83,6 +85,8 @@ pub enum AppError {
     Migrate(#[from] MigrateError),
     #[error(transparent)]
     Themes(#[from] ThemesError),
+    #[error(transparent)]
+    Supporter(#[from] SupporterError),
 
     #[error("An unknown error occurred: {0}")]
     Unknown(String)
@@ -104,6 +108,7 @@ impl serde::Serialize for AppError {
             AppError::Preview(_) => get_type_name::<PreviewError>(),
             AppError::Migrate(_) => get_type_name::<MigrateError>(),
             AppError::Themes(_) => get_type_name::<ThemesError>(),
+            AppError::Supporter(_) => get_type_name::<SupporterError>(),
             AppError::GameDirectoryNotSet => get_type_name::<AppError>(),
             AppError::SyncMethodInvalid { method: _ } => get_type_name::<AppError>(),
             AppError::GameRunning => get_type_name::<AppError>(),
@@ -113,6 +118,7 @@ impl serde::Serialize for AppError {
             | AppError::GameLaunchFailed { .. }
             | AppError::ModsMoveFailed { .. }
             | AppError::SyncDisabledInGameFolder
+            | AppError::MachineIdNotFound
             | AppError::BackupDirectoryInvalid { .. } => get_type_name::<AppError>(),
             AppError::Unknown(_) => get_type_name::<AppError>(),
         };
@@ -127,6 +133,7 @@ impl serde::Serialize for AppError {
             AppError::Preview(err) => get_error_type(err),
             AppError::Migrate(err) => get_error_type(err),
             AppError::Themes(err) => get_error_type(err),
+            AppError::Supporter(err) => get_error_type(err),
             AppError::GameDirectoryNotSet => "GameDirectoryNotSet".to_string(),
             AppError::SyncMethodInvalid { method: _ } => "SyncMethodInvalid".to_string(),
             AppError::GameRunning => "GameRunning".to_string(),
@@ -137,6 +144,7 @@ impl serde::Serialize for AppError {
             AppError::ModsMoveFailed { .. } => "ModsMoveFailed".to_string(),
             AppError::SyncDisabledInGameFolder => "SyncDisabledInGameFolder".to_string(),
             AppError::BackupDirectoryInvalid { .. } => "BackupDirectoryInvalid".to_string(),
+            AppError::MachineIdNotFound => "MachineIdNotFound".to_string(),
             AppError::Unknown(_) => "Unknown".to_string(),
         };
 
@@ -150,6 +158,7 @@ impl serde::Serialize for AppError {
             AppError::Preview(err) => get_error_details(err),
             AppError::Migrate(err) => get_error_details(err),
             AppError::Themes(err) => get_error_details(err),
+            AppError::Supporter(err) => get_error_details(err),
             AppError::GameDirectoryNotSet => serde_json::Value::Null,
             AppError::GameRunning => serde_json::Value::Null,
             AppError::SyncMethodInvalid { method } => serde_json::json!({ "method": method }),
@@ -160,6 +169,7 @@ impl serde::Serialize for AppError {
             AppError::ModsMoveFailed { mods } => serde_json::json!({ "mods": mods }),
             AppError::SyncDisabledInGameFolder => serde_json::Value::Null,
             AppError::BackupDirectoryInvalid { path } => serde_json::json!({ "path": path }),
+            AppError::MachineIdNotFound => serde_json::Value::Null,
             AppError::Unknown(_) => serde_json::Value::Null,
         };
 

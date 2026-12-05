@@ -118,3 +118,7 @@ pub fn get_characters_path(app_handle: &AppHandle) -> Option<PathBuf> {
     .ok()
     .map(|dir| dir.join("characters.json"))
 }
+
+pub fn get_session_path(app: &AppHandle) -> Option<PathBuf> {
+    app.path().resolve("session.json", BaseDirectory::AppData).ok()
+}

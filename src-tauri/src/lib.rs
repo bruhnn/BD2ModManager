@@ -1,3 +1,4 @@
+use log::warn;
 use percent_encoding::percent_decode_str;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
@@ -16,6 +17,7 @@ pub mod profiles;
 pub mod updater;
 pub mod themes;
 pub mod utils;
+pub mod supporter;
 
 pub use state::AppState;
 
@@ -205,9 +207,20 @@ pub fn run() {
             app.manage(app_state);
             app.manage(ipc::PreviewIpc::default());
             app.manage(PendingUpdate(std::sync::Mutex::new(None)));
+            app.manage(supporter::status::SupporterState(std::sync::Mutex::new(
+                supporter::status::load_supporter_status(&app_handle)
+            )));
 
             // move data to appdata
             data::move_data_to_appdata(&app_handle).expect("Failed to move data to appdata");
+
+            let handle = app_handle.clone();
+            tauri::async_runtime::spawn(async move {
+                let state = handle.state::<supporter::status::SupporterState>();
+                if let Err(err) = supporter::commands::refresh_supporter_status(&handle, &state).await {
+                    warn!("supporter check failed: {err}");
+                }
+            });
 
             Ok(())
         })
@@ -284,6 +297,11 @@ pub fn run() {
             utils::commands::get_user_locale,
             utils::commands::open_external,
             utils::commands::get_logs_directory,
+            utils::commands::get_machine_id,
+
+            supporter::commands::get_supporter_status,
+            supporter::commands::check_supporter_status,
+            supporter::commands::redeem_supporter_code,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
