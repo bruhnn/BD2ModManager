@@ -281,7 +281,7 @@ pub async fn check_for_app_update(
                 version_available: update.version.clone(),
                 current_version: update.current_version.clone(),
                 download_url: None,
-                changelog: None,
+                changelog: update.body.as_ref().map(|notes| notes.lines().map(String::from).collect()),
                 is_update_recommended: false,
             };
 
