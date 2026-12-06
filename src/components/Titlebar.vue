@@ -342,14 +342,6 @@ onUnmounted(() => {
                 </transition>
 
                 <ActiveDownloads />
-                <button
-                    class="flex items-center gap-1 md:gap-2 cursor-pointer hover:bg-accent-hover hover:text-text-on-accent rounded-sm px-2.5 py-1 transition-colors duration-200"
-                    @click="handleLogsClick">
-                    <ScrollText class="w-[1.25em] h-[1.25em]" />
-                    <span class="hidden min-[1152px]:inline font-semibold text-sm">
-                        {{ $t('titlebar.actions.logs') }}
-                    </span>
-                </button>
                 <button v-if="isChineseLanguage"
                     class="flex items-center gap-1 md:gap-2 cursor-pointer hover:bg-accent-hover hover:text-text-on-accent rounded-sm px-2 py-1 transition-colors duration-200"
                     @click="handleAfdianClick">
@@ -372,6 +364,14 @@ onUnmounted(() => {
                     <GithubIcon class="w-[1.25em] h-[1.25em]" />
                     <span class="hidden min-[1152px]:inline font-semibold text-sm">
                         {{ $t('titlebar.actions.github') }}
+                    </span>
+                </button>
+                <button
+                    class="flex items-center gap-1 md:gap-2 cursor-pointer hover:bg-accent-hover hover:text-text-on-accent rounded-sm px-2.5 py-1 transition-colors duration-200"
+                    @click="handleLogsClick">
+                    <ScrollText class="w-[1.25em] h-[1.25em]" />
+                    <span class="hidden min-[1152px]:inline font-semibold text-sm">
+                        {{ $t('titlebar.actions.logs') }}
                     </span>
                 </button>
             </div>
