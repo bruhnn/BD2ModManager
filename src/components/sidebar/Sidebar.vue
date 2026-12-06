@@ -14,6 +14,7 @@ import { useGameStore } from '../../stores/game.ts';
 import { useConfirm } from '../../plugins/ConfirmService';
 
 import NavigationSection from './NavigationSection.vue'
+import Tooltip from '../common/Tooltip.vue';
 import NavigationButton from './NavigationButton.vue';
 import MultiButton from '../common/MultiButton.vue';
 import Select from '../common/Select.vue';
@@ -54,6 +55,20 @@ const headerImage = computed(() => {
 })
 
 const profilesStore = useProfilesStore()
+
+const gameEditions = new Map<string, { label: string, name: string }>([
+    ["bd2", { label: "UC", name: "Uncensored" }],
+    ["bd2_gpg", { label: "GPG", name: "Google Play Games" }],
+    ["bd2_pc2", { label: "PC", name: "PC Client" }],
+])
+
+const gameEdition = computed(() => {
+    const service = gameStore.gameService
+    if (!service) {
+        return null
+    }
+    return gameEditions.get(service) ?? null
+})
 function onProfileSelected(profile_id: string) {
     profilesStore.switchProfile(profile_id)
 }
@@ -68,6 +83,9 @@ function onProfileSelected(profile_id: string) {
             <span class="font-cinzel font-bold text-xl z-2">BROWNDUST II</span>
             <span v-if="gameStore.gameVersion" class="text-xs font-semibold flex gap-2 items-center justify-center z-2">
                 Game v{{ gameStore.gameVersion }}
+                <Tooltip v-if="gameEdition" :text="gameEdition.name" placement="bottom" class="-ml-1">
+                    ({{ gameEdition.label }})
+                </Tooltip>
             </span>
             <img :src="headerImage"
                 class="absolute top-0 inset-x-0 w-full h-48 object-cover opacity-60 group-hover:opacity-100 mask-[linear-gradient(to_bottom,black_0%,rgba(0,0,0,.6)_45%,rgba(0,0,0,.2)_75%,transparent_100%)] pointer-events-none select-none" />

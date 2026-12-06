@@ -273,6 +273,7 @@ pub fn run() {
             game::commands::validate_staging_path,
             game::commands::launch_game,
             game::commands::get_game_version,
+            game::commands::get_game_service,
             game::commands::get_browndustx_version,
             game::commands::get_bepinex_version,
             game::commands::get_configmanager_version,

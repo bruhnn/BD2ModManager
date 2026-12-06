@@ -26,6 +26,7 @@ export const useGameStore = defineStore("game", () => {
     const settingsStore = useSettingsStore()
 
     const gameVersion = ref<string | null>(null)
+    const gameService = ref<string | null>(null)
     const bepinexVersion = ref<VersionInfo | null>(null)
     const browndustxVersion = ref<VersionInfo | null>(null)
     const configurationManagerVersion = ref<VersionInfo | null>(null)
@@ -37,24 +38,28 @@ export const useGameStore = defineStore("game", () => {
     async function refresh() {
         if (!settingsStore.settings.gameDirectory) {
             gameVersion.value = null
+            gameService.value = null
             browndustxVersion.value = null
             configurationManagerVersion.value = null
             return
         }
 
-        const [game, bepinex, bdx, configManager] = await Promise.all([
+        const [game, service, bepinex, bdx, configManager] = await Promise.all([
             invoke<string | null>('get_game_version'),
+            invoke<string | null>('get_game_service'),
             invoke<VersionInfo | null>('get_bepinex_version'),
             invoke<VersionInfo | null>('get_browndustx_version'),
             invoke<VersionInfo | null>('get_configmanager_version'),
         ])
 
         loggingStore.logDebug("Game:", game)
+        loggingStore.logDebug("Game service:", service)
         loggingStore.logDebug("BepInEx:", JSON.stringify(bepinex))
         loggingStore.logDebug("BrowndustX:", JSON.stringify(bdx))
         loggingStore.logDebug("Configuration Manager:", JSON.stringify(configManager))
 
         gameVersion.value = game
+        gameService.value = service
         bepinexVersion.value = bepinex
         browndustxVersion.value = bdx
         configurationManagerVersion.value = configManager
@@ -73,6 +78,7 @@ export const useGameStore = defineStore("game", () => {
 
     return {
         gameVersion: readonly(gameVersion),
+        gameService: readonly(gameService),
         bepinexVersion: readonly(bepinexVersion),
         browndustxVersion: readonly(browndustxVersion),
         configurationManagerVersion: readonly(configurationManagerVersion),

@@ -116,6 +116,12 @@ pub fn get_game_version(state: tauri::State<AppState>) -> Option<String> {
 }
 
 #[tauri::command]
+pub fn get_game_service(state: tauri::State<AppState>) -> Option<String> {
+    let game_path = get_game_path(&state)?;
+    game::get_game_service(&game_path)
+}
+
+#[tauri::command]
 pub fn get_characters(app_handle: tauri::AppHandle) -> Result<serde_json::Value, String> {
     let chars_path = get_characters_path(&app_handle).ok_or("failed to get characters path")?;
 

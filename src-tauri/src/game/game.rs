@@ -58,6 +58,16 @@ pub fn get_game_version(game_path: &PathBuf) -> Option<String> {
     None
 }
 
+pub fn get_game_service(game_path: &PathBuf) -> Option<String> {
+    let path = game_path.join("launcher.settings");
+
+    let content = fs::read_to_string(&path).ok()?;
+    let settings: serde_json::Value = serde_json::from_str(&content).ok()?;
+    let service = settings.get("service")?.as_str()?;
+
+    Some(service.trim().to_lowercase())
+}
+
 pub fn get_bepinex_version(app_handle: &AppHandle, game_path: &PathBuf) -> Option<VersionResult> {
     let bepinex_dll_path = game_path.join("BepInEx").join("core").join("BepInEx.dll");
     let bepinex_version = get_dll_version(&bepinex_dll_path);
@@ -236,5 +246,49 @@ pub fn get_configmanager_version(
             can_configure: None,
             can_remove: None,
         }),
+    }
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn game_dir(name: &str, settings: Option<&str>) -> PathBuf {
+        let dir = std::env::temp_dir().join(format!("bd2mm_service_{}_{}", name, std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        if let Some(text) = settings {
+            fs::write(dir.join("launcher.settings"), text).unwrap();
+        }
+        dir
+    }
+
+    #[test]
+    fn reads_original_client_service() {
+        let dir = game_dir("bd2", Some("{\n   \"service\" : \"bd2\",\n   \"ver\" : 1\n}\n"));
+        assert_eq!(get_game_service(&dir), Some("bd2".to_string()));
+    }
+
+    #[test]
+    fn service_is_lowercased() {
+        let dir = game_dir("upper", Some(r#"{"service": "BD2_GPG"}"#));
+        assert_eq!(get_game_service(&dir), Some("bd2_gpg".to_string()));
+    }
+
+    #[test]
+    fn missing_file_returns_none() {
+        let dir = game_dir("missing", None);
+        assert_eq!(get_game_service(&dir), None);
+    }
+
+    #[test]
+    fn malformed_json_returns_none() {
+        let dir = game_dir("malformed", Some("{ service: bd2"));
+        assert_eq!(get_game_service(&dir), None);
+    }
+
+    #[test]
+    fn non_string_service_returns_none() {
+        let dir = game_dir("number", Some(r#"{"service": 10000002}"#));
+        assert_eq!(get_game_service(&dir), None);
     }
 }
