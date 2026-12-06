@@ -1,8 +1,55 @@
-use log::{error, info};
-use std::{fs::File, path::PathBuf};
+use log::{error, info, warn};
+use serde::{Deserialize, Serialize};
+use std::{
+    fs::File,
+    path::{Path, PathBuf},
+};
 use zip::ZipArchive;
 
-use crate::utils::files::{ensure_dir_exists, get_directory_size, get_file_size, is_link};
+use crate::{
+    mods::{BD2Mod, spine::read_spine_version},
+    utils::files::{copy_dir_all, ensure_dir_exists, get_directory_size, get_file_size, is_link},
+};
+
+/// What to do when an imported mod has the same name as an installed one
+#[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub enum ExistingModAction {
+    /// replace the installed files, the mod keeps its name, so enabled state, profiles and author stay
+    Overwrite,
+    /// copy the new files over the installed ones, files only the installed mod has are kept
+    Merge,
+    /// install the new one next to it as "name (2)"
+    KeepBoth,
+}
+
+#[derive(Serialize, Debug, Clone)]
+#[serde(rename_all = "camelCase")]
+pub struct InstallResult {
+    #[serde(rename = "mod")]
+    pub bd2_mod: BD2Mod,
+    /// None when no installed mod had the same name
+    pub applied_action: Option<ExistingModAction>,
+    /// where the installed version was copied before an overwrite or merge
+    pub backup_path: Option<String>,
+}
+
+#[derive(Serialize, Debug, Clone)]
+#[serde(rename_all = "camelCase")]
+pub struct ModVersionInfo {
+    pub file_count: usize,
+    pub size: u64,
+    /// newest file (or the archive) modification time, in milliseconds since 1970
+    pub modified: Option<u64>,
+    pub spine_version: Option<String>,
+}
+
+#[derive(Serialize, Debug, Clone)]
+#[serde(rename_all = "camelCase")]
+pub struct ModComparison {
+    pub installed: ModVersionInfo,
+    pub incoming: ModVersionInfo,
+}
 
 // [TODO] merge NotAMod and MissingModFile
 #[derive(thiserror::Error, Debug)]
@@ -15,7 +62,10 @@ pub enum ModInstallError {
     #[error("could not determine a mod name from path '{path}'")]
     InvalidName { path: String },
     #[error("a mod named '{mod_name}' already exists")]
-    ModAlreadyExists { mod_name: String },
+    ModAlreadyExists {
+        mod_name: String,
+        comparison: Box<ModComparison>,
+    },
     #[error("Mod contains a symbolic link or junction: '{path}'")]
     ModContainsSymlink { path: String },
     #[error("the provided path '{path}' does not appear to be a valid mod")]
@@ -48,7 +98,7 @@ impl serde::Serialize for ModInstallError {
             ModInstallError::PathNotFound { path, mod_name } => ("PathNotFound".to_string(),Some(json!({ "path": path, "mod_name": mod_name }))),
             ModInstallError::InvalidName { path } => ("InvalidName".to_string(), Some(json!({ "path": path }))),
             ModInstallError::ModContainsSymlink { path } => ("ModContainsSymlink".to_string(), Some(json!({ "path": path }))),
-            ModInstallError::ModAlreadyExists { mod_name } => ("ModAlreadyExists".to_string(), Some(json!({ "mod_name": mod_name }))),
+            ModInstallError::ModAlreadyExists { mod_name, comparison } => ("ModAlreadyExists".to_string(), Some(json!({ "mod_name": mod_name, "comparison": comparison }))),
             ModInstallError::UnsupportedFormat => ("UnsupportedFormat".to_string(), None),
             ModInstallError::InvalidArchive => ("InvalidArchive".to_string(), None),
             ModInstallError::MissingModFile => ("MissingModFile".to_string(), None),
@@ -139,10 +189,7 @@ fn find_mod_root_in_dir(dir: &PathBuf) -> Result<PathBuf, ModInstallError> {
     }
 }
 
-pub fn install_zip_mod(
-    path: &PathBuf,
-    staging_directory: &PathBuf,
-) -> Result<PathBuf, ModInstallError> {
+fn install_zip_mod(path: &PathBuf, final_mod_folder: &PathBuf) -> Result<(), ModInstallError> {
     info!("Installing mod from ZIP: {:?}", path);
 
     if get_file_size(path)?  > 100 * 1024 * 1024 { // if mod is above 100mb
@@ -150,25 +197,9 @@ pub fn install_zip_mod(
         return Err(ModInstallError::ModTooBig);
     }
 
-    let mod_name = path
-        .file_stem()
-        .ok_or(ModInstallError::InvalidName {
-            path: path.to_string_lossy().to_string(),
-        })?
-        .to_string_lossy()
-        .to_string();
-
-    let final_mod_folder = staging_directory.join(&mod_name);
-
-    if final_mod_folder.exists() {
-        return Err(ModInstallError::ModAlreadyExists {
-            mod_name: mod_name.clone(),
-        });
-    }
-
     let file = File::open(path).map_err(|_| ModInstallError::PathNotFound {
         path: path.to_string_lossy().to_string(),
-        mod_name: Some(mod_name.clone()),
+        mod_name: None,
     })?;
 
     let mut archive = ZipArchive::new(file).map_err(|e| {
@@ -208,13 +239,10 @@ pub fn install_zip_mod(
         }
     }
 
-    Ok(final_mod_folder)
+    Ok(())
 }
 
-pub fn install_folder_mod(
-    path: &PathBuf,
-    staging_directory: &PathBuf,
-) -> Result<PathBuf, ModInstallError> {
+fn install_folder_mod(path: &PathBuf, final_mod_folder: &PathBuf) -> Result<(), ModInstallError> {
     // [FIXME] it currently doesn't check for .modfile in the folder, but it should
     // What to do:
     // A/B/mod.modfile -> move A/B to staging_dir
@@ -228,30 +256,14 @@ pub fn install_folder_mod(
         });
     }
 
-    let mod_name = path
-        .file_name()
-        .ok_or(ModInstallError::InvalidName {
-            path: path.to_string_lossy().to_string(),
-        })?
-        .to_string_lossy()
-        .to_string();
-
     // check for multiple mods in the folder by looking for .modfile files
     find_mod_root_in_dir(path)?;
-
-    let final_mod_folder = staging_directory.join(&mod_name);
-
-    if final_mod_folder.exists() {
-        return Err(ModInstallError::ModAlreadyExists {
-            mod_name: mod_name.clone(),
-        });
-    }
 
     if get_directory_size(path)?  > 100 * 1024 * 1024 { // if mod is above 100mb
         return Err(ModInstallError::ModTooBig);
     }
 
-    std::fs::create_dir_all(&final_mod_folder)?;
+    std::fs::create_dir_all(final_mod_folder)?;
 
     for entry in walkdir::WalkDir::new(path) {
         let entry = entry.map_err(|e| {
@@ -271,32 +283,14 @@ pub fn install_folder_mod(
         }
     }
 
-    Ok(final_mod_folder)
+    Ok(())
 }
 
-pub fn install_7z_mod(
-    path: &PathBuf,
-    staging_directory: &PathBuf,
-) -> Result<PathBuf, ModInstallError> {
+fn install_7z_mod(path: &PathBuf, final_mod_folder: &PathBuf) -> Result<(), ModInstallError> {
     info!("Installing mod from 7z: {:?}", path);
 
-    let mod_name = path
-        .file_stem()
-        .ok_or(ModInstallError::InvalidName {
-            path: path.to_string_lossy().to_string(),
-        })?
-        .to_string_lossy()
-        .to_string();
-
-    let final_mod_folder = staging_directory.join(&mod_name);
-
-    if final_mod_folder.exists() {
-        return Err(ModInstallError::ModAlreadyExists {
-            mod_name: mod_name.clone(),
-        });
-    }
-
-    let temp_dir = staging_directory.join(format!(".tmp_{}", mod_name));
+    // the archive is extracted next to the final folder, then only the mod root is copied
+    let temp_dir = PathBuf::from(format!("{}_extract", final_mod_folder.to_string_lossy()));
     std::fs::create_dir_all(&temp_dir)?;
 
     sevenz_rust2::decompress_file(path, &temp_dir).map_err(|e| {
@@ -313,7 +307,7 @@ pub fn install_7z_mod(
         }
     };
 
-    if let Err(e) = std::fs::create_dir_all(&final_mod_folder) {
+    if let Err(e) = std::fs::create_dir_all(final_mod_folder) {
         let _ = std::fs::remove_dir_all(&temp_dir);
         return Err(ModInstallError::Io(e));
     }
@@ -353,31 +347,14 @@ pub fn install_7z_mod(
     }
 
     let _ = std::fs::remove_dir_all(&temp_dir);
-    Ok(final_mod_folder)
+    Ok(())
 }
 
-pub fn install_rar_mod(
-    path: &PathBuf,
-    staging_directory: &PathBuf,
-) -> Result<PathBuf, ModInstallError> {
+fn install_rar_mod(path: &PathBuf, final_mod_folder: &PathBuf) -> Result<(), ModInstallError> {
     info!("Installing mod from RAR: {:?}", path);
 
-    let mod_name = path
-        .file_stem()
-        .ok_or(ModInstallError::InvalidName {
-            path: path.to_string_lossy().to_string(),
-        })?
-        .to_string_lossy()
-        .to_string();
-
-    let final_mod_folder = staging_directory.join(&mod_name);
-    if final_mod_folder.exists() {
-        return Err(ModInstallError::ModAlreadyExists {
-            mod_name: mod_name.clone(),
-        });
-    }
-
-    let temp_dir = staging_directory.join(format!(".tmp_{}", mod_name));
+    // the archive is extracted next to the final folder, then only the mod root is copied
+    let temp_dir = PathBuf::from(format!("{}_extract", final_mod_folder.to_string_lossy()));
     std::fs::create_dir_all(&temp_dir)?;
 
     let extract_result = (|| -> Result<(), ModInstallError> {
@@ -420,7 +397,7 @@ pub fn install_rar_mod(
         }
     };
 
-    if let Err(e) = std::fs::create_dir_all(&final_mod_folder) {
+    if let Err(e) = std::fs::create_dir_all(final_mod_folder) {
         let _ = std::fs::remove_dir_all(&temp_dir);
         return Err(ModInstallError::Io(e));
     }
@@ -460,13 +437,28 @@ pub fn install_rar_mod(
     }
 
     let _ = std::fs::remove_dir_all(&temp_dir);
-    Ok(final_mod_folder)
+    Ok(())
 }
 
-pub fn install_mod(
-    path: &PathBuf,
-    staging_directory: &PathBuf,
-) -> Result<PathBuf, ModInstallError> {
+
+pub fn mod_name_from_path(path: &Path) -> Result<String, ModInstallError> {
+    // folders keep their full name, archives lose the extension
+    let name = if path.is_dir() {
+        path.file_name()
+    } else {
+        path.file_stem()
+    };
+
+    match name {
+        Some(name) => Ok(name.to_string_lossy().to_string()),
+        None => Err(ModInstallError::InvalidName {
+            path: path.to_string_lossy().to_string(),
+        }),
+    }
+}
+
+/// Extracts or copies the mod at `path` into `destination`, which must not exist yet.
+pub fn extract_mod(path: &PathBuf, destination: &PathBuf) -> Result<(), ModInstallError> {
     // [TODO] add more error variants
     // PermissionDenied, DiskFull, etc.
     if !path.exists() {
@@ -476,19 +468,196 @@ pub fn install_mod(
         });
     }
 
-    if path.is_dir() {
-        return install_folder_mod(path, staging_directory);
+    let result = if path.is_dir() {
+        install_folder_mod(path, destination)
+    } else {
+        let ext = path
+            .extension()
+            .map(|e| e.to_string_lossy().to_lowercase())
+            .unwrap_or_default();
+
+        match ext.as_str() {
+            "rar" => install_rar_mod(path, destination),
+            "zip" => install_zip_mod(path, destination),
+            "7z" => install_7z_mod(path, destination),
+            _ => Err(ModInstallError::UnsupportedFormat),
+        }
+    };
+
+    if result.is_err() && destination.exists() {
+        let _ = std::fs::remove_dir_all(destination);
+    }
+    result
+}
+
+/// relative paths of every file in the folder, with '/' separators, sorted
+fn list_mod_files(folder: &Path) -> Vec<String> {
+    let mut files = Vec::new();
+    for entry in walkdir::WalkDir::new(folder).into_iter().filter_map(Result::ok) {
+        if entry.file_type().is_file() {
+            let relative = entry.path().strip_prefix(folder).unwrap();
+            files.push(relative.to_string_lossy().replace('\\', "/"));
+        }
+    }
+    files.sort();
+    files
+}
+
+fn modified_millis(path: &Path) -> Option<u64> {
+    let modified = std::fs::metadata(path).ok()?.modified().ok()?;
+    let millis = modified.duration_since(std::time::UNIX_EPOCH).ok()?.as_millis();
+    Some(millis as u64)
+}
+
+fn version_info(folder: &Path, files: &[String], modified: Option<u64>) -> ModVersionInfo {
+    let mut size = 0;
+    let mut spine_version = None;
+
+    for file in files {
+        let path = folder.join(file);
+        size += std::fs::metadata(&path).map(|m| m.len()).unwrap_or(0);
+
+        if spine_version.is_none() {
+            let lower = file.to_lowercase();
+            if lower.ends_with(".skel") || lower.ends_with(".json") {
+                spine_version = read_spine_version(&path).map(|version| version.to_string());
+            }
+        }
     }
 
-    let ext = path
-        .extension()
-        .map(|e| e.to_string_lossy().to_lowercase())
-        .unwrap_or_default();
+    ModVersionInfo {
+        file_count: files.len(),
+        size,
+        modified,
+        spine_version,
+    }
+}
 
-    match ext.as_str() {
-        "rar" => install_rar_mod(path, staging_directory),
-        "zip" => install_zip_mod(path, staging_directory),
-        "7z" => install_7z_mod(path, staging_directory),
-        _ => Err(ModInstallError::UnsupportedFormat),
+fn newest_file_millis(folder: &Path, files: &[String]) -> Option<u64> {
+    files.iter().filter_map(|file| modified_millis(&folder.join(file))).max()
+}
+
+/// `incoming` is the extracted new version, `source` is what the user picked (archive or folder)
+pub fn compare_mods(installed: &Path, incoming: &Path, source: &Path) -> ModComparison {
+    let installed_files = list_mod_files(installed);
+    let incoming_files = list_mod_files(incoming);
+
+    // extracted files get the current time, so for an archive use the archive's own date
+    let incoming_modified = if source.is_dir() {
+        newest_file_millis(source, &list_mod_files(source))
+    } else {
+        modified_millis(source)
+    };
+
+    ModComparison {
+        installed: version_info(installed, &installed_files, newest_file_millis(installed, &installed_files)),
+        incoming: version_info(incoming, &incoming_files, incoming_modified),
+    }
+}
+
+/// Copies the installed mod to <backup_directory>/import-<date>/<mod name> and returns that path
+pub fn backup_mod(mod_path: &Path, backup_directory: &Path, mod_name: &str) -> Result<PathBuf, ModInstallError> {
+    let backup_path = backup_directory
+        .join(format!("import-{}", chrono::Local::now().format("%Y%m%d_%H%M%S")))
+        .join(mod_name);
+
+    if backup_path.exists() {
+        std::fs::remove_dir_all(&backup_path)?;
+    }
+
+    info!("Backing up {:?} to {:?}", mod_path, backup_path);
+    if let Err(error) = copy_dir_all(mod_path, &backup_path) {
+        let _ = std::fs::remove_dir_all(&backup_path);
+        return Err(error);
+    }
+    Ok(backup_path)
+}
+
+/// Puts `new_folder` in place of `mod_path`. The old folder is renamed first so it can be put back if this fails.
+pub fn replace_mod_folder(mod_path: &Path, new_folder: &Path) -> std::io::Result<()> {
+    let folder_name = mod_path.file_name().unwrap_or_default().to_string_lossy();
+    let old_folder = mod_path.with_file_name(format!(".tmp_replaced_{}", folder_name));
+
+    if old_folder.exists() {
+        std::fs::remove_dir_all(&old_folder)?;
+    }
+
+    std::fs::rename(mod_path, &old_folder)?;
+
+    if let Err(error) = std::fs::rename(new_folder, mod_path) {
+        error!("Failed to move the new mod folder in place: {:?}", error);
+        let _ = std::fs::rename(&old_folder, mod_path);
+        return Err(error);
+    }
+
+    if let Err(error) = std::fs::remove_dir_all(&old_folder) {
+        warn!("Failed to remove the replaced mod folder {:?}: {:?}", old_folder, error);
+    }
+    Ok(())
+}
+
+/// Copies every file of `new_folder` over `mod_path`, files only `mod_path` has are kept
+pub fn merge_mod_folder(mod_path: &Path, new_folder: &Path) -> std::io::Result<()> {
+    for file in list_mod_files(new_folder) {
+        let target = mod_path.join(&file);
+        if let Some(parent) = target.parent() {
+            std::fs::create_dir_all(parent)?;
+        }
+        std::fs::copy(new_folder.join(&file), &target)?;
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::fs;
+
+    fn write(folder: &Path, file: &str, content: &str) {
+        let path = folder.join(file);
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(path, content).unwrap();
+    }
+
+    #[test]
+    fn compare_merge_and_overwrite() {
+        let tmp = tempfile::tempdir().unwrap();
+        let installed = tmp.path().join("staging/MyMod");
+        let source = tmp.path().join("downloads/MyMod");
+
+        write(&installed, "char.modfile", "");
+        write(&installed, "char.atlas", "old atlas");
+        write(&installed, "char.png", "same");
+        write(&installed, "extra/old.png", "only old");
+
+        write(&source, "char.modfile", "");
+        write(&source, "char.atlas", "new atlas");
+        write(&source, "char.png", "same");
+        write(&source, "extra/new.png", "only new");
+
+        let incoming = tmp.path().join("staging/.tmp_import_MyMod");
+        extract_mod(&source, &incoming).unwrap();
+
+        let comparison = compare_mods(&installed, &incoming, &source);
+        assert_eq!(comparison.installed.file_count, 4);
+        assert_eq!(comparison.incoming.file_count, 4);
+
+        let backup = backup_mod(&installed, &tmp.path().join("backups"), "MyMod").unwrap();
+        assert_eq!(fs::read_to_string(backup.join("char.atlas")).unwrap(), "old atlas");
+
+        // merge keeps the file only the installed version has
+        let merged = tmp.path().join("merged");
+        copy_dir_all(&installed, &merged).unwrap();
+        merge_mod_folder(&merged, &incoming).unwrap();
+        assert_eq!(fs::read_to_string(merged.join("char.atlas")).unwrap(), "new atlas");
+        assert!(merged.join("extra/old.png").exists());
+        assert!(merged.join("extra/new.png").exists());
+
+        // overwrite removes it
+        replace_mod_folder(&installed, &incoming).unwrap();
+        assert_eq!(fs::read_to_string(installed.join("char.atlas")).unwrap(), "new atlas");
+        assert!(!installed.join("extra/old.png").exists());
+        assert!(!incoming.exists());
+        assert!(!tmp.path().join("staging/.tmp_replaced_MyMod").exists());
     }
 }

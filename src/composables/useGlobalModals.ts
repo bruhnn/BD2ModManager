@@ -3,7 +3,8 @@ import { readonly, ref } from 'vue'
 // import type { BD2ModExtended  } from '../stores/mods'
 import type { Error as StructuredError } from '../utils/errors'
 import type { AppUpdateAvailable } from './useUpdater'
-import type { BD2ModExtended, OldSpineMod } from '../stores/mods'
+import type { BD2ModExtended, ModComparison, OldSpineMod } from '../stores/mods'
+import type { ModExistsChoice } from './useModInstall'
 
 const activeModal = ref<symbol | null>(null)
 const closeHandlers = new Map<symbol, (openNext: boolean) => void>()
@@ -98,5 +99,12 @@ export const globalModals = {
   oldSpineMods: createModal<{
     mods: OldSpineMod[]
     defaultBackupDirectory: string
+  }>(),
+  modAlreadyExists: createModal<{
+    modName: string
+    comparison: ModComparison
+    // mods left in this import, for "apply to all"
+    remaining: number
+    resolve: (choice: ModExistsChoice) => void
   }>()
 }

@@ -522,6 +522,17 @@
                 },
                 "error": {
                     "title": "\"{modName}\" 모드를 설치할 수 없습니다"
+                },
+                "updated": {
+                    "title": "모드 업데이트됨",
+                    "overwritten": "\"{modName}\" 모드를 새 버전으로 덮어썼습니다.",
+                    "merged": "새 파일을 \"{modName}\" 모드에 병합했습니다.",
+                    "undo": "실행 취소"
+                },
+                "restored": {
+                    "title": "이전 버전 복원됨",
+                    "message": "\"{modName}\" 모드를 백업에서 복원했습니다.",
+                    "errorTitle": "\"{modName}\" 모드를 복원할 수 없습니다"
                 }
             },
             "deleteMod": {
@@ -687,6 +698,21 @@
                 "backedUp": "모드 백업 위치: {path}",
                 "syncNote": "모드를 동기화하여 변환된 파일을 게임에 적용하고, 게임이 실행 중이라면 다시 시작하세요.",
                 "nothing": "변환이 필요한 모드가 없습니다."
+            },
+            "modAlreadyExists": {
+                "title": "모드가 이미 있습니다",
+                "message": "\"{modName}\" 모드가 이미 설치되어 있습니다.",
+                "installed": "설치됨",
+                "new": "새 버전",
+                "fileCount": "파일 {count}개",
+                "backup": "먼저 설치된 버전 백업",
+                "applyToAll": "이번 가져오기의 나머지에도 같은 작업 적용 (남은 모드 {count}개)",
+                "keepBoth": "둘 다 유지",
+                "keepBothHint": "새 버전을 \"{modName} (2)\"처럼 다른 이름으로 설치합니다",
+                "merge": "병합",
+                "mergeHint": "새 파일을 설치된 모드 위에 복사하고 해당 모드에만 있는 파일은 유지합니다",
+                "overwrite": "덮어쓰기",
+                "overwriteHint": "설치된 파일을 교체합니다. 활성화 상태, 프로필, 제작자는 유지됩니다."
             }
         }
     },

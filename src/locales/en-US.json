@@ -522,6 +522,17 @@
                 },
                 "error": {
                     "title": "Could not install \"{modName}\""
+                },
+                "updated": {
+                    "title": "Mod Updated",
+                    "overwritten": "“{modName}” was overwritten with the new version.",
+                    "merged": "The new files were merged into “{modName}”.",
+                    "undo": "Undo"
+                },
+                "restored": {
+                    "title": "Previous Version Restored",
+                    "message": "“{modName}” was restored from the backup.",
+                    "errorTitle": "Could not restore “{modName}”"
                 }
             },
             "deleteMod": {
@@ -687,6 +698,21 @@
                 "backedUp": "Your mods were backed up to: {path}",
                 "syncNote": "Sync your mods to apply the converted files to the game, and restart the game if it is running.",
                 "nothing": "None of your mods needs to be converted."
+            },
+            "modAlreadyExists": {
+                "title": "Mod already exists",
+                "message": "A mod named “{modName}” is already installed.",
+                "installed": "Installed",
+                "new": "New",
+                "fileCount": "{count} file | {count} files",
+                "backup": "Back up the installed version first",
+                "applyToAll": "Do the same for the rest of this import ({count} mod left) | Do the same for the rest of this import ({count} mods left)",
+                "keepBoth": "Keep both",
+                "keepBothHint": "Install the new version next to it with a new name, like “{modName} (2)”",
+                "merge": "Merge",
+                "mergeHint": "Copy the new files over the installed mod and keep the files only it has",
+                "overwrite": "Overwrite",
+                "overwriteHint": "Replace the installed files. The enabled state, profiles and author are kept."
             }
         }
     },

@@ -522,6 +522,17 @@
                 },
                 "error": {
                     "title": "「{modName}」をインストールできませんでした"
+                },
+                "updated": {
+                    "title": "MODを更新しました",
+                    "overwritten": "「{modName}」を新しいバージョンで上書きしました。",
+                    "merged": "新しいファイルを「{modName}」に統合しました。",
+                    "undo": "元に戻す"
+                },
+                "restored": {
+                    "title": "以前のバージョンを復元しました",
+                    "message": "「{modName}」をバックアップから復元しました。",
+                    "errorTitle": "「{modName}」を復元できませんでした"
                 }
             },
             "deleteMod": {
@@ -687,6 +698,21 @@
                 "backedUp": "バックアップ先: {path}",
                 "syncNote": "Modを同期して変換したファイルをゲームに反映してください。ゲームが起動中の場合は再起動してください。",
                 "nothing": "変換が必要なModはありません。"
+            },
+            "modAlreadyExists": {
+                "title": "MODはすでに存在します",
+                "message": "「{modName}」という名前のMODはすでにインストールされています。",
+                "installed": "インストール済み",
+                "new": "新規",
+                "fileCount": "{count} ファイル",
+                "backup": "先にインストール済みのバージョンをバックアップする",
+                "applyToAll": "このインポートの残りにも同じ操作を行う(残り {count} 件)",
+                "keepBoth": "両方残す",
+                "keepBothHint": "新しいバージョンを別の名前(例:「{modName} (2)」)でインストールします",
+                "merge": "統合",
+                "mergeHint": "新しいファイルをインストール済みのMODに上書きコピーし、そのMODにしかないファイルは残します",
+                "overwrite": "上書き",
+                "overwriteHint": "インストール済みのファイルを置き換えます。有効状態、プロファイル、作者は保持されます。"
             }
         }
     },

@@ -61,6 +61,28 @@ export interface DeleteModsResult {
     failed: Record<string, ModDeleteError>,
 }
 
+export type ExistingModAction = 'overwrite' | 'merge' | 'keepBoth'
+
+export interface ModVersionInfo {
+    fileCount: number,
+    size: number,
+    modified: number | null,
+    spineVersion: string | null,
+}
+
+// details of the ModAlreadyExists install error
+export interface ModComparison {
+    installed: ModVersionInfo,
+    incoming: ModVersionInfo,
+}
+
+export interface InstallModResult {
+    mod: BD2Mod,
+    // null when no installed mod had the same name
+    appliedAction: ExistingModAction | null,
+    backupPath: string | null,
+}
+
 export interface OldSpineMod {
     modName: string,
     displayName: string,
@@ -279,14 +301,15 @@ export const useModsStore = defineStore('mods', () => {
         return invoke("preview_mods", { modNames })
     }
 
-    async function installModFromZip(path: string): Promise<BD2Mod> {
-        const mod = await invoke<BD2Mod>("install_mod_from_zip", { path })
-        updateMods([mod])
-        return mod
+    // without an action it fails with ModAlreadyExists when a mod with the same name is installed
+    async function installMod(path: string, action: ExistingModAction | null = null, backup = true): Promise<InstallModResult> {
+        const result = await invoke<InstallModResult>("install_mod", { path, action, backup })
+        updateMods([result.mod])
+        return result
     }
 
-    async function installModFromFolder(path: string): Promise<BD2Mod> {
-        const mod = await invoke<BD2Mod>("install_mod_from_folder", { path })
+    async function restoreModBackup(modName: string, backupPath: string): Promise<BD2Mod> {
+        const mod = await invoke<BD2Mod>("restore_mod_backup", { modName, backupPath })
         updateMods([mod])
         return mod
     }
@@ -483,8 +506,8 @@ export const useModsStore = defineStore('mods', () => {
         enableMods,
         disableMods,
         previewMods,
-        installModFromZip,
-        installModFromFolder,
+        installMod,
+        restoreModBackup,
         syncMods,
         unsyncMods,
         setModAuthor,

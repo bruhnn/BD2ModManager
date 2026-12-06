@@ -53,7 +53,7 @@ const { enableMods, disableMods, renameMod, previewMods } = useModActions()
 
 const { deleteMods } = useModDelete()
 
-const { installMod, installFromZip, installFromFolder } = useModInstall()
+const { installMods, installFromZip, installFromFolder } = useModInstall()
 
 const { syncMods, unsyncMods } = useModSync()
 
@@ -465,10 +465,7 @@ async function setupEventListeners() {
         if (isOverPreviewPanel(event.payload?.position)) return
 
         const paths = event.payload?.paths as string[]
-
-        for (const path of paths) {
-            await installMod(path)
-        }
+        await installMods(paths)
     })
 
     unlistenFns = [unlistenDragDrop]

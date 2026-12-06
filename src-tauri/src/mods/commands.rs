@@ -1,7 +1,7 @@
 use std::{collections::HashMap, path::PathBuf};
 
 use crate::{
-    errors::AppError, mods::{BD2Mod, delete::ModDeleteError, preview::{PreviewError, is_texture_mod, preview_image}, spine::{ConvertProgress, ConvertResult, OldSpineMod, convert_mods as convert_old_spine_mods_in_staging, default_backup_dir, extract_converter, find_old_spine_mods, is_valid_backup_dir}, sync::{SyncMethod, SyncResult}, types::BD2ModError}, previewer::{self, commands::open_previewer_window}, utils::path::{get_game_dir, get_game_folder_base, get_staging_dir, get_tools_dir},
+    errors::AppError, mods::{BD2Mod, delete::ModDeleteError, install::{ExistingModAction, InstallResult}, preview::{PreviewError, is_texture_mod, preview_image}, spine::{ConvertProgress, ConvertResult, OldSpineMod, convert_mods as convert_old_spine_mods_in_staging, default_backup_dir, extract_converter, find_old_spine_mods, is_valid_backup_dir}, sync::{SyncMethod, SyncResult}, types::BD2ModError}, previewer::{self, commands::open_previewer_window}, utils::path::{get_game_dir, get_game_folder_base, get_staging_dir, get_tools_dir},
 };
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager, ipc::Channel};
@@ -132,25 +132,30 @@ pub async fn preview_mods(
 }
 
 #[tauri::command]
-pub fn install_mod_from_zip(
+pub fn install_mod(
     state: tauri::State<AppState>,
     path: String,
-) -> Result<BD2Mod, AppError> {
+    action: Option<ExistingModAction>,
+    backup: bool,
+) -> Result<InstallResult, AppError> {
     let config = state.config.lock().unwrap();
     let staging_dir = get_staging_dir(&config);
+    let game_folder = get_game_folder_base(&config);
     let mut mod_manager = state.mod_manager.lock().unwrap();
-    Ok(mod_manager.install_mod(PathBuf::from(path), &staging_dir, config.use_game_folder_as_staging)?)
+    Ok(mod_manager.install_mod(PathBuf::from(path), &staging_dir, game_folder.as_deref(), action, backup)?)
 }
 
 #[tauri::command]
-pub fn install_mod_from_folder(
+pub fn restore_mod_backup(
     state: tauri::State<AppState>,
-    path: String,
+    mod_name: String,
+    backup_path: String,
 ) -> Result<BD2Mod, AppError> {
     let config = state.config.lock().unwrap();
     let staging_dir = get_staging_dir(&config);
+    let game_folder = get_game_folder_base(&config);
     let mut mod_manager = state.mod_manager.lock().unwrap();
-    Ok(mod_manager.install_mod(PathBuf::from(path), &staging_dir, config.use_game_folder_as_staging)?)
+    Ok(mod_manager.restore_mod_backup(&mod_name, &PathBuf::from(backup_path), &staging_dir, game_folder.as_deref())?)
 }
 
 // Sync and unsync uses global events

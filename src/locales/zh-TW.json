@@ -522,6 +522,17 @@
                 },
                 "error": {
                     "title": "無法安裝「{modName}」"
+                },
+                "updated": {
+                    "title": "模組已更新",
+                    "overwritten": "已用新版本覆寫「{modName}」。",
+                    "merged": "已將新檔案合併到「{modName}」。",
+                    "undo": "復原"
+                },
+                "restored": {
+                    "title": "已還原舊版本",
+                    "message": "已從備份還原「{modName}」。",
+                    "errorTitle": "無法還原「{modName}」"
                 }
             },
             "deleteMod": {
@@ -687,6 +698,21 @@
                 "backedUp": "Mod 已備份至：{path}",
                 "syncNote": "請同步 Mod 以將轉換後的檔案套用到遊戲中，如果遊戲正在執行，請重新啟動遊戲。",
                 "nothing": "沒有需要轉換的 Mod。"
+            },
+            "modAlreadyExists": {
+                "title": "模組已存在",
+                "message": "名為「{modName}」的模組已安裝。",
+                "installed": "已安裝",
+                "new": "新版本",
+                "fileCount": "{count} 個檔案",
+                "backup": "先備份已安裝的版本",
+                "applyToAll": "對本次匯入的其餘模組執行相同操作(剩餘 {count} 個)",
+                "keepBoth": "保留兩者",
+                "keepBothHint": "以新名稱安裝新版本,例如「{modName} (2)」",
+                "merge": "合併",
+                "mergeHint": "將新檔案複製到已安裝的模組上,並保留僅它擁有的檔案",
+                "overwrite": "覆寫",
+                "overwriteHint": "取代已安裝的檔案。啟用狀態、設定檔和作者會保留。"
             }
         }
     },

@@ -522,6 +522,17 @@
                 },
                 "error": {
                     "title": "Não foi possível instalar \"{modName}\""
+                },
+                "updated": {
+                    "title": "Mod Atualizado",
+                    "overwritten": "“{modName}” foi substituído pela nova versão.",
+                    "merged": "Os novos arquivos foram mesclados em “{modName}”.",
+                    "undo": "Desfazer"
+                },
+                "restored": {
+                    "title": "Versão Anterior Restaurada",
+                    "message": "“{modName}” foi restaurado a partir do backup.",
+                    "errorTitle": "Não foi possível restaurar “{modName}”"
                 }
             },
             "deleteMod": {
@@ -687,6 +698,21 @@
                 "backedUp": "Seus mods foram salvos em: {path}",
                 "syncNote": "Sincronize seus mods para aplicar os arquivos convertidos no jogo e reinicie o jogo se ele estiver aberto.",
                 "nothing": "Nenhum dos seus mods precisa ser convertido."
+            },
+            "modAlreadyExists": {
+                "title": "O mod já existe",
+                "message": "Um mod chamado “{modName}” já está instalado.",
+                "installed": "Instalado",
+                "new": "Novo",
+                "fileCount": "{count} arquivo | {count} arquivos",
+                "backup": "Fazer backup da versão instalada antes",
+                "applyToAll": "Fazer o mesmo para o resto desta importação ({count} mod restante) | Fazer o mesmo para o resto desta importação ({count} mods restantes)",
+                "keepBoth": "Manter ambos",
+                "keepBothHint": "Instalar a nova versão ao lado com outro nome, como “{modName} (2)”",
+                "merge": "Mesclar",
+                "mergeHint": "Copiar os novos arquivos sobre o mod instalado e manter os arquivos que só ele tem",
+                "overwrite": "Substituir",
+                "overwriteHint": "Substituir os arquivos instalados. O estado ativado, os perfis e o autor são mantidos."
             }
         }
     },

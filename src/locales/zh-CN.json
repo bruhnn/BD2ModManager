@@ -522,6 +522,17 @@
                 },
                 "error": {
                     "title": "无法安装“{modName}”"
+                },
+                "updated": {
+                    "title": "模组已更新",
+                    "overwritten": "已用新版本覆盖“{modName}”。",
+                    "merged": "已将新文件合并到“{modName}”。",
+                    "undo": "撤销"
+                },
+                "restored": {
+                    "title": "已恢复旧版本",
+                    "message": "已从备份恢复“{modName}”。",
+                    "errorTitle": "无法恢复“{modName}”"
                 }
             },
             "deleteMod": {
@@ -687,6 +698,21 @@
                 "backedUp": "Mod 已备份至：{path}",
                 "syncNote": "请同步 Mod 以将转换后的文件应用到游戏中，如果游戏正在运行，请重新启动游戏。",
                 "nothing": "没有需要转换的 Mod。"
+            },
+            "modAlreadyExists": {
+                "title": "模组已存在",
+                "message": "名为“{modName}”的模组已安装。",
+                "installed": "已安装",
+                "new": "新版本",
+                "fileCount": "{count} 个文件",
+                "backup": "先备份已安装的版本",
+                "applyToAll": "对本次导入的其余模组执行相同操作(剩余 {count} 个)",
+                "keepBoth": "保留两者",
+                "keepBothHint": "以新名称安装新版本,例如“{modName} (2)”",
+                "merge": "合并",
+                "mergeHint": "将新文件复制到已安装的模组上,并保留仅它拥有的文件",
+                "overwrite": "覆盖",
+                "overwriteHint": "替换已安装的文件。启用状态、配置文件和作者会保留。"
             }
         }
     },

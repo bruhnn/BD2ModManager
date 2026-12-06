@@ -2,7 +2,7 @@ use std::{collections::HashMap, path::{Path, PathBuf}};
 use log::{info, error, warn, debug};
 use tauri::{AppHandle, Emitter};
 
-use crate::{errors::AppError, mods::{self, BD2Mod, delete::ModDeleteError, install::ModInstallError, metadata::{MetadataError, ModMetadataStore}, rename::ModRenameError, sync::{ModSyncError, SyncMethod, SyncResult}, types::BD2ModError}, profiles::{ProfileManager, types::{Profile, ProfileError}}};
+use crate::{errors::AppError, utils::files::copy_dir_all, mods::{self, BD2Mod, delete::ModDeleteError, install::{self, ExistingModAction, InstallResult, ModInstallError}, metadata::{MetadataError, ModMetadataStore}, rename::ModRenameError, sync::{ModSyncError, SyncMethod, SyncResult}, types::BD2ModError}, profiles::{ProfileManager, types::{Profile, ProfileError}}};
 
 // sibling of BrownDustX/mods where disabled mods go when the game folder is the staging
 pub const DISABLED_FOLDER: &str = "mods_disabled";
@@ -284,33 +284,192 @@ impl BD2ModManager {
     }
 
     // manager
+    /// path of the installed mod with this name (top-level folder), also looks in mods_disabled with the game folder as staging
+    fn find_installed_mod_path(&self, mod_name: &str, staging_dir: &Path, game_folder: Option<&Path>) -> Option<PathBuf> {
+        if let Some(bd2mod) = self.cached_mods.get(mod_name) {
+            if !bd2mod.errors.contains(&BD2ModError::Unmanaged) {
+                return Some(bd2mod.path.clone());
+            }
+        }
+
+        let in_staging = staging_dir.join(mod_name);
+        if in_staging.exists() {
+            return Some(in_staging);
+        }
+
+        if let Some(base) = game_folder {
+            let in_disabled = base.join(DISABLED_FOLDER).join(mod_name);
+            if in_disabled.exists() {
+                return Some(in_disabled);
+            }
+        }
+
+        None
+    }
+
+    /// reads the mod folder again and updates the cached mod
+    fn load_installed_mod(&mut self, mod_path: &Path, staging_dir: &Path, game_folder: Option<&Path>) -> Result<BD2Mod, ModInstallError> {
+        let (is_mod, error) = mods::discover::analyze_mod_path(mod_path)?;
+        if !is_mod {
+            return Err(ModInstallError::NotAMod {
+                path: mod_path.to_string_lossy().to_string(),
+            });
+        }
+
+        // staging, or mods_disabled when the game folder is the staging
+        let base_dir = mod_path.parent().unwrap_or(staging_dir);
+        let mut new_mod = mods::discover::create_mod(base_dir, mod_path, error);
+        // with the game folder as staging the folder is the state: BrownDustX/mods is enabled
+        new_mod.enabled = game_folder.is_some() && base_dir == staging_dir;
+        self.metadata_store.apply_to_mod(&mut new_mod);
+
+        let mod_name = new_mod.name.clone();
+        self.cached_mods.insert(mod_name.clone(), new_mod);
+        mods::conflict::detect_conflicts(&mut self.cached_mods);
+
+        // in that mode the folder is the state, the profile would overwrite every mod
+        if game_folder.is_none() {
+            self.sync_mods_with_profiles();
+        }
+
+        Ok(self.cached_mods[&mod_name].clone())
+    }
+
+    /// `action` is None for a normal import, it fails with ModAlreadyExists (with both versions compared) if the name is taken
     pub fn install_mod(
         &mut self,
         path: PathBuf,
         staging_dir: &PathBuf,
-        use_game_folder_as_staging: bool,
-    ) -> Result<BD2Mod, ModInstallError> {
-        let mod_path = mods::install::install_mod(&path, staging_dir)?;
+        game_folder: Option<&Path>,
+        action: Option<ExistingModAction>,
+        backup: bool,
+    ) -> Result<InstallResult, ModInstallError> {
+        let mod_name = install::mod_name_from_path(&path)?;
+        let installed_path = self.find_installed_mod_path(&mod_name, staging_dir, game_folder);
 
-        let (is_mod, error) = mods::discover::analyze_mod_path(&mod_path)?;
-        if is_mod {
-            let mut new_mod = mods::discover::create_mod(staging_dir, &mod_path, error);
-            // with the game folder as staging the mod lands in BrownDustX/mods, so the game loads it
-            new_mod.enabled = use_game_folder_as_staging;
-            let mod_name = new_mod.name.clone();
-            self.cached_mods.insert(mod_name.clone(), new_mod.clone());
-            mods::conflict::detect_conflicts(&mut self.cached_mods);
-            self.metadata_store.apply_to_mod(&mut new_mod);
-            // in that mode the folder is the state, the profile would overwrite every mod
-            if !use_game_folder_as_staging {
-                self.sync_mods_with_profiles();
-            }
-            Ok(new_mod)
-        } else {
-            Err(ModInstallError::NotAMod {
-                path: mod_path.to_string_lossy().to_string(),
-            })
+        // extract first, so nothing installed is touched if the new mod is broken
+        let temp_folder = staging_dir.join(format!(".tmp_import_{}", mod_name));
+        if temp_folder.exists() {
+            std::fs::remove_dir_all(&temp_folder)?;
         }
+        install::extract_mod(&path, &temp_folder)?;
+
+        let placed = self.place_imported_mod(&path, &mod_name, &temp_folder, installed_path, action, backup, staging_dir, game_folder);
+
+        if temp_folder.exists() {
+            if let Err(error) = std::fs::remove_dir_all(&temp_folder) {
+                warn!("Failed to remove {:?}: {:?}", temp_folder, error);
+            }
+        }
+
+        let (mod_path, applied_action, backup_path) = placed?;
+        let bd2_mod = self.load_installed_mod(&mod_path, staging_dir, game_folder)?;
+
+        Ok(InstallResult {
+            bd2_mod,
+            applied_action,
+            backup_path: backup_path.map(|path| path.to_string_lossy().to_string()),
+        })
+    }
+
+    /// moves the extracted mod to its final folder, returns that folder, what was done with the installed mod and its backup
+    fn place_imported_mod(
+        &self,
+        source: &Path,
+        mod_name: &str,
+        temp_folder: &Path,
+        installed_path: Option<PathBuf>,
+        action: Option<ExistingModAction>,
+        backup: bool,
+        staging_dir: &Path,
+        game_folder: Option<&Path>,
+    ) -> Result<(PathBuf, Option<ExistingModAction>, Option<PathBuf>), ModInstallError> {
+        let Some(installed_path) = installed_path else {
+            let target = staging_dir.join(mod_name);
+            std::fs::rename(temp_folder, &target)?;
+            return Ok((target, None, None));
+        };
+
+        let Some(action) = action else {
+            let comparison = install::compare_mods(&installed_path, temp_folder, source);
+            return Err(ModInstallError::ModAlreadyExists {
+                mod_name: mod_name.to_string(),
+                comparison: Box::new(comparison),
+            });
+        };
+
+        if action == ExistingModAction::KeepBoth {
+            let mut number = 2;
+            let mut new_name = format!("{} ({})", mod_name, number);
+            while self.find_installed_mod_path(&new_name, staging_dir, game_folder).is_some() {
+                number += 1;
+                new_name = format!("{} ({})", mod_name, number);
+            }
+
+            info!("Installing '{}' as '{}'", mod_name, new_name);
+            let target = staging_dir.join(&new_name);
+            std::fs::rename(temp_folder, &target)?;
+            return Ok((target, Some(action), None));
+        }
+
+        let mut backup_path = None;
+        if backup {
+            let backup_dir = mods::spine::default_backup_dir(staging_dir);
+            backup_path = Some(install::backup_mod(&installed_path, &backup_dir, mod_name)?);
+        }
+
+        if action == ExistingModAction::Overwrite {
+            info!("Overwriting mod '{}'", mod_name);
+            install::replace_mod_folder(&installed_path, temp_folder)?;
+        } else {
+            info!("Merging new files into mod '{}'", mod_name);
+            install::merge_mod_folder(&installed_path, temp_folder)?;
+        }
+
+        Ok((installed_path, Some(action), backup_path))
+    }
+
+    /// puts back the version saved by an overwrite or merge
+    pub fn restore_mod_backup(
+        &mut self,
+        mod_name: &str,
+        backup_path: &Path,
+        staging_dir: &PathBuf,
+        game_folder: Option<&Path>,
+    ) -> Result<BD2Mod, ModInstallError> {
+        if !backup_path.is_dir() {
+            return Err(ModInstallError::PathNotFound {
+                path: backup_path.to_string_lossy().to_string(),
+                mod_name: Some(mod_name.to_string()),
+            });
+        }
+
+        let mod_path = match self.find_installed_mod_path(mod_name, staging_dir, game_folder) {
+            Some(path) => path,
+            None => staging_dir.join(mod_name),
+        };
+
+        let temp_folder = mod_path.with_file_name(format!(".tmp_restore_{}", mod_name));
+        if temp_folder.exists() {
+            std::fs::remove_dir_all(&temp_folder)?;
+        }
+        if let Err(error) = copy_dir_all(backup_path, &temp_folder) {
+            let _ = std::fs::remove_dir_all(&temp_folder);
+            return Err(error);
+        }
+
+        let result = if mod_path.exists() {
+            install::replace_mod_folder(&mod_path, &temp_folder)
+        } else {
+            std::fs::rename(&temp_folder, &mod_path)
+        };
+        if let Err(error) = result {
+            let _ = std::fs::remove_dir_all(&temp_folder);
+            return Err(error.into());
+        }
+
+        info!("Restored mod '{}' from {:?}", mod_name, backup_path);
+        self.load_installed_mod(&mod_path, staging_dir, game_folder)
     }
 
     pub fn sync_mods(

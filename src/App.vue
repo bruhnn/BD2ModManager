@@ -32,6 +32,7 @@ import { useThemesStore } from "./stores/themes.ts"
 import { useLoggingStore } from "./stores/logging.ts"
 import ConflictModal from "./components/modals/ConflictModal.vue"
 import OldSpineModsModal from "./components/modals/OldSpineModsModal.vue"
+import ModAlreadyExistsModal from "./components/modals/ModAlreadyExistsModal.vue"
 
 const { t, locale } = useI18n()
 
@@ -172,6 +173,7 @@ onUnmounted(() => {
 
     <ConflictModal />
     <OldSpineModsModal />
+    <ModAlreadyExistsModal />
   </main>
 </template>
 <style></style>
