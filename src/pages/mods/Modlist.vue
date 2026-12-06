@@ -60,7 +60,7 @@ const emit = defineEmits([
     "change-mod-author",
     "rename-mod",
     "delete-mods",
-    "preview-mod",
+    "preview-mods",
     "open-mod-folder",
     "show-mod-conflicts",
     "convert-mods"
@@ -469,10 +469,10 @@ const contextMenuItems = computed<ContextMenuItem[]>(() => {
             show: isSingleSelection
         } as ContextMenuItem,
         {
-            label: t('modsTab.modlist.contextMenu.previewMod'),
+            label: isSingleSelection ? t('modsTab.modlist.contextMenu.previewMod') : t('modsTab.modlist.contextMenu.previewSelectedMods'),
             key: 'preview',
             shortcut: 'P',
-            show: isSingleSelection
+            show: hasSelection
         } as ContextMenuItem,
         {
             type: 'divider' as const,
@@ -548,11 +548,11 @@ function handleSelect(key: string) {
             emit('delete-mods', selectedMods.value)
         },
         'preview': () => {
-            emit('preview-mod', selectedMods.value[0])
+            emit('preview-mods', selectedMods.value)
         },
         'open-folder': () => {
             emit('open-mod-folder', selectedMods.value[0])
-        },
+        }
     }
 
     actions[key]?.()
@@ -584,7 +584,7 @@ function handleKeyDown(event: KeyboardEvent) {
         else emit('disable-mods', mods)
     } else if (key === 'delete') {
         handleSelect('delete')
-    } else if (selectedMods.value.length === 1) {
+    } else {
         handleSelect('preview')
     }
 }
@@ -603,7 +603,7 @@ function handleRowDoubleClick(event: MouseEvent, rowIndex: number) {
     }
 
     const row = rows.value[rowIndex]
-    emit('preview-mod', row.original)
+    emit('preview-mods', [row.original])
 }
 
 

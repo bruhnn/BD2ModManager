@@ -426,6 +426,7 @@
                 "deleteSelectedMods": "Excluir Mods Selecionados",
                 "openModFolder": "Abrir Pasta do Mod",
                 "previewMod": "Visualizar Mod",
+                "previewSelectedMods": "Visualizar Mods Selecionados",
                 "previewModShortcut": "Duplo Clique"
             }
         },
@@ -545,6 +546,10 @@
             "previewMod": {
                 "error": {
                     "title": "Não é Possível Visualizar o Mod"
+                },
+                "tooMany": {
+                    "title": "Mods Demais",
+                    "message": "Você pode visualizar até {max} mods de uma vez."
                 }
             },
             "openModFolder": {

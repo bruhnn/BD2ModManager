@@ -49,7 +49,7 @@ const modsStore = useModsStore()
 const settingsStore = useSettingsStore()
 const gameStore = useGameStore()
 
-const { enableMods, disableMods, renameMod, previewMod } = useModActions()
+const { enableMods, disableMods, renameMod, previewMods } = useModActions()
 
 const { deleteMods } = useModDelete()
 
@@ -671,7 +671,7 @@ function convertMods(mods: BD2ModExtended[]) {
                 @change-mod-author="handleUpdateModAuthor"
                 @delete-mods="deleteMods"
                 @open-mod-folder="handleOpenModFolder"
-                @preview-mod="previewMod"
+                @preview-mods="previewMods"
                 @rename-mod="handleRenameMod"
                 @show-mod-conflicts="handleShowModConflicts"
                 @convert-mods="convertMods"

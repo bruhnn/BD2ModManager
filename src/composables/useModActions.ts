@@ -92,11 +92,34 @@ export function useModActions() {
         }
     }
 
-    function previewMod(mod: BD2Mod) {
-        loggingStore.logDebug(`Previewing mod: ${mod.name}`);
+    const MAX_PREVIEW_MODS = 12
 
-        modsStore.previewMods([mod.name]).then(() => {
-            loggingStore.logDebug(`Mod previewed successfully: ${mod.name}`);
+    function previewMods(mods: BD2Mod | BD2Mod[]) {
+        const modsArray = mods instanceof Array ? mods : [mods]
+
+        if (modsArray.length === 0) {
+            loggingStore.logDebug("No mods to preview")
+            return
+        }
+
+        if (modsArray.length > MAX_PREVIEW_MODS) {
+            notificationStore.add({
+                type: "warn",
+                closable: true,
+                title: t("modsTab.notifications.previewMod.tooMany.title"),
+                message: t("modsTab.notifications.previewMod.tooMany.message", { max: MAX_PREVIEW_MODS }),
+                duration: 5000
+            })
+            loggingStore.logDebug(`Too many mods to preview: ${modsArray.length} (max ${MAX_PREVIEW_MODS})`)
+            return
+        }
+
+        const modNames = modsArray.map(mod => mod.name)
+
+        loggingStore.logDebug(`Previewing mods: ${modNames.join(', ')}`);
+
+        modsStore.previewMods(modNames).then(() => {
+            loggingStore.logDebug(`Mods previewed successfully: ${modNames.join(', ')}`);
         }).catch((error) => {
             // errors that can happen: just some errors like no permission to open the file, or the file doesn't exist anymore, or the file is not a valid mod file
             // no custom errors here
@@ -105,12 +128,12 @@ export function useModActions() {
             notificationStore.add({
                 type: "error",
                 closable: true,
-                title: t("modsTab.notifications.previewMod.error.title", {modName: mod.name}),
+                title: t("modsTab.notifications.previewMod.error.title"),
                 message: errorMsg,
                 duration: 5000
             })
 
-            loggingStore.logError(`An error occured while previewing the mod ${mod.name}: ${JSON.stringify(error)}`);
+            loggingStore.logError(`An error occured while previewing the mods ${modNames.join(', ')}: ${JSON.stringify(error)}`);
         })
     }
 
@@ -120,6 +143,6 @@ export function useModActions() {
         toggleMods,
         renameMod,
         setModAuthor,
-        previewMod
+        previewMods
     }
 }

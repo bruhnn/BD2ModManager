@@ -426,6 +426,7 @@
                 "deleteSelectedMods": "Delete Selected Mods",
                 "openModFolder": "Open Mod Folder",
                 "previewMod": "Preview Mod",
+                "previewSelectedMods": "Preview Selected Mods",
                 "previewModShortcut": "Double-Click"
             }
         },
@@ -545,6 +546,10 @@
             "previewMod": {
                 "error": {
                     "title": "Cannot Preview Mod"
+                },
+                "tooMany": {
+                    "title": "Too Many Mods",
+                    "message": "You can preview up to {max} mods at once."
                 }
             },
             "openModFolder": {

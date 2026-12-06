@@ -426,6 +426,7 @@
                 "deleteSelectedMods": "선택한 모드 삭제",
                 "openModFolder": "모드 폴더 열기",
                 "previewMod": "모드 미리보기",
+                "previewSelectedMods": "선택한 모드 미리보기",
                 "previewModShortcut": "더블클릭"
             }
         },
@@ -545,6 +546,10 @@
             "previewMod": {
                 "error": {
                     "title": "모드 미리보기 불가"
+                },
+                "tooMany": {
+                    "title": "모드가 너무 많음",
+                    "message": "한 번에 최대 {max}개의 모드를 미리 볼 수 있습니다."
                 }
             },
             "openModFolder": {

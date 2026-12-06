@@ -426,6 +426,7 @@
                 "deleteSelectedMods": "選択したMODを削除",
                 "openModFolder": "MODフォルダを開く",
                 "previewMod": "MODをプレビュー",
+                "previewSelectedMods": "選択したMODをプレビュー",
                 "previewModShortcut": "ダブルクリック"
             }
         },
@@ -545,6 +546,10 @@
             "previewMod": {
                 "error": {
                     "title": "MODをプレビューできません"
+                },
+                "tooMany": {
+                    "title": "MODが多すぎます",
+                    "message": "一度にプレビューできるMODは{max}個までです。"
                 }
             },
             "openModFolder": {

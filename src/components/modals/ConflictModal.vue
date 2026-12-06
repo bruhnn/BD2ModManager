@@ -41,7 +41,7 @@ const { t } = useI18n()
 const lang = useLang()
 const modsStore = useModsStore()
 const preferencesStore = usePreferencesStore()
-const { enableMods, disableMods, previewMod } = useModActions()
+const { enableMods, disableMods, previewMods } = useModActions()
 const { isOpen, params, closeModal } = globalModals.conflict
 
 
@@ -255,7 +255,7 @@ const subtitle = computed(() => {
                                 <button
                                     class="absolute top-2 right-2 w-7 h-7 flex items-center justify-center rounded-sm cursor-pointer bg-surface-dialog/80 text-text-secondary hover:bg-surface-dialog hover:text-text-primary transition-colors"
                                     :title="t('charactersTab.characterModal.previewMod')"
-                                    :aria-label="t('charactersTab.characterModal.previewMod')" @click.stop="previewMod(mod)">
+                                    :aria-label="t('charactersTab.characterModal.previewMod')" @click.stop="previewMods(mod)">
                                     <Eye class="w-4 h-4" />
                                 </button>
                             </div>

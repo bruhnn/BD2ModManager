@@ -426,6 +426,7 @@
                 "deleteSelectedMods": "删除所选模组",
                 "openModFolder": "打开模组文件夹",
                 "previewMod": "预览模组",
+                "previewSelectedMods": "预览所选模组",
                 "previewModShortcut": "双击"
             }
         },
@@ -545,6 +546,10 @@
             "previewMod": {
                 "error": {
                     "title": "无法预览模组"
+                },
+                "tooMany": {
+                    "title": "模组过多",
+                    "message": "一次最多可预览 {max} 个模组。"
                 }
             },
             "openModFolder": {
