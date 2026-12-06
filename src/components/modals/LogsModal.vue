@@ -130,40 +130,40 @@ async function openLogsFolder() {
 </script>
 <template>
     <Modal :show="isOpen" size="xl-lg" @close="closeModal" :title="t('app.modals.logs.title')">
-        <div class="flex flex-col h-full min-h-0 p-2 px-4 gap-2">
+        <div class="flex flex-col h-full min-h-0 min-w-0 p-2 px-4 gap-2">
             <!-- header -->
-            <div class="flex flex-row justify-between items-center">
-                <div class="flex flex-row gap-2 items-center">
+            <div class="@container flex flex-row flex-wrap justify-between items-center gap-2 min-w-0">
+                <div class="flex flex-row flex-wrap gap-2 items-center min-w-0">
                     <!-- search -->
-                    <div class="w-56">
+                    <div class="w-56 max-w-full">
                         <Input v-model="searchQuery" :icon-left="Search" clearable size="md"
                             :placeholder="t('app.modals.logs.searchPlaceholder')" />
                     </div>
 
                     <!-- level  -->
                     <div class="flex gap-1 p-1 bg-surface-input rounded-lg">
-                        <Button :label="t('app.modals.logs.levels.debug')" :icon="Bug" size="sm" variant="text" :class="[
+                        <Button :label="t('app.modals.logs.levels.debug')" label-class="@max-[60rem]:hidden" :tooltip="t('app.modals.logs.levels.debug')" :aria-label="t('app.modals.logs.levels.debug')" :icon="Bug" size="sm" variant="text" :class="[
                             'rounded-md!',
                             selectedLevels.includes(LogLevel.Debug)
                                 ? 'bg-debug-bg! text-debug!'
                                 : 'hover:bg-debug-bg! hover:text-debug!'
                         ]" :aria-pressed="selectedLevels.includes(LogLevel.Debug)"
                             @click="toggleLevel(LogLevel.Debug)" />
-                        <Button :label="t('app.modals.logs.levels.info')" :icon="Info" size="sm" variant="text" :class="[
+                        <Button :label="t('app.modals.logs.levels.info')" label-class="@max-[60rem]:hidden" :tooltip="t('app.modals.logs.levels.info')" :aria-label="t('app.modals.logs.levels.info')" :icon="Info" size="sm" variant="text" :class="[
                             'rounded-md!',
                             selectedLevels.includes(LogLevel.Info)
                                 ? 'bg-info-bg! text-info!'
                                 : 'hover:bg-info-bg! hover:text-info!'
                         ]" :aria-pressed="selectedLevels.includes(LogLevel.Info)"
                             @click="toggleLevel(LogLevel.Info)" />
-                        <Button :label="t('app.modals.logs.levels.warning')" :icon="TriangleAlert" size="sm" variant="text" :class="[
+                        <Button :label="t('app.modals.logs.levels.warning')" label-class="@max-[60rem]:hidden" :tooltip="t('app.modals.logs.levels.warning')" :aria-label="t('app.modals.logs.levels.warning')" :icon="TriangleAlert" size="sm" variant="text" :class="[
                             'rounded-md!',
                             selectedLevels.includes(LogLevel.Warning)
                                 ? 'bg-warning-bg! text-warning!'
                                 : 'hover:bg-warning-bg! hover:text-warning!'
                         ]" :aria-pressed="selectedLevels.includes(LogLevel.Warning)"
                             @click="toggleLevel(LogLevel.Warning)" />
-                        <Button :label="t('app.modals.logs.levels.error')" :icon="OctagonX" size="sm" variant="text" :class="[
+                        <Button :label="t('app.modals.logs.levels.error')" label-class="@max-[60rem]:hidden" :tooltip="t('app.modals.logs.levels.error')" :aria-label="t('app.modals.logs.levels.error')" :icon="OctagonX" size="sm" variant="text" :class="[
                             'rounded-md!',
                             selectedLevels.includes(LogLevel.Error)
                                 ? 'bg-error-bg! text-error!'
@@ -200,12 +200,12 @@ async function openLogsFolder() {
                 <!-- source
      -->
                 <div class="flex gap-1 p-1 bg-surface-input rounded-lg">
-                    <Button :label="t('app.modals.logs.sources.frontend')" :icon="Monitor" size="sm" variant="text" :class="[
+                    <Button :label="t('app.modals.logs.sources.frontend')" label-class="@max-[60rem]:hidden" :tooltip="t('app.modals.logs.sources.frontend')" :aria-label="t('app.modals.logs.sources.frontend')" :icon="Monitor" size="sm" variant="text" :class="[
                         'rounded-md!',
                         selectedSources.includes(LogSource.Frontend) ? 'bg-accent! text-text-on-accent!' : ''
                     ]" :aria-pressed="selectedSources.includes(LogSource.Frontend)"
                         @click="toggleSource(LogSource.Frontend)" />
-                    <Button :label="t('app.modals.logs.sources.backend')" :icon="Server" size="sm" variant="text" :class="[
+                    <Button :label="t('app.modals.logs.sources.backend')" label-class="@max-[60rem]:hidden" :tooltip="t('app.modals.logs.sources.backend')" :aria-label="t('app.modals.logs.sources.backend')" :icon="Server" size="sm" variant="text" :class="[
                         'rounded-md!',
                         selectedSources.includes(LogSource.Backend) ? 'bg-accent! text-text-on-accent!' : ''
                     ]" :aria-pressed="selectedSources.includes(LogSource.Backend)"
@@ -214,7 +214,7 @@ async function openLogsFolder() {
             </div>
 
             <!-- // logs -->
-            <div class="flex-1 min-h-0 bg-surface-card rounded border border-border-default overflow-hidden">
+            <div class="flex-1 min-h-0 min-w-0 bg-surface-card rounded border border-border-default overflow-hidden">
                 <p v-if="filteredLogs.length == 0"
                     class="text-sm text-text-secondary whitespace-pre-wrap flex-1 h-full flex p-2">{{
                         t('app.modals.logs.noLogs') }}
