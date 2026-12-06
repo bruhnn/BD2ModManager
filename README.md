@@ -140,6 +140,10 @@ Bug reports, suggestions, and pull requests are welcome!
 - Thanks to **Synae** for *BrownDustX*
 - Thanks to everyone who contributed by reporting bugs and suggesting features.
 
+## 📄 License
+
+BD2ModManager is licensed under [GPL-3.0](./LICENSE). See [NOTICE](./NOTICE) for the attribution requirements that apply to copies and modified versions.
+
 ## ✨ Star History
 
 <a href="https://www.star-history.com/?repos=bruhnn%2Fbd2modmanager&type=date&legend=top-left">

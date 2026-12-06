@@ -139,3 +139,7 @@
 - 角色素材来自 [myssal/Brown-Dust-2-Asset](https://github.com/myssal/Brown-Dust-2-Asset)
 - 感谢 **Synae** 制作 *BrownDustX*
 - 感谢所有报告错误和提出建议的用户。
+
+## 📄 许可证
+
+BD2ModManager 采用 [GPL-3.0](../LICENSE) 许可证。复制或修改本程序时需遵守的署名要求请参阅 [NOTICE](../NOTICE)。

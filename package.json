@@ -1,6 +1,7 @@
 {
   "name": "bd2modmanager",
   "private": true,
+  "license": "GPL-3.0-or-later",
   "version": "4.5.0",
   "type": "module",
   "scripts": {
