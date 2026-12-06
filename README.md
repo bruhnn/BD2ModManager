@@ -1,3 +1,4 @@
+**English** | [简体中文](./docs/README.zh-CN.md)
 
 # Brown Dust 2 Mod Manager
 
@@ -11,12 +12,19 @@
 > 🎉 **Download the latest version:** [GitHub Releases](https://github.com/bruhnn/BD2ModManager/releases)
 >
 
-If you have suggestions or run into any problems with the app, feel free to open an issue or contact me.
+If you have suggestions or run into any problems with the app, feel free to open an issue or contact me. See [Contributing](#-contributing).
 
 > [!WARNING]
 > **Before Uninstalling Brown Dust II !!!**
 >
 > If you use the **Symlink** sync method, unsync all mods before uninstalling the game. Otherwise, the game uninstaller may delete your mods from the staging folder.
+
+## ❤️ Support the Project
+
+If you enjoy the mod manager and want to support development, you can support me here:
+
+<a href='https://ko-fi.com/N4N71GYS1Z' target='_blank'><img height='36' style='border:0px;height:36px;' src='https://storage.ko-fi.com/cdn/kofi1.png?v=6' border='0' alt='Buy Me a Coffee at ko-fi.com' /></a>
+<a href='https://afdian.com/a/bruhnn' target='_blank'><img height='36' style='border:0px;height:36px;' src='https://pic1.afdiancdn.com/static/img/welcome/button-sponsorme.png' border='0' alt='在爱发电支持我' /></a>
 
 ---
 
@@ -92,42 +100,45 @@ Creates shortcuts instead of copying files.
 
 | Copy | Symlink |
 |------|---------|
-| <img src="./screenshots/sync_copy_v405.gif" width="260" /> | <img src="./screenshots/sync_symlink_v405.gif" width="260" /> |
+| <img src="./docs/screenshots/sync_copy_v405.gif" width="260" /> | <img src="./docs/screenshots/sync_symlink_v405.gif" width="260" /> |
 
 ---
 
 ## 📸 Screenshots
 
 ### Mods Page (v4.0.1)
-![Mods Page](./screenshots/mods_page_v401.png)
+![Mods Page](./docs/screenshots/mods_page_v401.png)
 
 ### Characters Page (v4.0.1)
-![Characters Page](./screenshots/characters_page_v401.png)
+![Characters Page](./docs/screenshots/characters_page_v401.png)
 
 ### Mod Preview (BD2ModPreview v1.0.0)
-![Mod Preview](./screenshots/bd2modpreview_v100v2.png)
+![Mod Preview](./docs/screenshots/bd2modpreview_v100v2.png)
 
 ---
 
-## ❤️ Support the Project
+## 🧰 Community & Related Projects
 
-If you enjoy the mod manager and want to support development, you can support me here:
-
-- Ko-Fi: https://ko-fi.com/bruhnn
-- Afdian (🇨🇳): https://afdian.com/a/bruhnn
+- [**Brown Dust 2 Modding (by kxdekxde)**](https://browndust2modding.pages.dev/) – Tools, guides, and resources for modding Brown Dust 2
+- [**Brown Dust 2 Mod Manager (by kxdekxde)**](https://browndust2modding.pages.dev/browndust2modmanager) – An alternative mod manager for Brown Dust 2
 
 ## ❓ FAQ
 
 ### Where can I get mods?
 You can find mods on the BrownDustX Discord server: [https://discord.gg/B3Aqz6tDG2](https://discord.gg/B3Aqz6tDG2)
 
+## 💡 Contributing
+
+Bug reports, suggestions, and pull requests are welcome!
+
+- [Reporting issues](./CONTRIBUTING.md#reporting-issues)
+- [Contributing with code](./CONTRIBUTING.md#contributing-code)
+
 ## 🤝 Credits & Thanks
 
 - Character assets by [myssal/Brown-Dust-2-Asset](https://github.com/myssal/Brown-Dust-2-Asset)
 - Thanks to **Synae** for *BrownDustX*
-- Thanks to everyone who contributed by reporting bugs and suggesting features.  
-   ![Alt](https://repobeats.axiom.co/api/embed/ed16651a70e0b4d1937e8e346f394c6b78c9a231.svg "Repobeats analytics image")
-
+- Thanks to everyone who contributed by reporting bugs and suggesting features.
 
 ## ✨ Star History
 
