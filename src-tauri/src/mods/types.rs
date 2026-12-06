@@ -37,6 +37,9 @@ pub struct BD2Mod {
     pub enabled: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub author: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub added_at: Option<i64>,
+    pub is_new: bool,
     #[serde(skip)]
     pub asset: Option<String>,
 }
@@ -52,6 +55,8 @@ impl Default for BD2Mod {
             conflicts_with: Vec::new(),
             enabled: false,
             author: None,
+            added_at: None,
+            is_new: false,
             asset: None,
         }
     }

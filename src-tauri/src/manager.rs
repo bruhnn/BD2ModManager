@@ -1,4 +1,4 @@
-use std::{collections::HashMap, path::{Path, PathBuf}};
+use std::{collections::{HashMap, HashSet}, path::{Path, PathBuf}};
 use log::{info, error, warn, debug};
 use tauri::{AppHandle, Emitter};
 
@@ -34,6 +34,7 @@ pub struct BD2ModManager {
     pub cached_mods: HashMap<String, BD2Mod>,
     pub metadata_store: ModMetadataStore,
     discovery_failed: bool,
+    new_mods: HashSet<String>,
 }
 
 impl BD2ModManager {
@@ -43,6 +44,7 @@ impl BD2ModManager {
             cached_mods: HashMap::new(),
             metadata_store,
             discovery_failed: true,
+            new_mods: HashSet::new(),
         }
     }
 
@@ -52,6 +54,7 @@ impl BD2ModManager {
         game_dir: &Option<PathBuf>,
         recursive: bool,
         game_folder: Option<&Path>,
+        clear_new_tags: bool,
     ) -> std::io::Result<Vec<BD2Mod>> {
         info!(
             "Searching for mods on staging directory ({:?})",
@@ -97,6 +100,8 @@ impl BD2ModManager {
         };
 
 
+        let staging_names: Vec<String> = mods_found.iter().map(|m| m.name.clone()).collect();
+
         self.cached_mods.clear();
 
         for _mod in mods_found {
@@ -110,8 +115,14 @@ impl BD2ModManager {
         // detect if mods edits the same files (mod type + mod id)
         mods::conflict::detect_conflicts(&mut self.cached_mods);
 
+        if clear_new_tags {
+            self.new_mods.clear();
+        }
+        self.track_added_mods(&staging_names);
+
         // apply stored metadata (author, etc.)
         self.metadata_store.apply_to_mods(&mut self.cached_mods);
+        self.apply_new_flags();
 
         // set mods enabled states with the active profile (with the game folder as staging, the folder is the state)
         if game_folder.is_none() {
@@ -120,6 +131,42 @@ impl BD2ModManager {
 
         self.discovery_failed = false;
         Ok(self.get_mods())
+    }
+
+    fn track_added_mods(&mut self, staging_names: &[String]) {
+        let unseen: Vec<String> = staging_names
+            .iter()
+            .filter(|name| self.metadata_store.get_added_at(name).is_none())
+            .cloned()
+            .collect();
+
+        if unseen.is_empty() {
+            return;
+        }
+
+        let added: Vec<(String, i64)> = unseen
+            .iter()
+            .filter_map(|name| {
+                let bd2mod = self.cached_mods.get(name)?;
+                Some((name.clone(), mods::utils::folder_added_at(&bd2mod.path)))
+            })
+            .collect();
+
+        if let Err(e) = self.metadata_store.set_added_at(&added) {
+            warn!("Failed to save the added date of new mods: {:?}", e);
+        }
+
+        // first run or a new staging folder: every mod is unseen, so none of them is marked as new
+        if unseen.len() < staging_names.len() {
+            info!("Found {} new mod(s)", unseen.len());
+            self.new_mods.extend(unseen);
+        }
+    }
+
+    fn apply_new_flags(&mut self) {
+        for bd2mod in self.cached_mods.values_mut() {
+            bd2mod.is_new = self.new_mods.contains(&bd2mod.name);
+        }
     }
 
     fn sync_mods_with_profiles(&mut self) {
@@ -321,7 +368,17 @@ impl BD2ModManager {
         let mut new_mod = mods::discover::create_mod(base_dir, mod_path, error);
         // with the game folder as staging the folder is the state: BrownDustX/mods is enabled
         new_mod.enabled = game_folder.is_some() && base_dir == staging_dir;
+
+        // a mod without an added date was never seen, overwrite and merge keep the original date
+        if self.metadata_store.get_added_at(&new_mod.name).is_none() {
+            let added_at = mods::utils::folder_added_at(mod_path);
+            if let Err(e) = self.metadata_store.set_added_at(&[(new_mod.name.clone(), added_at)]) {
+                warn!("Failed to save the added date of mod {}: {:?}", new_mod.name, e);
+            }
+            self.new_mods.insert(new_mod.name.clone());
+        }
         self.metadata_store.apply_to_mod(&mut new_mod);
+        new_mod.is_new = self.new_mods.contains(&new_mod.name);
 
         let mod_name = new_mod.name.clone();
         self.cached_mods.insert(mod_name.clone(), new_mod);
@@ -520,6 +577,7 @@ impl BD2ModManager {
         mods::delete::delete_mod(&mod_)?;
 
         self.cached_mods.remove(&mod_.name);
+        self.new_mods.remove(&mod_.name);
 
         self.profile_manager.remove_mod_from_profiles(&mod_.name);
 
@@ -541,6 +599,10 @@ impl BD2ModManager {
         let updated_mod = mods::rename::rename_mod(mod_, new_name.clone())?;
 
         self.cached_mods.remove(&mod_name);
+
+        if self.new_mods.remove(&mod_name) {
+            self.new_mods.insert(updated_mod.name.clone());
+        }
 
         self.cached_mods.insert(updated_mod.name.clone(), updated_mod.clone());
 

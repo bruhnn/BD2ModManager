@@ -404,8 +404,10 @@
                 "modName": "模組名稱",
                 "modType": "模組類型",
                 "character": "角色",
-                "author": "作者"
+                "author": "作者",
+                "dateAdded": "新增日期"
             },
+            "newTag": "新",
             "contextMenu": {
                 "refreshMods": "重新整理模組",
                 "selectMods": "選取模組",
@@ -1197,7 +1199,8 @@
                             "modName": "模組名稱",
                             "character": "角色",
                             "modType": "模組類型",
-                            "author": "作者"
+                            "author": "作者",
+                            "dateAdded": "新增日期"
                         }
                     }
                 },
@@ -1229,6 +1232,14 @@
                     "enableColors": {
                         "label": "啟用模組類型顏色",
                         "description": "為每種模組類型套用不同顏色（立繪、過場動畫、約會等）。"
+                    }
+                },
+                "dateAddedColumn": {
+                    "label": "新增日期欄位",
+                    "description": "選擇日期的顯示方式。",
+                    "options": {
+                        "language": "跟隨應用程式語言（{example}）",
+                        "relative": "相對時間（{example}）"
                     }
                 }
             }

@@ -404,8 +404,10 @@
                 "modName": "模组名称",
                 "modType": "模组类型",
                 "character": "角色",
-                "author": "作者"
+                "author": "作者",
+                "dateAdded": "添加日期"
             },
+            "newTag": "新",
             "contextMenu": {
                 "refreshMods": "刷新模组",
                 "selectMods": "选择模组",
@@ -1197,7 +1199,8 @@
                             "modName": "模组名称",
                             "character": "角色",
                             "modType": "模组类型",
-                            "author": "作者"
+                            "author": "作者",
+                            "dateAdded": "添加日期"
                         }
                     }
                 },
@@ -1229,6 +1232,14 @@
                     "enableColors": {
                         "label": "为模组类型启用颜色",
                         "description": "为每种模组类型（立绘、过场动画、约会等）应用对应颜色。"
+                    }
+                },
+                "dateAddedColumn": {
+                    "label": "添加日期列",
+                    "description": "选择日期的显示方式。",
+                    "options": {
+                        "language": "跟随应用语言（{example}）",
+                        "relative": "相对时间（{example}）"
                     }
                 }
             }

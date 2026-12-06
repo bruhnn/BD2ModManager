@@ -217,7 +217,7 @@ async function handleRefreshMods() {
 
     isRefreshing.value = true
     try {
-        await modsStore.discoverMods()
+        await modsStore.discoverMods({ clearNewTags: true })
     } finally {
         isRefreshing.value = false
     }

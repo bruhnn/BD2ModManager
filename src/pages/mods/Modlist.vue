@@ -23,6 +23,7 @@ import Image from '../../components/common/Image.vue'
 import { formatCharName, useLang } from '../../utils/formatCharName.ts'
 import { convertFileSrc } from '@tauri-apps/api/core'
 import ErrorsTag from './components/ErrorsTag.vue'
+import { formatDate, formatDateTime } from '../../utils/formatDate'
 
 const router = useRouter()
 
@@ -36,7 +37,8 @@ const allColumns = computed(() => [
     'name',
     'modType',
     'character',
-    'author'
+    'author',
+    'addedAt'
 ])
 const columnVisibility = computed(() => {
     return allColumns.value.reduce((acc, column) => {
@@ -101,6 +103,9 @@ const columns = [
                         onClick: (e: Event) => e.stopPropagation(),
                         disabled: props.isSyncing
                     }),
+                mod.isNew ? h('span', {
+                    class: 'shrink-0 text-mod-new font-extrabold text-[12.5px] tracking-[0.3px] [text-shadow:0_0_6px_var(--color-mod-new-glow)]'
+                }, t('modsTab.modlist.newTag')) : null,
                 h('span', { class: 'truncate flex-1' }, preferencesStore.modNameDisplay === "short" ? mod.displayName : mod.name),
                 mod.conflictingMods && mod.conflictingMods.length > 0 ? h('button', {
                     onClick: (e: Event) => {
@@ -228,6 +233,21 @@ const columns = [
         },
         header: () => h('span', { class: 'flex' }, t('modsTab.modlist.header.author')),
         size: 200
+    }),
+    columnHelper.accessor('addedAt', {
+        cell: info => {
+            const addedAt = info.getValue()
+            if (!addedAt) return null
+            const date = new Date(addedAt * 1000)
+            return h('span', {
+                class: 'truncate text-sm',
+                title: formatDateTime(date, locale.value)
+            }, formatDate(date, preferencesStore.dateFormat, locale.value))
+        },
+        header: () => h('span', { class: 'flex' }, t('modsTab.modlist.header.dateAdded')),
+        sortUndefined: 'last',
+        sortDescFirst: true,
+        size: 140
     }),
 ]
 
@@ -388,7 +408,7 @@ onActivated(() => {
     if (parentRef.value) parentRef.value.scrollTop = scrollTop.value
 })
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 const contextMenuItems = computed<ContextMenuItem[]>(() => {
     const hasSelection = selectedMods.value.length > 0

@@ -1,8 +1,18 @@
-use std::{fs, path::Path};
+use std::{fs, path::Path, time::{SystemTime, UNIX_EPOCH}};
 
 use rapidhash::v3::rapidhash_v3;
 
 use crate::mods::BD2ModType;
+
+pub fn folder_added_at(path: &Path) -> i64 {
+    let now = SystemTime::now();
+    let created = fs::metadata(path).and_then(|m| m.created()).unwrap_or(now);
+    created
+        .min(now)
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_secs() as i64)
+        .unwrap_or(0)
+}
 
 pub fn extract_character_id(filename: &str, prefix: &str) -> Option<String> {
     if filename.starts_with(prefix) && filename.ends_with(".modfile") {

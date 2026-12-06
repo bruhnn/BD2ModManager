@@ -32,6 +32,8 @@ export interface BD2Mod {
     conflictsWith: readonly string[],
     enabled: boolean,
     author?: string,
+    addedAt?: number,
+    isNew: boolean,
 }
 
 export interface BD2ModExtended extends BD2Mod {
@@ -231,8 +233,8 @@ export const useModsStore = defineStore('mods', () => {
         }
     }
 
-    async function discoverMods(): Promise<BD2Mod[]> {
-        const mods = await invoke<BD2Mod[]>("discover_mods")
+    async function discoverMods(options: { clearNewTags?: boolean } = {}): Promise<BD2Mod[]> {
+        const mods = await invoke<BD2Mod[]>("discover_mods", { clearNewTags: options.clearNewTags ?? false })
         setMods(mods)
         await checkIsSyncNeeded()
         return mods

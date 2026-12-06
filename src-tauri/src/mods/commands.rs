@@ -13,6 +13,7 @@ use log::{error};
 pub async fn discover_mods(
     _app_handle: tauri::AppHandle,
     state: tauri::State<'_, AppState>,
+    clear_new_tags: Option<bool>,
 ) -> Result<Vec<BD2Mod>, AppError> {
     let config = state.config.lock().unwrap().clone();
     let mod_manager = state.mod_manager.clone();
@@ -25,6 +26,7 @@ pub async fn discover_mods(
             &get_game_dir(&config),
             config.search_mods_recursively,
             get_game_folder_base(&config).as_deref(),
+            clear_new_tags.unwrap_or(false),
         )
         .map_err(|error| {
             error!("Failed to discover staging mods: {}", error);

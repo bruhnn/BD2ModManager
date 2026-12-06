@@ -404,8 +404,10 @@
                 "modName": "Nome do Mod",
                 "modType": "Tipo do Mod",
                 "character": "Personagem",
-                "author": "Autor"
+                "author": "Autor",
+                "dateAdded": "Data de Adição"
             },
+            "newTag": "NOVO",
             "contextMenu": {
                 "refreshMods": "Atualizar Mods",
                 "selectMods": "Selecionar Mods",
@@ -1197,7 +1199,8 @@
                             "modName": "Nome do Mod",
                             "character": "Personagem",
                             "modType": "Tipo do Mod",
-                            "author": "Autor"
+                            "author": "Autor",
+                            "dateAdded": "Data de Adição"
                         }
                     }
                 },
@@ -1229,6 +1232,14 @@
                     "enableColors": {
                         "label": "Ativar Cores para Tipos de Mod",
                         "description": "Aplicar uma cor por tipo de mod (standing, cutscene, encontros, etc.)."
+                    }
+                },
+                "dateAddedColumn": {
+                    "label": "Coluna de Data de Adição",
+                    "description": "Escolha como a data é exibida.",
+                    "options": {
+                        "language": "Igual ao Idioma do App ({example})",
+                        "relative": "Relativo ({example})"
                     }
                 }
             }

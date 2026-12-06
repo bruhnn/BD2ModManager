@@ -6,10 +6,11 @@ import Section from '../Section.vue';
 import Select from '../../../components/common/Select.vue';
 import Checkbox from '../../../components/common/Checkbox.vue';
 import { usePreferencesStore } from '../../../stores/preferences';
+import { formatDate } from '../../../utils/formatDate';
 
 const preferencesStore = usePreferencesStore()
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 const columnsOptions = computed(() => [
     // { label: t('settingsTab.interface.sections.columns.visibleColumns.options.status', 'Status'), value: 'status'},
@@ -17,6 +18,7 @@ const columnsOptions = computed(() => [
     { label: t('settingsTab.interface.sections.columns.visibleColumns.options.character'), value: 'character' },
     { label: t('settingsTab.interface.sections.columns.visibleColumns.options.modType'), value: 'modType' },
     { label: t('settingsTab.interface.sections.columns.visibleColumns.options.author'), value: 'author' },
+    { label: t('settingsTab.interface.sections.columns.visibleColumns.options.dateAdded'), value: 'addedAt' },
 ])
 
 const modNameDisplayOptions = computed(() => [
@@ -29,6 +31,19 @@ const characterDisplayOptions = computed(() => [
     { label: t('settingsTab.interface.sections.characterColumn.options.iconOnly'), value: 'iconOnly' },
     { label: t('settingsTab.interface.sections.characterColumn.options.nameOnly'), value: 'nameOnly' },
 ])
+
+const dateFormatOptions = computed(() => {
+    const today = new Date()
+    const threeDaysAgo = new Date(today.getTime() - 3 * 24 * 60 * 60 * 1000)
+    const T = 'settingsTab.interface.sections.dateAddedColumn.options'
+    return [
+        { label: t(`${T}.language`, { example: formatDate(today, 'language', locale.value) }), value: 'language' },
+        { label: formatDate(today, 'ymd', locale.value), value: 'ymd' },
+        { label: formatDate(today, 'dmy', locale.value), value: 'dmy' },
+        { label: formatDate(today, 'mdy', locale.value), value: 'mdy' },
+        { label: t(`${T}.relative`, { example: formatDate(threeDaysAgo, 'relative', locale.value) }), value: 'relative' },
+    ]
+})
 
 const modTypeDisplayOptions = computed(() => [
     { label: t('settingsTab.interface.sections.modTypeColumn.options.full'), value: 'full' },
@@ -101,6 +116,18 @@ const modTypeDisplayOptions = computed(() => [
                                 :label="$t('settingsTab.interface.sections.modTypeColumn.enableColors.label')"
                                 :description="$t('settingsTab.interface.sections.modTypeColumn.enableColors.description')" />
                         </div>
+                    </div>
+
+                    <div class="grid grid-cols-3">
+                        <div class="flex flex-col">
+                            <span class="text-sm font-medium">{{
+                                $t('settingsTab.interface.sections.dateAddedColumn.label') }}</span>
+                            <p class="text-xs text-text-secondary">{{
+                                $t('settingsTab.interface.sections.dateAddedColumn.description') }}</p>
+                        </div>
+                        <Select :model-value="preferencesStore.dateFormat"
+                            @update:model-value="preferencesStore.dateFormat = $event"
+                            :options="dateFormatOptions" class="col-span-2" />
                     </div>
                 </div>
             </Section>

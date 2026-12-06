@@ -1,5 +1,8 @@
 import { useLocalStorage } from "@vueuse/core";
 import { defineStore } from "pinia";
+import type { DateFormat } from "../utils/formatDate";
+
+const MOD_LIST_COLUMNS = ["name", "character", "modType", "author", "addedAt"];
 
 export const usePreferencesStore = defineStore("preferences", () => {
   const visibleModListColumns = useLocalStorage("columns", [
@@ -7,7 +10,25 @@ export const usePreferencesStore = defineStore("preferences", () => {
     "character",
     "modType",
     "author",
-  ]);  
+    "addedAt",
+  ]);
+
+  // columns added in an update are shown once, then the user can hide them
+  const knownModListColumns = useLocalStorage("knownColumns", [
+    "name",
+    "character",
+    "modType",
+    "author",
+  ]);
+  for (const column of MOD_LIST_COLUMNS) {
+    if (knownModListColumns.value.includes(column)) continue;
+    if (!visibleModListColumns.value.includes(column)) {
+      visibleModListColumns.value.push(column);
+    }
+    knownModListColumns.value.push(column);
+  }
+
+  const dateFormat = useLocalStorage<DateFormat>("dateFormat", "language");
   
   const modNameDisplay = useLocalStorage("modNameDisplay", "short");
   const characterDisplay = useLocalStorage("characterDisplay", "full");
@@ -22,6 +43,7 @@ export const usePreferencesStore = defineStore("preferences", () => {
     modNameDisplay,
     characterDisplay,
     modTypeDisplay,
-    forceEnglishNames    
+    forceEnglishNames,
+    dateFormat
   };
 });

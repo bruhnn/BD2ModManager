@@ -404,8 +404,10 @@
                 "modName": "Mod Name",
                 "modType": "Mod Type",
                 "character": "Character",
-                "author": "Author"
+                "author": "Author",
+                "dateAdded": "Date Added"
             },
+            "newTag": "NEW",
             "contextMenu": {
                 "refreshMods": "Refresh Mods",
                 "selectMods": "Select Mods",
@@ -1197,7 +1199,8 @@
                             "modName": "Mod Name",
                             "character": "Character",
                             "modType": "Mod Type",
-                            "author": "Author"
+                            "author": "Author",
+                            "dateAdded": "Date Added"
                         }
                     }
                 },
@@ -1229,6 +1232,14 @@
                     "enableColors": {
                         "label": "Enable Colors for Mod Types",
                         "description": "Apply a color per mod type (standing, cutscene, dating, etc.)."
+                    }
+                },
+                "dateAddedColumn": {
+                    "label": "Date Added Column",
+                    "description": "Choose how the date is shown.",
+                    "options": {
+                        "language": "Same as App Language ({example})",
+                        "relative": "Relative ({example})"
                     }
                 }
             }

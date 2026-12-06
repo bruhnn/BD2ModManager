@@ -138,6 +138,8 @@ body {
   --color-mod-dating-bg: var(--mod-dating-bg);
   --color-mod-minigame: var(--mod-minigame);
   --color-mod-minigame-bg: var(--mod-minigame-bg);
+  --color-mod-new: var(--mod-new, var(--warning));
+  --color-mod-new-glow: var(--mod-new-glow, transparent);
 
   /* --animate-pulse: pulse 1s ease-in-out infinite; */
 

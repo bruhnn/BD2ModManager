@@ -56,6 +56,8 @@ impl serde::Serialize for MetadataError {
 pub struct ModMetadata {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub author: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub added_at: Option<i64>,
 }
 
 pub struct ModMetadataStore {
@@ -148,9 +150,22 @@ impl ModMetadataStore {
         Ok(())
     }
 
+    pub fn get_added_at(&self, mod_name: &str) -> Option<i64> {
+        self.data.get(mod_name).and_then(|m| m.added_at)
+    }
+
+    pub fn set_added_at(&mut self, entries: &[(String, i64)]) -> Result<(), MetadataError> {
+        for (mod_name, added_at) in entries {
+            let entry = self.data.entry(mod_name.clone()).or_default();
+            entry.added_at = Some(*added_at);
+        }
+        self.save()
+    }
+
     pub fn apply_to_mod(&self, bd2mod: &mut super::BD2Mod) {
         if let Some(metadata) = self.data.get(&bd2mod.name) {
             bd2mod.author = metadata.author.clone();
+            bd2mod.added_at = metadata.added_at;
         }
     }
 
@@ -158,6 +173,7 @@ impl ModMetadataStore {
         for (name, metadata) in &self.data {
             if let Some(bd2mod) = mods.get_mut(name) {
                 bd2mod.author = metadata.author.clone();
+                bd2mod.added_at = metadata.added_at;
             }
         }
     }

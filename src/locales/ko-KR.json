@@ -404,8 +404,10 @@
                 "modName": "모드 이름",
                 "modType": "모드 유형",
                 "character": "캐릭터",
-                "author": "제작자"
+                "author": "제작자",
+                "dateAdded": "추가한 날짜"
             },
+            "newTag": "NEW",
             "contextMenu": {
                 "refreshMods": "모드 새로고침",
                 "selectMods": "모드 선택",
@@ -1197,7 +1199,8 @@
                             "modName": "모드 이름",
                             "character": "캐릭터",
                             "modType": "모드 유형",
-                            "author": "제작자"
+                            "author": "제작자",
+                            "dateAdded": "추가한 날짜"
                         }
                     }
                 },
@@ -1229,6 +1232,14 @@
                     "enableColors": {
                         "label": "모드 유형 색상 활성화",
                         "description": "모드 유형별로 색상을 적용합니다 (스탠딩, 컷씬, 데이팅 등)."
+                    }
+                },
+                "dateAddedColumn": {
+                    "label": "추가한 날짜 열",
+                    "description": "날짜 표시 형식을 선택합니다.",
+                    "options": {
+                        "language": "앱 언어에 맞춤 ({example})",
+                        "relative": "상대 시간 ({example})"
                     }
                 }
             }

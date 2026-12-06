@@ -57,5 +57,7 @@
     --mod-dating-bg: rgba(134, 50, 50, 0.5);
     --mod-minigame: #b8d0f0;
     --mod-minigame-bg: rgba(50, 90, 134, 0.5);
+    --mod-new: #ffd166;
+    --mod-new-glow: rgba(255, 190, 60, 0.55);
   }
 }

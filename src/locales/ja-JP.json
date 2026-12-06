@@ -404,8 +404,10 @@
                 "modName": "MOD名",
                 "modType": "MODタイプ",
                 "character": "キャラクター",
-                "author": "作者"
+                "author": "作者",
+                "dateAdded": "追加日"
             },
+            "newTag": "NEW",
             "contextMenu": {
                 "refreshMods": "MODを更新",
                 "selectMods": "MODを選択",
@@ -1197,7 +1199,8 @@
                             "modName": "MOD名",
                             "character": "キャラクター",
                             "modType": "MODタイプ",
-                            "author": "作者"
+                            "author": "作者",
+                            "dateAdded": "追加日"
                         }
                     }
                 },
@@ -1229,6 +1232,14 @@
                     "enableColors": {
                         "label": "MODタイプのカラー表示を有効化",
                         "description": "MODタイプごとに色を適用します（立ち絵、カットシーン、デートなど）。"
+                    }
+                },
+                "dateAddedColumn": {
+                    "label": "追加日の列",
+                    "description": "日付の表示形式を選択します。",
+                    "options": {
+                        "language": "アプリの言語に合わせる（{example}）",
+                        "relative": "相対表示（{example}）"
                     }
                 }
             }
