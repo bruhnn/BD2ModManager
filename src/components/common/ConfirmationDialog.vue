@@ -39,22 +39,22 @@ const reject = () => {
           <TransitionChild enter="ease-out duration-150" enter-from="opacity-0 scale-95"
             enter-to="opacity-100 scale-100" leave="ease-in duration-150" leave-from="opacity-100 scale-100"
             leave-to="opacity-0 scale-95" as="template">
-            <div class="bg-surface-dialog p-2.5 rounded-md border border-border-default shadow-lg flex min-h-0 w-[85vw] max-w-120 max-h-[85vh] flex-col overflow-hidden">
-              <div class="flex justify-between items-center gap-4 shrink-0" data-tauri-drag-region>
-                <div v-if="state.title" class="flex min-w-0 items-center gap-2">
-                  <component v-if="state.icon" :is="state.icon" class="inline-block w-[1.5em] h-[1.5em] shrink-0" />
-                  <h1 class="min-w-0 font-medium text-lg wrap-break-word [overflow-wrap:anywhere]">{{ state.title }}</h1>
-                </div>
-                <span v-else></span>
-                <span class="shrink-0">
+            <div class="bg-surface-dialog rounded-xl border border-border-default shadow-lg flex min-h-0 w-[85vw] max-w-120 max-h-[85vh] flex-col overflow-hidden">
+              <div class="flex min-h-0 flex-col gap-1.5 p-4">
+                <div class="flex justify-between items-start gap-4 shrink-0" data-tauri-drag-region>
+                  <div v-if="state.title" class="flex min-w-0 items-center gap-2">
+                    <component v-if="state.icon" :is="state.icon" class="inline-block size-5 shrink-0" />
+                    <h1 class="min-w-0 font-bold text-lg wrap-break-word [overflow-wrap:anywhere]">{{ state.title }}</h1>
+                  </div>
+                  <span v-else></span>
                   <X @click="reject"
-                    class="text-text-primary size-5 hover:text-accent! cursor-pointer" />
-                </span>
+                    class="text-text-primary size-5 shrink-0 hover:text-accent! cursor-pointer" />
+                </div>
+
+                <p class="min-h-0 overflow-auto overscroll-contain text-sm text-text-secondary whitespace-pre-wrap wrap-break-word [overflow-wrap:anywhere]">{{ state.message }}</p>
               </div>
 
-              <p class="min-h-0 overflow-auto overscroll-contain py-4 text-base text-text-primary whitespace-pre-wrap wrap-break-word [overflow-wrap:anywhere]">{{ state.message }}</p>
-
-              <div class="flex justify-between items-center shrink-0">
+              <div class="flex justify-between items-center gap-2 shrink-0 border-t border-border-default px-4 py-3">
                 <Checkbox v-if="state.showRememberChoice" v-model="rememberChoice" input-id="remember-choice"
                   :label="$t('app.modals.confirmation.rememberChoice')" />
 
