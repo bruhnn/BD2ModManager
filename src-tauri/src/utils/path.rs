@@ -121,3 +121,7 @@ pub fn get_preview_cache_dir(app: &AppHandle) -> Option<PathBuf> {
 pub fn get_previews_dir(app: &AppHandle) -> Option<PathBuf> {
     app.path().resolve("preview", BaseDirectory::AppData).ok()
 }
+
+pub fn get_preview_downloads_dir(app: &AppHandle) -> Option<PathBuf> {
+    app.path().resolve("preview-downloads", BaseDirectory::AppData).ok()
+}
