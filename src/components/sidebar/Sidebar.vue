@@ -51,7 +51,7 @@ async function launchGame(vanilla: boolean = false) {
 
 const headerImage = computed(() => {
     if (import.meta.env.DEV) return `headers/header7.webp`
-    return `headers/header${Math.floor(Math.random() * 12) + 1}.webp`
+    return `headers/header${Math.floor(Math.random() * 17) + 1}.webp`
 })
 
 const profilesStore = useProfilesStore()
