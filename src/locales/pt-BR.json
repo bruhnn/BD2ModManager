@@ -796,6 +796,21 @@
                 "disabled": "Desativado"
             }
         },
+        "characterPage": {
+            "elements": {
+                "dark": "Trevas",
+                "fire": "Fogo",
+                "water": "Água",
+                "wind": "Vento",
+                "light": "Luz"
+            },
+            "title": "Personagem",
+            "cardSize": "Tamanho dos cartões",
+            "pageView": "Página do personagem",
+            "back": "Voltar aos personagens",
+            "all": "Todos",
+            "installed": "Mods instalados"
+        },
         "characterModal": {
             "enabledMods": "Mods Ativados",
             "totalMods": "Total de Mods",
@@ -813,7 +828,13 @@
                 "description": "Não há mods disponíveis no índice para este personagem."
             },
             "compareAll": "Comparar todos",
-            "previewMod": "Visualizar Mod"
+            "previewMod": "Visualizar Mod",
+            "unknownAuthor": "Desconhecido",
+            "conflict": "Conflito",
+            "conflictTooltip": "Também ativado: {mods}. Mantenha só um mod deste tipo ativado para resolver o conflito.",
+            "viewImage": "Ver imagem completa",
+            "enableMod": "Ativar mod",
+            "disableMod": "Desativar mod"
         }
     },
     "profilesTab": {

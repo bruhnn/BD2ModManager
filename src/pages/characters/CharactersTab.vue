@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { Grid3X3, List, RefreshCcw, FolderPlus, PanelLeftClose, PanelLeftOpen, X } from '@lucide/vue';
+import { Grid3X3, List, Contact, RefreshCcw, FolderPlus, PanelLeftClose, PanelLeftOpen, X } from '@lucide/vue';
 
 import { computed, defineComponent, h, nextTick, onActivated, onDeactivated, onMounted, reactive, ref, watch } from 'vue';
 import { useLocalStorage } from '@vueuse/core';
-import { useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 
 import { Character, useCharactersStore } from '../../stores/characters';
@@ -26,6 +26,7 @@ import { useModInstall } from '../../composables/useModInstall.ts';
 
 const { t } = useI18n()
 const route = useRoute()
+const router = useRouter()
 
 const charactersStore = useCharactersStore()
 const modsStore = useModsStore()
@@ -40,7 +41,12 @@ const {
 const totalModsCount = computed(() => modsStore.extendedMods.length)
 const enabledModsCount = computed(() => modsStore.extendedMods.filter(mod => mod.enabled && mod.errors.every(e => e === 'SpineVersion41')).length)
 
-const viewMode = useLocalStorage('characters-view-mode', 'grid') // 'grid' or 'list'
+const viewModes = [
+    { value: 'grid', icon: Grid3X3, label: 'common.actions.gridView' },
+    { value: 'list', icon: List, label: 'common.actions.listView' },
+    { value: 'page', icon: Contact, label: 'charactersTab.characterPage.pageView' },
+] as const
+const viewMode = useLocalStorage('characters-view-mode', 'grid')
 const filtersHidden = useLocalStorage('characters-filters-hidden', false)
 
 const defaultFilters = {
@@ -105,7 +111,7 @@ const modStatusOptions = computed(() => [
 ]);
 
 // reset remembered values that no longer exist (for example after an update)
-if (viewMode.value !== 'grid' && viewMode.value !== 'list') viewMode.value = 'grid'
+if (!viewModes.some(mode => mode.value === viewMode.value)) viewMode.value = 'grid'
 if (!sortOptions.value.some(option => option.value === userFilters.sortBy)) {
     userFilters.sortBy = defaultFilters.sortBy
 }
@@ -379,6 +385,11 @@ function refreshData() {
 }
 
 const openCostumeDetails = (costume: Character) => {
+    if (viewMode.value === 'page') {
+        const id = typeof costume.id === 'string' ? costume.id : costume.id[0];
+        router.push({ name: 'character-page', params: { characterId: id } });
+        return;
+    }
     selectedCostume.value = costume;
     showCostumeModal.value = true;
 };
@@ -503,19 +514,16 @@ watch(() => route.query.characterId, (newCharacterId) => {
             class="flex overflow-y-auto flex-col gap-2.5 items-start justify-start w-full max-w-70 min-w-50 p-2 bg-surface-panel rounded-md border border-border-default">
             <h1 class="text-lg font-bold text-text-primary flex flex-row justify-between items-center w-full">
                 {{ t('charactersTab.filters.title') }}
-                <div class="flex gap-1">
-                    <Button @click="viewMode = 'grid'" :icon="Grid3X3" :tooltip="$t('common.actions.gridView')":icon-class="{
-                        'text-accent': viewMode === 'grid',
-                        'text-text-primary': viewMode !== 'grid',
-                        'text-xs': true
-                    }" />
-                    <Button @click="viewMode = 'list'" :icon="List" :tooltip="$t('common.actions.listView')":icon-class="{
-                        'text-accent': viewMode === 'list',
-                        'text-text-primary': viewMode !== 'list',
-                        'text-xs': true
-                    }" />
-                </div>
             </h1>
+            <div class="grid w-full grid-cols-2 gap-1">
+                <button v-for="mode in viewModes" :key="mode.value" type="button"
+                    class="flex items-center gap-1.5 rounded px-2 py-1.5 text-left text-xs cursor-pointer hover:bg-state-hover"
+                    :aria-pressed="viewMode === mode.value"
+                    :class="viewMode === mode.value ? 'bg-accent-muted text-accent font-semibold' : 'text-text-secondary'"
+                    @click="viewMode = mode.value">
+                    <component :is="mode.icon" class="size-4 shrink-0" />{{ t(mode.label) }}
+                </button>
+            </div>
 
             <div class="flex flex-col gap-4 w-full">
                 <div class="min-h-10 w-full">

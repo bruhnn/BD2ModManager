@@ -26,7 +26,8 @@ const charName = computed(() => {
 </script>
 
 <template>
-    <div @click="$emit('open-mod-details', costume)"
+    <div @click="$emit('open-mod-details', costume)" role="button" tabindex="0"
+        @keydown.enter.prevent="$emit('open-mod-details', costume)" @keydown.space.prevent="$emit('open-mod-details', costume)"
         class="rounded-lg cursor-pointer transition-all bg-surface-card text-text-primary hover:bg-state-hover flex flex-col h-full overflow-hidden">
         <div class="relative">
             <Image :src="imageUrl" :alt="charName" class="w-full aspect-square rounded-t-md"

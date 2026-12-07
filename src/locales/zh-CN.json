@@ -796,6 +796,21 @@
                 "disabled": "已禁用"
             }
         },
+        "characterPage": {
+            "elements": {
+                "dark": "暗",
+                "fire": "火",
+                "water": "水",
+                "wind": "风",
+                "light": "光"
+            },
+            "title": "角色",
+            "cardSize": "卡片大小",
+            "pageView": "角色页面",
+            "back": "返回角色列表",
+            "all": "全部",
+            "installed": "已安装的模组"
+        },
         "characterModal": {
             "enabledMods": "已启用的模组",
             "totalMods": "模组总数",
@@ -813,7 +828,13 @@
                 "description": "该角色在索引中没有可用的模组。"
             },
             "compareAll": "比较全部",
-            "previewMod": "预览模组"
+            "previewMod": "预览模组",
+            "unknownAuthor": "未知",
+            "conflict": "冲突",
+            "conflictTooltip": "同时启用：{mods}。此类型只保留一个已启用的模组即可解决冲突。",
+            "viewImage": "查看完整图片",
+            "enableMod": "启用模组",
+            "disableMod": "禁用模组"
         }
     },
     "profilesTab": {

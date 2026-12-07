@@ -796,6 +796,21 @@
                 "disabled": "비활성화됨"
             }
         },
+        "characterPage": {
+            "elements": {
+                "dark": "어둠",
+                "fire": "불",
+                "water": "물",
+                "wind": "바람",
+                "light": "빛"
+            },
+            "title": "캐릭터",
+            "cardSize": "카드 크기",
+            "pageView": "캐릭터 페이지",
+            "back": "캐릭터 목록으로",
+            "all": "전체",
+            "installed": "설치된 모드"
+        },
         "characterModal": {
             "enabledMods": "활성화된 모드",
             "totalMods": "전체 모드",
@@ -813,7 +828,13 @@
                 "description": "이 캐릭터에 대한 인덱스에 사용 가능한 모드가 없습니다."
             },
             "compareAll": "모두 비교",
-            "previewMod": "모드 미리보기"
+            "previewMod": "모드 미리보기",
+            "unknownAuthor": "알 수 없음",
+            "conflict": "충돌",
+            "conflictTooltip": "함께 활성화됨: {mods}. 충돌을 해결하려면 이 유형의 모드를 하나만 활성화하세요.",
+            "viewImage": "전체 이미지 보기",
+            "enableMod": "모드 활성화",
+            "disableMod": "모드 비활성화"
         }
     },
     "profilesTab": {

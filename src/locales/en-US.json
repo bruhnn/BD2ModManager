@@ -796,6 +796,21 @@
                 "disabled": "Disabled"
             }
         },
+        "characterPage": {
+            "elements": {
+                "dark": "Darkness",
+                "fire": "Fire",
+                "water": "Water",
+                "wind": "Wind",
+                "light": "Light"
+            },
+            "title": "Character",
+            "cardSize": "Card size",
+            "pageView": "Character page",
+            "back": "Back to Characters",
+            "all": "All",
+            "installed": "Installed mods"
+        },
         "characterModal": {
             "enabledMods": "Enabled Mods",
             "totalMods": "Total Mods",
@@ -813,7 +828,13 @@
                 "description": "There are no mods available in the index for this character."
             },
             "compareAll": "Compare all",
-            "previewMod": "Preview Mod"
+            "previewMod": "Preview Mod",
+            "unknownAuthor": "Unknown",
+            "conflict": "Conflict",
+            "conflictTooltip": "Also enabled: {mods}. Keep one mod of this type enabled to clear the conflict.",
+            "viewImage": "View full image",
+            "enableMod": "Enable mod",
+            "disableMod": "Disable mod"
         }
     },
     "profilesTab": {

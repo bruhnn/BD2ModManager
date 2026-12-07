@@ -796,6 +796,21 @@
                 "disabled": "無効"
             }
         },
+        "characterPage": {
+            "elements": {
+                "dark": "闇",
+                "fire": "火",
+                "water": "水",
+                "wind": "風",
+                "light": "光"
+            },
+            "title": "キャラクター",
+            "cardSize": "カードサイズ",
+            "pageView": "キャラクターページ",
+            "back": "キャラクター一覧に戻る",
+            "all": "すべて",
+            "installed": "インストール済みMod"
+        },
         "characterModal": {
             "enabledMods": "有効なMOD",
             "totalMods": "MOD合計",
@@ -813,7 +828,13 @@
                 "description": "このキャラクターのインデックスに利用可能なModはありません。"
             },
             "compareAll": "すべて比較",
-            "previewMod": "MODをプレビュー"
+            "previewMod": "MODをプレビュー",
+            "unknownAuthor": "不明",
+            "conflict": "競合",
+            "conflictTooltip": "同時に有効: {mods}。競合を解消するには、この種類のMODを1つだけ有効にしてください。",
+            "viewImage": "画像を拡大表示",
+            "enableMod": "MODを有効化",
+            "disableMod": "MODを無効化"
         }
     },
     "profilesTab": {
