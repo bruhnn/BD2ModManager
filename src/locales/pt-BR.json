@@ -426,6 +426,7 @@
                 "renameMod": "Renomear Mod",
                 "deleteMod": "Excluir Mod",
                 "deleteSelectedMods": "Excluir Mods Selecionados",
+                "showInList": "Mostrar na lista de mods",
                 "openModFolder": "Abrir Pasta do Mod",
                 "previewMod": "Visualizar Mod",
                 "previewSelectedMods": "Visualizar Mods Selecionados",
@@ -796,6 +797,24 @@
                 "disabled": "Desativado"
             }
         },
+        "characterPage": {
+            "previous": "Personagem anterior",
+            "next": "Próximo personagem",
+            "costumes": "Trajes",
+            "modActions": "Ações para {name}",
+            "elements": {
+                "dark": "Trevas",
+                "fire": "Fogo",
+                "water": "Água",
+                "wind": "Vento",
+                "light": "Luz"
+            },
+            "title": "Personagem",
+            "cardSize": "Tamanho dos cartões",
+            "back": "Voltar aos personagens",
+            "all": "Todos",
+            "installed": "Mods instalados"
+        },
         "characterModal": {
             "enabledMods": "Mods Ativados",
             "totalMods": "Total de Mods",
@@ -813,7 +832,13 @@
                 "description": "Não há mods disponíveis no índice para este personagem."
             },
             "compareAll": "Comparar todos",
-            "previewMod": "Visualizar Mod"
+            "previewMod": "Visualizar Mod",
+            "unknownAuthor": "Autor desconhecido",
+            "conflict": "Conflito",
+            "conflictTooltip": "Também ativado: {mods}. Mantenha só um mod deste tipo ativado para resolver o conflito.",
+            "viewImage": "Ver imagem completa",
+            "enableMod": "Ativar mod",
+            "disableMod": "Desativar mod"
         }
     },
     "profilesTab": {
@@ -1190,6 +1215,18 @@
         "interface": {
             "label": "Interface",
             "sections": {
+                "characters": {
+                    "cardImage": {
+                        "title": "Imagem dos cartões da grade",
+                        "compact": "Compacta",
+                        "full": "Retrato do personagem",
+                        "description": "Escolha a imagem exibida nos cartões da grade de personagens."
+                    },
+                    "openInModal": {
+                        "label": "Abrir personagens em uma janela de diálogo",
+                        "description": "Abre os detalhes do personagem em uma janela de diálogo ao selecionar um traje."
+                    }
+                },
                 "columns": {
                     "title": "Colunas da Lista de Mods",
                     "visibleColumns": {

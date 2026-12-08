@@ -1,40 +1,37 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
+import type { BD2Mod } from '../../../stores/mods';
+import { useModActions } from '../../../composables/useModActions';
 import Modal from '../../../components/common/Modal.vue';
 import Button from '../../../components/common/Button.vue';
 import Input from '../../../components/common/Input.vue';
 
 const visible = ref(false)
 
-const modName = ref('')
+const { renameMod } = useModActions()
+const selectedMod = ref<BD2Mod | null>(null)
 const newModName = ref('')
-const on_save = ref<((newName: string) => void) | undefined>(undefined)
+const modName = computed(() => selectedMod.value?.displayName ?? '')
 
 defineExpose({
-    open(payload: {
-        modName: string;
-        onSave?: (newName: string) => void;
-    }) {
-        visible.value = true;
-        modName.value = payload.modName;
-        newModName.value = payload.modName;
-        on_save.value = payload.onSave;
+    open(mod: BD2Mod) {
+        selectedMod.value = mod
+        newModName.value = mod.displayName
+        visible.value = true
     }
-});
-
-
+})
 
 function saveChanges() {
-    if (on_save.value) {
-        on_save.value(newModName.value);
+    if (selectedMod.value && newModName.value !== modName.value) {
+        renameMod(selectedMod.value, newModName.value)
     }
-    visible.value = false;
+    visible.value = false
 }
 
 function cancel() {
     visible.value = false;
     newModName.value = '';
-    modName.value = '';
+    selectedMod.value = null;
 }
 
 const isNameValid = computed(() => {

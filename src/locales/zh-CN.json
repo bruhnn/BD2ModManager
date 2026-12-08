@@ -426,6 +426,7 @@
                 "renameMod": "重命名模组",
                 "deleteMod": "删除模组",
                 "deleteSelectedMods": "删除所选模组",
+                "showInList": "在模组列表中显示",
                 "openModFolder": "打开模组文件夹",
                 "previewMod": "预览模组",
                 "previewSelectedMods": "预览所选模组",
@@ -796,6 +797,24 @@
                 "disabled": "已禁用"
             }
         },
+        "characterPage": {
+            "previous": "上一个角色",
+            "next": "下一个角色",
+            "costumes": "服装",
+            "modActions": "{name} 的操作",
+            "elements": {
+                "dark": "暗",
+                "fire": "火",
+                "water": "水",
+                "wind": "风",
+                "light": "光"
+            },
+            "title": "角色",
+            "cardSize": "卡片大小",
+            "back": "返回角色列表",
+            "all": "全部",
+            "installed": "已安装的模组"
+        },
         "characterModal": {
             "enabledMods": "已启用的模组",
             "totalMods": "模组总数",
@@ -813,7 +832,13 @@
                 "description": "该角色在索引中没有可用的模组。"
             },
             "compareAll": "比较全部",
-            "previewMod": "预览模组"
+            "previewMod": "预览模组",
+            "unknownAuthor": "作者未知",
+            "conflict": "冲突",
+            "conflictTooltip": "同时启用：{mods}。此类型只保留一个已启用的模组即可解决冲突。",
+            "viewImage": "查看完整图片",
+            "enableMod": "启用模组",
+            "disableMod": "禁用模组"
         }
     },
     "profilesTab": {
@@ -1190,6 +1215,18 @@
         "interface": {
             "label": "界面",
             "sections": {
+                "characters": {
+                    "cardImage": {
+                        "title": "网格卡片图片",
+                        "compact": "紧凑",
+                        "full": "角色全身像",
+                        "description": "选择角色网格中卡片显示的图片。"
+                    },
+                    "openInModal": {
+                        "label": "在弹窗中打开角色",
+                        "description": "选择服装时，在弹窗中打开角色详情。"
+                    }
+                },
                 "columns": {
                     "title": "模组列表列",
                     "visibleColumns": {

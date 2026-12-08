@@ -2,9 +2,10 @@
 import { isOverPreviewPanel } from '../../utils/previewPanel';
 import { Folder, FolderMinus, FolderPlus, FolderSync, Info, RefreshCcw, X } from '@lucide/vue'
 
-import { computed, defineComponent, h, onActivated, onDeactivated, reactive, ref, useTemplateRef, watch } from 'vue'
+import { computed, defineComponent, h, nextTick, onActivated, onDeactivated, reactive, ref, useTemplateRef, watch } from 'vue'
 import { useEventListener, watchDebounced } from '@vueuse/core'
 import { useI18n } from 'vue-i18n'
+import { useRoute, useRouter } from 'vue-router'
 
 import { listen } from '@tauri-apps/api/event'
 import { join } from '@tauri-apps/api/path'
@@ -49,7 +50,7 @@ const modsStore = useModsStore()
 const settingsStore = useSettingsStore()
 const gameStore = useGameStore()
 
-const { enableMods, disableMods, renameMod, previewMods } = useModActions()
+const { enableMods, disableMods, openModFolder, previewMods } = useModActions()
 
 const { deleteMods } = useModDelete()
 
@@ -57,6 +58,9 @@ const { installMods, installFromZip, installFromFolder } = useModInstall()
 
 const { syncMods, unsyncMods } = useModSync()
 
+const route = useRoute()
+const router = useRouter()
+const modList = useTemplateRef('modList')
 const isActive = ref(false)
 const isRefreshing = ref(false)
 const unmanagedNoticeDismissed = ref(false)
@@ -209,6 +213,24 @@ const filteredMods = computed(() => {
     })
 })
 
+watch([() => route.query.showMod, isActive], async ([name, active]) => {
+    if (!active || route.name !== 'mods') return
+    if (typeof name !== 'string') return
+
+    if (!filteredMods.value.some(mod => mod.name === name)) {
+        Object.assign(filters, { searchQuery: '', modTypes: [], include: [], exclude: [] })
+        debouncedSearchQuery.value = ''
+    }
+
+    await nextTick()
+    modList.value?.revealMod(name)
+
+    const query = { ...route.query }
+    delete query.showMod
+
+    await router.replace({ name: 'mods', query })
+})
+
 async function handleRefreshMods() {
     if (isRefreshing.value) {
         loggingStore.logDebug('Refresh already in progress, skipping.')
@@ -249,61 +271,8 @@ function handleUpdateModAuthor(mods: BD2Mod[]) {
     })
 }
 
-function handleRenameMod(mod: BD2Mod) {
-    loggingStore.logDebug('Renaming mod:', mod.name)
-    renameModModal.value?.open({
-        modName: mod.displayName,
-        onSave: (newName: string) => {
-            if (newName === mod.displayName) {
-                return
-            }
-            loggingStore.logDebug(`Change name  of mod "${mod.name}" to "${newName}" ${typeof newName}`)
-            renameMod(mod, newName)
-        },
-    })
-}
-
 function handleShowModConflicts(mod: BD2Mod) {
     globalModals.conflict.showModal({ mod: modsStore.extendedMods.find((m) => m.name === mod.name) })
-}
-
-async function handleOpenModFolder(mod: BD2Mod) {
-    loggingStore.logDebug('Opening mod folder:', mod.name)
-
-    const folderExists = await invoke('path_exists', { path: mod.path }).catch((error) => {
-        loggingStore.logError(`An error occurred while checking if mod folder exists for "${mod.name}":`, error)
-        return false
-    })
-
-    if (!folderExists) {
-        notificationStore.add({
-            type: 'error',
-            closable: true,
-            title: t('modsTab.notifications.openModFolder.error.notFound.title'),
-            message: t('modsTab.notifications.openModFolder.error.notFound.message', { modName: mod.name }),
-            duration: 5000,
-        })
-        return
-    }
-
-    // check if is a folder
-    const isFolder = await invoke('is_folder', { path: mod.path }).catch((error) => {
-        loggingStore.logError(`An error occurred while checking if mod path is a folder for "${mod.name}":`, error)
-        return false
-    })
-
-    if (!isFolder) {
-        notificationStore.add({
-            type: 'error',
-            closable: true,
-            title: t('modsTab.notifications.openModFolder.error.notDirectory.title'),
-            message: t('modsTab.notifications.openModFolder.error.notDirectory.message', { modName: mod.name }),
-            duration: 5000,
-        })
-        return
-    }
-
-    await openPath(mod.path)
 }
 
 async function handleOpenStagingModsFolder() {
@@ -659,7 +628,7 @@ function convertMods(mods: BD2ModExtended[]) {
         </div>
 
         <div class="flex-1 overflow-hidden min-h-0 mb-2">
-            <Modlist
+            <Modlist ref="modList"
                 :mods="filteredMods"
                 :isSyncing="modsStore.isSyncing"
                 @refresh-mods="handleRefreshMods"
@@ -667,9 +636,9 @@ function convertMods(mods: BD2ModExtended[]) {
                 @disable-mods="disableMods"
                 @change-mod-author="handleUpdateModAuthor"
                 @delete-mods="deleteMods"
-                @open-mod-folder="handleOpenModFolder"
+                @open-mod-folder="openModFolder"
                 @preview-mods="previewMods"
-                @rename-mod="handleRenameMod"
+                @rename-mod="renameModModal?.open($event)"
                 @show-mod-conflicts="handleShowModConflicts"
                 @convert-mods="convertMods"
             />

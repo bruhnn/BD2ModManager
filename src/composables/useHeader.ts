@@ -12,10 +12,16 @@ interface HeaderButton {
   variant?: 'default' | 'primary' | 'danger' | 'text'
 }
 
+interface HeaderBackButton {
+  label: string
+  action: () => void
+}
+
 interface HeaderContext {
   title: Ref<string>
   subtitle: Ref<string>
   buttons: Ref<HeaderButton[]>
+  backButton: Ref<HeaderBackButton | undefined>
   setTitle: (val: MaybeRef<string>) => void
   setSubtitle: (val: MaybeRef<string>) => void
   setButtons: (val: MaybeRef<HeaderButton[]>) => void
@@ -26,12 +32,14 @@ interface UseHeaderOptions {
   title?: MaybeRef<string>
   subtitle?: MaybeRef<string> | ComputedRef<string>
   buttons?: MaybeRef<HeaderButton[]>
+  backButton?: HeaderBackButton
 }
 
 export function provideHeader() {
   const title = ref<string>('')
   const subtitle = ref<string>('')
   const buttons = ref<HeaderButton[]>([])
+  const backButton = ref<HeaderBackButton>()
 
   const setTitle = (val: MaybeRef<string>) => {
     title.value = isRef(val) ? val.value : val
@@ -46,19 +54,21 @@ export function provideHeader() {
     title.value = ''
     subtitle.value = ''
     buttons.value = []
+    backButton.value = undefined
   }
 
   provide(headerSymbol, {
     title,
     subtitle,
     buttons,
+    backButton,
     setTitle,
     setSubtitle,
     setButtons,
     restoreDefault
   })
 
-  return { title, subtitle, buttons, setTitle, setSubtitle, setButtons, restoreDefault }
+  return { title, subtitle, buttons, backButton, setTitle, setSubtitle, setButtons, restoreDefault }
 }
 
 export function useHeader(): HeaderContext
@@ -82,6 +92,7 @@ export function useHeader(options?: UseHeaderOptions): HeaderContext | void {
     setTitle(resolve(title))
     setSubtitle(resolve(subtitle))
     setButtons(resolve(buttons))
+    header.backButton.value = options.backButton
   }
 
   const teardown = () => {

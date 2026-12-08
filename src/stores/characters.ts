@@ -47,6 +47,7 @@ export function isCostumeNew(costume: Character): boolean {
 
 export const useCharactersStore = defineStore("characters", () => {
     const characters = shallowRef<Character[]>([]);
+    const browseCostumeIds = shallowRef<string[]>([]);
     const datingMap = shallowRef<DatingMap>({});
     const charactersMap = shallowRef<Record<string, Character>>({});
     const datingToCharacterMap = shallowRef<Record<string, Character>>({});
@@ -126,6 +127,7 @@ export const useCharactersStore = defineStore("characters", () => {
     return {
         characters: readonly(characters),
         groupedCharacters: readonly(groupedCharacters),
+        browseCostumeIds,
         loadCharacters,
         getCharacterById,
         getCharacterByDatingId,

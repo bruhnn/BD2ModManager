@@ -8,11 +8,17 @@ import { formatCharName, useLang } from '../../utils/formatCharName.ts'
 import { standingPortraitUrl } from '../../utils/characterPortrait'
 
 const props = defineProps<{
+    fullPortrait: boolean
     costume: CostumeWithMods
 }>()
 
+const compactUrl = computed(() => standingPortraitUrl(props.costume.id))
 const imageUrl = computed(() => {
-    return standingPortraitUrl(props.costume.id)
+    if (!props.fullPortrait) return compactUrl.value
+
+    const id = props.costume.id
+    const costumeId = typeof id === 'string' ? id : id[0]
+    return `/characters/portraits/${costumeId}.webp`
 })
 
 const lang = useLang()
@@ -23,10 +29,14 @@ const charName = computed(() => {
 </script>
 
 <template>
-    <div @click="$emit('open-mod-details', costume)"
+    <div @click="$emit('open-mod-details', costume)" role="button" tabindex="0"
+        @keydown.enter.prevent="$emit('open-mod-details', costume)" @keydown.space.prevent="$emit('open-mod-details', costume)"
         class="rounded-lg cursor-pointer transition-all bg-surface-card text-text-primary hover:bg-state-hover flex flex-col h-full overflow-hidden">
         <div class="relative">
-            <Image :src="imageUrl" :alt="charName" class="w-full aspect-square rounded-t-md"
+            <Image :src="imageUrl" :alt="charName" class="w-full rounded-t-md"
+                :class="fullPortrait ? 'aspect-3/4' : 'aspect-square'"
+                :image-class="fullPortrait ? 'object-contain! object-center! p-[clamp(8px,5%,16px)]' : undefined"
+                :fallback-sources="fullPortrait ? [compactUrl] : undefined"
                 error-src="characters/standing/placeholder_character.png" skeleton error-class="bg-text-primary" />
             <div class="absolute top-2.5 left-2.5 flex gap-1">
                 <div v-if="costume.modsCount > 0"

@@ -426,6 +426,7 @@
                 "renameMod": "MODの名前を変更",
                 "deleteMod": "MODを削除",
                 "deleteSelectedMods": "選択したMODを削除",
+                "showInList": "MOD一覧に表示",
                 "openModFolder": "MODフォルダを開く",
                 "previewMod": "MODをプレビュー",
                 "previewSelectedMods": "選択したMODをプレビュー",
@@ -796,6 +797,24 @@
                 "disabled": "無効"
             }
         },
+        "characterPage": {
+            "previous": "前のキャラクター",
+            "next": "次のキャラクター",
+            "costumes": "衣装",
+            "modActions": "{name} の操作",
+            "elements": {
+                "dark": "闇",
+                "fire": "火",
+                "water": "水",
+                "wind": "風",
+                "light": "光"
+            },
+            "title": "キャラクター",
+            "cardSize": "カードサイズ",
+            "back": "キャラクター一覧に戻る",
+            "all": "すべて",
+            "installed": "インストール済みMod"
+        },
         "characterModal": {
             "enabledMods": "有効なMOD",
             "totalMods": "MOD合計",
@@ -813,7 +832,13 @@
                 "description": "このキャラクターのインデックスに利用可能なModはありません。"
             },
             "compareAll": "すべて比較",
-            "previewMod": "MODをプレビュー"
+            "previewMod": "MODをプレビュー",
+            "unknownAuthor": "作者不明",
+            "conflict": "競合",
+            "conflictTooltip": "同時に有効: {mods}。競合を解消するには、この種類のMODを1つだけ有効にしてください。",
+            "viewImage": "画像を拡大表示",
+            "enableMod": "MODを有効化",
+            "disableMod": "MODを無効化"
         }
     },
     "profilesTab": {
@@ -1190,6 +1215,18 @@
         "interface": {
             "label": "インターフェース",
             "sections": {
+                "characters": {
+                    "cardImage": {
+                        "title": "グリッドのカード画像",
+                        "compact": "コンパクト",
+                        "full": "全身イラスト",
+                        "description": "キャラクターのグリッド表示でカードに使う画像を選びます。"
+                    },
+                    "openInModal": {
+                        "label": "キャラクターをダイアログで開く",
+                        "description": "衣装を選択したときに、キャラクターの詳細をダイアログで開きます。"
+                    }
+                },
                 "columns": {
                     "title": "MODリストの列",
                     "visibleColumns": {

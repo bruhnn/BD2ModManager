@@ -426,6 +426,7 @@
                 "renameMod": "Rename Mod",
                 "deleteMod": "Delete Mod",
                 "deleteSelectedMods": "Delete Selected Mods",
+                "showInList": "Show in Mod List",
                 "openModFolder": "Open Mod Folder",
                 "previewMod": "Preview Mod",
                 "previewSelectedMods": "Preview Selected Mods",
@@ -796,6 +797,24 @@
                 "disabled": "Disabled"
             }
         },
+        "characterPage": {
+            "previous": "Previous character",
+            "next": "Next character",
+            "costumes": "Costumes",
+            "modActions": "Actions for {name}",
+            "elements": {
+                "dark": "Darkness",
+                "fire": "Fire",
+                "water": "Water",
+                "wind": "Wind",
+                "light": "Light"
+            },
+            "title": "Character",
+            "cardSize": "Card size",
+            "back": "Back to Characters",
+            "all": "All",
+            "installed": "Installed mods"
+        },
         "characterModal": {
             "enabledMods": "Enabled Mods",
             "totalMods": "Total Mods",
@@ -813,7 +832,13 @@
                 "description": "There are no mods available in the index for this character."
             },
             "compareAll": "Compare all",
-            "previewMod": "Preview Mod"
+            "previewMod": "Preview Mod",
+            "unknownAuthor": "Unknown author",
+            "conflict": "Conflict",
+            "conflictTooltip": "Also enabled: {mods}. Keep one mod of this type enabled to clear the conflict.",
+            "viewImage": "View full image",
+            "enableMod": "Enable mod",
+            "disableMod": "Disable mod"
         }
     },
     "profilesTab": {
@@ -1190,6 +1215,18 @@
         "interface": {
             "label": "Interface",
             "sections": {
+                "characters": {
+                    "cardImage": {
+                        "title": "Grid card image",
+                        "compact": "Compact",
+                        "full": "Character portrait",
+                        "description": "Choose which artwork appears on cards in the Characters grid."
+                    },
+                    "openInModal": {
+                        "label": "Open characters in a modal",
+                        "description": "Opens character details in a dialog when you select a costume."
+                    }
+                },
                 "columns": {
                     "title": "Mod List Columns",
                     "visibleColumns": {

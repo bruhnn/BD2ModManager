@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import { Grid3X3, List, RefreshCcw, FolderPlus, PanelLeftClose, PanelLeftOpen, X } from '@lucide/vue';
 
-import { computed, defineComponent, h, nextTick, onActivated, onDeactivated, onMounted, reactive, ref, watch } from 'vue';
+import { computed, defineComponent, h, onActivated, onDeactivated, reactive, ref, watch } from 'vue';
 import { useLocalStorage } from '@vueuse/core';
-import { useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 
 import { Character, useCharactersStore } from '../../stores/characters';
 import { useModsStore } from '../../stores/mods';
+import { usePreferencesStore } from '../../stores/preferences';
 
 import { useHeader } from '../../composables/useHeader';
 
@@ -26,9 +27,11 @@ import { useModInstall } from '../../composables/useModInstall.ts';
 
 const { t } = useI18n()
 const route = useRoute()
+const router = useRouter()
 
 const charactersStore = useCharactersStore()
 const modsStore = useModsStore()
+const preferencesStore = usePreferencesStore()
 const {
     toggleMods
 } = useModActions()
@@ -40,7 +43,11 @@ const {
 const totalModsCount = computed(() => modsStore.extendedMods.length)
 const enabledModsCount = computed(() => modsStore.extendedMods.filter(mod => mod.enabled && mod.errors.every(e => e === 'SpineVersion41')).length)
 
-const viewMode = useLocalStorage('characters-view-mode', 'grid') // 'grid' or 'list'
+const viewModes = [
+    { value: 'grid', icon: Grid3X3, label: 'common.actions.gridView' },
+    { value: 'list', icon: List, label: 'common.actions.listView' },
+] as const
+const viewMode = useLocalStorage('characters-view-mode', 'grid')
 const filtersHidden = useLocalStorage('characters-filters-hidden', false)
 
 const defaultFilters = {
@@ -105,7 +112,7 @@ const modStatusOptions = computed(() => [
 ]);
 
 // reset remembered values that no longer exist (for example after an update)
-if (viewMode.value !== 'grid' && viewMode.value !== 'list') viewMode.value = 'grid'
+if (!viewModes.some(mode => mode.value === viewMode.value)) viewMode.value = 'grid'
 if (!sortOptions.value.some(option => option.value === userFilters.sortBy)) {
     userFilters.sortBy = defaultFilters.sortBy
 }
@@ -351,7 +358,7 @@ const charactersGrid = computed(() =>
     }))
 );
 
-const charactersList = computed(() => {
+const sortedGroups = computed(() => {
     const groups = new Map<string, Character[]>();
 
     for (const char of sortedCharacters.value) {
@@ -361,7 +368,11 @@ const charactersList = computed(() => {
         groups.get(char.character)!.push(char);
     }
 
-    return Array.from(groups.entries()).map(([name, costumes]) => ({
+    return groups;
+});
+
+const charactersList = computed(() =>
+    Array.from(sortedGroups.value, ([name, costumes]) => ({
         name,
         costumes: costumes.map(costume => ({
             ...costume,
@@ -370,8 +381,8 @@ const charactersList = computed(() => {
             hasDating: hasDatingInstalled(costume.id),
             modsCount: getInstalledModsCount(costume.id)
         }))
-    }));
-});
+    }))
+);
 
 function refreshData() {
     charactersStore.loadCharacters()
@@ -379,6 +390,14 @@ function refreshData() {
 }
 
 const openCostumeDetails = (costume: Character) => {
+    if (!preferencesStore.openCharactersInModal) {
+        charactersStore.browseCostumeIds = sortedGroups.value.has(costume.character)
+            ? Array.from(sortedGroups.value.values(), ([first]) => typeof first.id === 'string' ? first.id : first.id[0])
+            : [];
+        const id = typeof costume.id === 'string' ? costume.id : costume.id[0];
+        router.push({ name: 'character-page', params: { characterId: id } });
+        return;
+    }
     selectedCostume.value = costume;
     showCostumeModal.value = true;
 };
@@ -437,33 +456,21 @@ onActivated(() => {
     if (scrollContainer.value) scrollContainer.value.scrollTop = scrollTop.value;
 });
 
-onMounted(() => {
-    if (route.query.characterId) {
-        console.log('Found characterId in query:', route.query.characterId);
-        const costume = charactersStore.getCharacterById(route.query.characterId as string);
-        if (costume) {
-            selectedCostume.value = costume;
-            showCostumeModal.value = true;
-        }
-    }
+watch(() => route.query.characterId, async id => {
+    if (route.name !== 'characters') return
+    if (typeof id !== 'string') return
 
-    console.log(modIndex)
-})
+    const costume = charactersStore.getCharacterById(id)
+    if (!costume) return
 
-watch(() => route.query.characterId, (newCharacterId) => {
-    nextTick(() => {
-        if (newCharacterId) {
-            const costume = charactersStore.getCharacterById(newCharacterId as string);
-            if (costume) {
-                selectedCostume.value = costume;
-                showCostumeModal.value = true;
-            }
-        } else {
-            showCostumeModal.value = false;
-            selectedCostume.value = null;
-        }
-    })
-})
+    const query = { ...route.query }
+    delete query.characterId
+
+    const failed = await router.replace({ name: 'characters', query })
+    if (failed) return
+
+    openCostumeDetails(costume)
+}, { immediate: true })
 </script>
 
 <template>
@@ -495,27 +502,21 @@ watch(() => route.query.characterId, (newCharacterId) => {
 
             <div class="flex-1 min-h-0 overflow-hidden">
                 <CharacterList v-if="viewMode == 'list'" :items="charactersList" @openModDetails="openCostumeDetails" />
-                <CharacterGrid v-else :items="charactersGrid" @openModDetails="openCostumeDetails" />
+                <CharacterGrid v-else :items="charactersGrid" :full-portrait="preferencesStore.characterGridPortrait === 'full'" @openModDetails="openCostumeDetails" />
             </div>
         </div>
 
         <div v-if="!filtersHidden" id="characters-filters"
             class="flex overflow-y-auto flex-col gap-2.5 items-start justify-start w-full max-w-70 min-w-50 p-2 bg-surface-panel rounded-md border border-border-default">
-            <h1 class="text-lg font-bold text-text-primary flex flex-row justify-between items-center w-full">
-                {{ t('charactersTab.filters.title') }}
+            <div class="flex items-center justify-between w-full">
+                <h1 class="text-lg font-bold text-text-primary">{{ t('charactersTab.filters.title') }}</h1>
                 <div class="flex gap-1">
-                    <Button @click="viewMode = 'grid'" :icon="Grid3X3" :tooltip="$t('common.actions.gridView')":icon-class="{
-                        'text-accent': viewMode === 'grid',
-                        'text-text-primary': viewMode !== 'grid',
-                        'text-xs': true
-                    }" />
-                    <Button @click="viewMode = 'list'" :icon="List" :tooltip="$t('common.actions.listView')":icon-class="{
-                        'text-accent': viewMode === 'list',
-                        'text-text-primary': viewMode !== 'list',
-                        'text-xs': true
-                    }" />
+                    <Button v-for="mode in viewModes" :key="mode.value" type="button"
+                        :icon="mode.icon" :icon-class="['text-xs', viewMode === mode.value ? 'text-accent' : 'text-text-primary']"
+                        :tooltip="t(mode.label)" :aria-label="t(mode.label)" :aria-pressed="viewMode === mode.value"
+                        @click="viewMode = mode.value" />
                 </div>
-            </h1>
+            </div>
 
             <div class="flex flex-col gap-4 w-full">
                 <div class="min-h-10 w-full">

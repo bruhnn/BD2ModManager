@@ -11,11 +11,12 @@ const props = defineProps<{
 defineEmits(["click"])
 
 const active = computed(() => {
-    return router.currentRoute.value.name === props.value
+    const route = router.currentRoute.value
+    return (route.meta.tab ?? route.name) === props.value
 })
 </script>
 <template>
-    <RouterLink :to="value" 
+    <RouterLink :to="{ name: value }"
         :class="{ 
             'bg-accent! text-text-on-accent!': active, 
             'text-text-secondary': !active 

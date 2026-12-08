@@ -23,6 +23,13 @@ const routes = [
         component: CharactersTab
     },
     {
+        name: 'character-page',
+        path: '/characters/:characterId',
+        component: () => import('./pages/characters/CharacterPage.vue'),
+        props: true,
+        meta: { tab: 'characters' }
+    },
+    {
         name: 'scenes',
         path: '/scenes',
         component: ScenesTab
