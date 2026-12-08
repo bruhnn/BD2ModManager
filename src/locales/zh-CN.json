@@ -797,6 +797,9 @@
             }
         },
         "characterPage": {
+            "previous": "上一个角色",
+            "next": "下一个角色",
+            "costumes": "服装",
             "elements": {
                 "dark": "暗",
                 "fire": "火",

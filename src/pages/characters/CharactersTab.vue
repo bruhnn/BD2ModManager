@@ -358,7 +358,7 @@ const charactersGrid = computed(() =>
     }))
 );
 
-const charactersList = computed(() => {
+const sortedGroups = computed(() => {
     const groups = new Map<string, Character[]>();
 
     for (const char of sortedCharacters.value) {
@@ -368,7 +368,11 @@ const charactersList = computed(() => {
         groups.get(char.character)!.push(char);
     }
 
-    return Array.from(groups.entries()).map(([name, costumes]) => ({
+    return groups;
+});
+
+const charactersList = computed(() =>
+    Array.from(sortedGroups.value, ([name, costumes]) => ({
         name,
         costumes: costumes.map(costume => ({
             ...costume,
@@ -377,8 +381,8 @@ const charactersList = computed(() => {
             hasDating: hasDatingInstalled(costume.id),
             modsCount: getInstalledModsCount(costume.id)
         }))
-    }));
-});
+    }))
+);
 
 function refreshData() {
     charactersStore.loadCharacters()
@@ -387,6 +391,9 @@ function refreshData() {
 
 const openCostumeDetails = (costume: Character) => {
     if (!preferencesStore.openCharactersInModal) {
+        charactersStore.browseCostumeIds = sortedGroups.value.has(costume.character)
+            ? Array.from(sortedGroups.value.values(), ([first]) => typeof first.id === 'string' ? first.id : first.id[0])
+            : [];
         const id = typeof costume.id === 'string' ? costume.id : costume.id[0];
         router.push({ name: 'character-page', params: { characterId: id } });
         return;

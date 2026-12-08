@@ -797,6 +797,9 @@
             }
         },
         "characterPage": {
+            "previous": "前のキャラクター",
+            "next": "次のキャラクター",
+            "costumes": "衣装",
             "elements": {
                 "dark": "闇",
                 "fire": "火",

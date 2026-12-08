@@ -797,6 +797,9 @@
             }
         },
         "characterPage": {
+            "previous": "Personagem anterior",
+            "next": "Próximo personagem",
+            "costumes": "Trajes",
             "elements": {
                 "dark": "Trevas",
                 "fire": "Fogo",

@@ -797,6 +797,9 @@
             }
         },
         "characterPage": {
+            "previous": "Previous character",
+            "next": "Next character",
+            "costumes": "Costumes",
             "elements": {
                 "dark": "Darkness",
                 "fire": "Fire",

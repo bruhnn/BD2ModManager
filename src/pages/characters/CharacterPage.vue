@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { Columns3 } from '@lucide/vue'
+import { ChevronLeft, ChevronRight, Columns3 } from '@lucide/vue'
 
-import { computed, ref, watch } from 'vue'
+import { computed, h, ref, useTemplateRef, watch } from 'vue'
 import { useLocalStorage } from '@vueuse/core'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -36,9 +36,12 @@ const { toggleMods, previewMods } = useModActions()
 const elementColors = { dark: '#9481a7', fire: '#9c3f42', water: '#379fff', wind: '#5d8e6a', light: '#aa9c6e' }
 const types = ['All', 'Standing', 'Cutscene', 'Dating'] as const
 
+const costumeNav = useTemplateRef('costumeNav')
+
 const cardWidth = useLocalStorage('character-page-card-width', 176)
 const filter = ref<typeof types[number]>('All')
 const showArtwork = ref(false)
+const visitedCostumes = new Map<string, string>()
 
 const costume = computed(() => charactersStore.getCharacterById(props.characterId))
 const { costumeIds, installedMods, modsByType, enabledModsCount } = useCharacterMods(costume)
@@ -53,15 +56,78 @@ const element = computed(() => {
 const standingPortrait = computed(() => convertFileSrc('standing/' + costumeIds.value.join(','), 'bd2assets'))
 const artworkLabel = computed(() => [names.value?.character, names.value?.costume].filter(Boolean).join(' / '))
 
+const costumeChoices = computed(() => {
+    if (!costume.value) return []
+
+    return charactersStore.groupedCharacters[costume.value.character].map(outfit => ({
+        id: typeof outfit.id === 'string' ? outfit.id : outfit.id[0],
+        label: getCharName(outfit, lang.value).costume,
+        head: convertFileSrc(`heads/${outfit.id}`, 'bd2assets'),
+    }))
+})
+
+const browseOrder = computed(() => {
+    if (charactersStore.browseCostumeIds.length) {
+        return charactersStore.browseCostumeIds.map(id => charactersStore.getCharacterById(id)).filter(c => c !== null)
+    }
+
+    return Object.values(charactersStore.groupedCharacters).map(([first]) => first)
+        .sort((a, b) => a.character.localeCompare(b.character))
+})
+
+const browseIndex = computed(() => browseOrder.value.findIndex(c => c.character === costume.value?.character))
+
 const filtered = computed(() => filter.value === 'All' ? installedMods.value : modsByType.value[filter.value])
+
+function characterButton(step: number) {
+    const previous = step < 0
+    const target = browseIndex.value < 0 ? undefined : browseOrder.value[browseIndex.value + step]
+    const name = target && getCharName(target, lang.value).character
+    const direction = t(previous ? 'charactersTab.characterPage.previous' : 'charactersTab.characterPage.next')
+    const label = name ? `${direction} (${name})` : direction
+
+    return h(Button, {
+        icon: previous ? ChevronLeft : ChevronRight,
+        label: name,
+        labelClass: 'max-w-28',
+        class: previous ? '' : 'flex-row-reverse',
+        size: 'sm',
+        variant: 'text',
+        disabled: !target,
+        tooltip: label,
+        'aria-label': label,
+        onClick: () => {
+            if (!target || !costume.value) return
+
+            visitedCostumes.set(costume.value.character, props.characterId)
+
+            const id = visitedCostumes.get(target.character) ?? (typeof target.id === 'string' ? target.id : target.id[0])
+            router.replace({ name: 'character-page', params: { characterId: id } })
+        },
+    })
+}
 
 useHeader({
     title: computed(() => t('charactersTab.characterPage.title')),
+    buttons: [{ render: () => characterButton(-1) }, { render: () => characterButton(1) }],
     backButton: {
         get label() { return t('charactersTab.characterPage.back') },
         action: () => router.back(),
     },
 })
+
+watch([costumeNav, costume], ([nav]) => {
+    const active = nav?.querySelector<HTMLElement>('[aria-current="page"]')
+    if (!nav || !active) return
+
+    const top = active.offsetTop
+
+    if (top < nav.scrollTop) {
+        nav.scrollTop = top
+    } else if (top + active.offsetHeight > nav.scrollTop + nav.clientHeight) {
+        nav.scrollTop = top + active.offsetHeight - nav.clientHeight
+    }
+}, { flush: 'post' })
 
 watch(() => props.characterId, () => {
     filter.value = 'All'
@@ -76,7 +142,7 @@ watch(() => props.characterId, () => {
                 :style="element && { '--element-color': elementColors[element] }">
                 <Image :src="standingPortrait" alt=""
                     error-src="/characters/standing/placeholder_character.png"
-                    class="pointer-events-none absolute bottom-0 left-1/2 -z-10 h-full w-[53%] -translate-x-1/2 object-contain object-bottom" />
+                    class="pointer-events-none absolute inset-0 -z-10 size-full object-contain object-bottom" />
                 <div class="w-[54%] min-w-0 wrap-anywhere">
                     <div v-if="element" class="mb-2 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-widest text-white/80">
                         <img :src="`/characters/elements/${element}-crystal.png`" alt="" width="18" height="18" />
@@ -99,6 +165,17 @@ watch(() => props.characterId, () => {
                         </div>
                     </dl>
                 </div>
+                <nav v-if="costumeChoices.length > 1" ref="costumeNav"
+                    class="absolute top-1/2 right-3.5 flex max-h-[calc(100%-1rem)] -translate-y-1/2 flex-col gap-1 overflow-y-auto p-1 [scrollbar-width:thin]"
+                    :aria-label="t('charactersTab.characterPage.costumes')">
+                    <RouterLink v-for="choice in costumeChoices" :key="choice.id" replace
+                        :to="{ name: 'character-page', params: { characterId: choice.id } }"
+                        :aria-current="costumeIds.includes(choice.id) ? 'page' : undefined"
+                        :title="choice.label" :aria-label="choice.label"
+                        class="size-8 shrink-0 overflow-hidden rounded border border-border-default bg-surface-card hover:bg-state-hover focus-visible:outline-2 focus-visible:outline-accent aria-[current=page]:border-accent aria-[current=page]:ring-1 aria-[current=page]:ring-accent">
+                        <Image :src="choice.head" alt="" error-src="/characters/heads/050001.png" class="size-full object-contain" />
+                    </RouterLink>
+                </nav>
             </header>
             <section class="p-4 @5xl:px-8">
                 <header class="flex items-center justify-between flex-wrap gap-3 mb-4">
@@ -118,7 +195,7 @@ watch(() => props.characterId, () => {
                         <div class="flex items-center gap-2 text-xs text-text-secondary">
                             {{ t('charactersTab.characterPage.cardSize') }}
                             <div class="w-24">
-                                <Slider v-model="cardWidth" :min="144" :max="288" :step="8" suffix="px"
+                                <Slider v-model="cardWidth" :min="144" :max="376" :step="8" suffix="px"
                                     :aria-label="t('charactersTab.characterPage.cardSize')" />
                             </div>
                         </div>
@@ -137,7 +214,7 @@ watch(() => props.characterId, () => {
                         @open-image="showArtwork = true">
                         <Image :src="standingPortrait" :alt="artworkLabel"
                             error-src="/characters/standing/placeholder_character.png"
-                            class="size-full object-contain" />
+                            class="size-full object-cover" />
                     </CharacterPageModCard>
                 </div>
             </section>

@@ -797,6 +797,9 @@
             }
         },
         "characterPage": {
+            "previous": "이전 캐릭터",
+            "next": "다음 캐릭터",
+            "costumes": "코스튬",
             "elements": {
                 "dark": "어둠",
                 "fire": "불",
