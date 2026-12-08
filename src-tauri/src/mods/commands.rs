@@ -37,6 +37,7 @@ pub async fn discover_mods(
 
     result.map_err(|error| {
         error!("Discover mods task panicked: {:?}", error);
+        state.mod_manager.clear_poison();
         AppError::Unknown(format!("{:?}", error))
     })?
 }
@@ -222,6 +223,7 @@ pub async fn sync_mods(
         Ok(r) => r,
         Err(e) => {
             error!("Sync task panicked: {:?}", e);
+            state.mod_manager.clear_poison();
             Err(AppError::Unknown(format!("{:?}", e)))
         }
     }
@@ -249,6 +251,7 @@ pub async fn get_old_spine_mods(
     .await
     .map_err(|error| {
         error!("Old Spine mods task panicked: {:?}", error);
+        state.mod_manager.clear_poison();
         AppError::Unknown(format!("{:?}", error))
     })?;
 
@@ -299,6 +302,7 @@ pub async fn convert_old_spine_mods(
         Ok(r) => r,
         Err(e) => {
             error!("Convert old Spine mods task panicked: {:?}", e);
+            state.mod_manager.clear_poison();
             Err(AppError::Unknown(format!("{:?}", e)))
         }
     }
@@ -334,6 +338,7 @@ pub async fn unsync_mods(
         Ok(r) => r,
         Err(e) => {
             error!("Unsync task panicked: {:?}", e);
+            state.mod_manager.clear_poison();
             Err(AppError::Unknown(format!("{:?}", e)))
         }
     }
@@ -433,6 +438,7 @@ pub async fn delete_mods(
 
     result.map_err(|e| {
         error!("Delete mods task panicked: {:?}", e);
+        state.mod_manager.clear_poison();
         AppError::Unknown(format!("{:?}", e))
     })
 }
@@ -454,6 +460,7 @@ pub async fn rename_mod(
     result
         .map_err(|e| {
             error!("Rename mod task panicked: {:?}", e);
+            state.mod_manager.clear_poison();
             AppError::Unknown(format!("{:?}", e))
         })?
         .map_err(AppError::from)
@@ -484,6 +491,7 @@ pub async fn set_mod_author(
     result
         .map_err(|error| {
             error!("Set mod author task panicked: {:?}", error);
+            state.mod_manager.clear_poison();
             AppError::Unknown(format!("{:?}", error))
         })?
         .map_err(AppError::Metadata)
