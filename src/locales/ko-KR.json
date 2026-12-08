@@ -806,7 +806,6 @@
             },
             "title": "캐릭터",
             "cardSize": "카드 크기",
-            "pageView": "캐릭터 페이지",
             "back": "캐릭터 목록으로",
             "all": "전체",
             "installed": "설치된 모드"
@@ -1211,6 +1210,18 @@
         "interface": {
             "label": "인터페이스",
             "sections": {
+                "characters": {
+                    "cardImage": {
+                        "title": "그리드 카드 이미지",
+                        "compact": "기본 초상화",
+                        "full": "전신 일러스트",
+                        "description": "캐릭터 그리드의 카드에 표시할 이미지를 선택합니다."
+                    },
+                    "openInModal": {
+                        "label": "캐릭터를 팝업으로 열기",
+                        "description": "코스튬을 선택하면 캐릭터 상세 정보를 팝업으로 엽니다."
+                    }
+                },
                 "columns": {
                     "title": "모드 목록 열",
                     "visibleColumns": {

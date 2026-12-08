@@ -8,14 +8,17 @@ import Image from '../../components/common/Image.vue'
 import { formatCharName, useLang } from '../../utils/formatCharName.ts'
 
 const props = defineProps<{
+    fullPortrait: boolean
     costume: CostumeWithMods
 }>()
 
+const compactUrl = computed(() => convertFileSrc(`standing/${props.costume.id}`, 'bd2assets'))
 const imageUrl = computed(() => {
-    const ids = Array.isArray(props.costume.id)
-        ? props.costume.id.join(',')
-        : props.costume.id
-    return convertFileSrc(`standing/${ids}`, "bd2assets")
+    if (!props.fullPortrait) return compactUrl.value
+
+    const id = props.costume.id
+    const costumeId = typeof id === 'string' ? id : id[0]
+    return `/characters/portraits/${costumeId}.webp`
 })
 
 const lang = useLang()
@@ -30,7 +33,10 @@ const charName = computed(() => {
         @keydown.enter.prevent="$emit('open-mod-details', costume)" @keydown.space.prevent="$emit('open-mod-details', costume)"
         class="rounded-lg cursor-pointer transition-all bg-surface-card text-text-primary hover:bg-state-hover flex flex-col h-full overflow-hidden">
         <div class="relative">
-            <Image :src="imageUrl" :alt="charName" class="w-full aspect-square rounded-t-md"
+            <Image :src="imageUrl" :alt="charName" class="w-full rounded-t-md"
+                :class="fullPortrait ? 'aspect-3/4' : 'aspect-square'"
+                :image-class="fullPortrait ? 'object-contain! object-center! p-[clamp(8px,5%,16px)]' : undefined"
+                :fallback-sources="fullPortrait ? [compactUrl] : undefined"
                 error-src="characters/standing/placeholder_character.png" skeleton error-class="bg-text-primary" />
             <div class="absolute top-2.5 left-2.5 flex gap-1">
                 <div v-if="costume.modsCount > 0"

@@ -806,7 +806,6 @@
             },
             "title": "キャラクター",
             "cardSize": "カードサイズ",
-            "pageView": "キャラクターページ",
             "back": "キャラクター一覧に戻る",
             "all": "すべて",
             "installed": "インストール済みMod"
@@ -1211,6 +1210,18 @@
         "interface": {
             "label": "インターフェース",
             "sections": {
+                "characters": {
+                    "cardImage": {
+                        "title": "グリッドのカード画像",
+                        "compact": "コンパクト",
+                        "full": "全身イラスト",
+                        "description": "キャラクターのグリッド表示でカードに使う画像を選びます。"
+                    },
+                    "openInModal": {
+                        "label": "キャラクターをダイアログで開く",
+                        "description": "衣装を選択したときに、キャラクターの詳細をダイアログで開きます。"
+                    }
+                },
                 "columns": {
                     "title": "MODリストの列",
                     "visibleColumns": {

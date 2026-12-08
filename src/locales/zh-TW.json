@@ -806,7 +806,6 @@
             },
             "title": "角色",
             "cardSize": "卡片大小",
-            "pageView": "角色頁面",
             "back": "返回角色列表",
             "all": "全部",
             "installed": "已安裝的模組"
@@ -1211,6 +1210,18 @@
         "interface": {
             "label": "介面",
             "sections": {
+                "characters": {
+                    "cardImage": {
+                        "title": "網格卡片圖片",
+                        "compact": "精簡",
+                        "full": "角色全身像",
+                        "description": "選擇角色網格中卡片顯示的圖片。"
+                    },
+                    "openInModal": {
+                        "label": "在彈出視窗中開啟角色",
+                        "description": "選取服裝時，在彈出視窗中開啟角色詳細資料。"
+                    }
+                },
                 "columns": {
                     "title": "模組清單欄位",
                     "visibleColumns": {

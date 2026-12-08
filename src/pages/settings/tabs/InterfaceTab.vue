@@ -32,6 +32,11 @@ const characterDisplayOptions = computed(() => [
     { label: t('settingsTab.interface.sections.characterColumn.options.nameOnly'), value: 'nameOnly' },
 ])
 
+const gridImageOptions = computed(() => [
+    { label: t('settingsTab.interface.sections.characters.cardImage.compact'), value: 'compact' },
+    { label: t('settingsTab.interface.sections.characters.cardImage.full'), value: 'full' },
+])
+
 const dateFormatOptions = computed(() => {
     const today = new Date()
     const threeDaysAgo = new Date(today.getTime() - 3 * 24 * 60 * 60 * 1000)
@@ -129,6 +134,21 @@ const modTypeDisplayOptions = computed(() => [
                             @update:model-value="preferencesStore.dateFormat = $event"
                             :options="dateFormatOptions" class="col-span-2" />
                     </div>
+                </div>
+            </Section>
+
+            <Section :title="$t('charactersTab.title')">
+                <div class="flex flex-col gap-4">
+                    <div class="grid grid-cols-3">
+                        <div class="flex flex-col">
+                            <span class="text-sm font-medium">{{ $t('settingsTab.interface.sections.characters.cardImage.title') }}</span>
+                            <p class="text-xs text-text-secondary">{{ $t('settingsTab.interface.sections.characters.cardImage.description') }}</p>
+                        </div>
+                        <Select v-model="preferencesStore.characterGridPortrait" :options="gridImageOptions" class="col-span-2" />
+                    </div>
+                    <Checkbox v-model="preferencesStore.openCharactersInModal"
+                        :label="$t('settingsTab.interface.sections.characters.openInModal.label')"
+                        :description="$t('settingsTab.interface.sections.characters.openInModal.description')" />
                 </div>
             </Section>
         </div>

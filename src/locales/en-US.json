@@ -806,7 +806,6 @@
             },
             "title": "Character",
             "cardSize": "Card size",
-            "pageView": "Character page",
             "back": "Back to Characters",
             "all": "All",
             "installed": "Installed mods"
@@ -1211,6 +1210,18 @@
         "interface": {
             "label": "Interface",
             "sections": {
+                "characters": {
+                    "cardImage": {
+                        "title": "Grid card image",
+                        "compact": "Compact",
+                        "full": "Character portrait",
+                        "description": "Choose which artwork appears on cards in the Characters grid."
+                    },
+                    "openInModal": {
+                        "label": "Open characters in a modal",
+                        "description": "Opens character details in a dialog when you select a costume."
+                    }
+                },
                 "columns": {
                     "title": "Mod List Columns",
                     "visibleColumns": {

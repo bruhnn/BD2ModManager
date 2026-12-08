@@ -28,6 +28,8 @@ export const usePreferencesStore = defineStore("preferences", () => {
     knownModListColumns.value.push(column);
   }
 
+  const openCharactersInModal = useLocalStorage("characters-open-in-modal", false);
+  const characterGridPortrait = useLocalStorage<"compact" | "full">("characters-grid-portrait", "compact");
   const dateFormat = useLocalStorage<DateFormat>("dateFormat", "language");
   
   const modNameDisplay = useLocalStorage("modNameDisplay", "short");
@@ -38,6 +40,8 @@ export const usePreferencesStore = defineStore("preferences", () => {
 
 
   return {
+    openCharactersInModal,
+    characterGridPortrait,
     visibleModListColumns,
     enableModTypeColors,
     modNameDisplay,

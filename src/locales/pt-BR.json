@@ -806,7 +806,6 @@
             },
             "title": "Personagem",
             "cardSize": "Tamanho dos cartões",
-            "pageView": "Página do personagem",
             "back": "Voltar aos personagens",
             "all": "Todos",
             "installed": "Mods instalados"
@@ -1211,6 +1210,18 @@
         "interface": {
             "label": "Interface",
             "sections": {
+                "characters": {
+                    "cardImage": {
+                        "title": "Imagem dos cartões da grade",
+                        "compact": "Compacta",
+                        "full": "Retrato do personagem",
+                        "description": "Escolha a imagem exibida nos cartões da grade de personagens."
+                    },
+                    "openInModal": {
+                        "label": "Abrir personagens em uma janela de diálogo",
+                        "description": "Abre os detalhes do personagem em uma janela de diálogo ao selecionar um traje."
+                    }
+                },
                 "columns": {
                     "title": "Colunas da Lista de Mods",
                     "visibleColumns": {
