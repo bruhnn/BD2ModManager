@@ -71,8 +71,6 @@ const ICONS = {
 }
 
 onMounted(run)
-
-defineExpose({ run })
 </script>
 
 <template>

@@ -46,12 +46,9 @@ fn is_executable(path: &Path) -> bool {
         .is_ok_and(|meta| meta.is_file() && meta.permissions().mode() & 0o111 != 0)
 }
 
-/// the wine binary of a runner path: a binary, a Wine build folder, a Proton folder or a command in PATH
+/// the wine binary of a runner path: a binary, a Wine build folder or a Proton folder
 pub fn resolve_wine(runner_path: &str) -> Option<PathBuf> {
     let path = Path::new(runner_path);
-    if !runner_path.contains('/') {
-        return find_in_path(runner_path);
-    }
     if path.is_file() {
         return Some(path.to_path_buf());
     }
@@ -78,7 +75,7 @@ pub fn list_runners() -> RunnerList {
         if let Some(bin) = find_in_path(name) {
             runners.push(RunnerInfo {
                 kind: RunnerKind::Wine,
-                name: format!("System Wine ({name})"),
+                name: name.to_string(),
                 path: bin.to_string_lossy().to_string(),
                 source: "system",
             });

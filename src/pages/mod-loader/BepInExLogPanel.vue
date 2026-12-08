@@ -48,6 +48,13 @@ function levelOf(line: string): Level {
     return (match?.[1].toLowerCase() as Level) ?? null
 }
 
+function lineColor(level: Level) {
+    if (level === 'error' || level === 'fatal') return 'text-error'
+    if (level === 'warning') return 'text-warning'
+    if (level === 'message') return 'text-text-primary'
+    return 'text-text-secondary'
+}
+
 const lines = computed(() => {
     const all = (log.value?.content ?? '').split(/\r?\n/).filter((line) => line !== '')
     return all
@@ -72,8 +79,6 @@ const filters = computed<{ value: Filter, label: string }[]>(() => [
 const container = useTemplateRef<HTMLElement | null>('container')
 
 onMounted(refresh)
-
-defineExpose({ refresh })
 </script>
 
 <template>
@@ -91,7 +96,7 @@ defineExpose({ refresh })
                 {{ t('modLoaderTab.bepinexLog.lastWritten', { date: lastWritten }) }}
             </span>
             <span v-if="log?.truncated" class="text-xs text-text-secondary">
-                · {{ t('modLoaderTab.bepinexLog.truncated') }}
+                {{ t('modLoaderTab.bepinexLog.truncated') }}
             </span>
             <div class="ml-auto flex gap-1">
                 <Button :icon="RefreshCcw" :tooltip="t('common.actions.refresh')" :disabled="isLoading"
@@ -114,12 +119,7 @@ defineExpose({ refresh })
             </div>
             <template v-else>
                 <div v-for="(line, index) in lines" :key="index" class="text-xs font-mono whitespace-pre-wrap break-all"
-                    :class="{
-                        'text-error': line.level === 'error' || line.level === 'fatal',
-                        'text-warning': line.level === 'warning',
-                        'text-text-primary': line.level === 'message',
-                        'text-text-secondary': line.level !== 'error' && line.level !== 'fatal' && line.level !== 'warning' && line.level !== 'message',
-                    }">{{ line.text }}</div>
+                    :class="lineColor(line.level)">{{ line.text }}</div>
             </template>
         </div>
     </div>

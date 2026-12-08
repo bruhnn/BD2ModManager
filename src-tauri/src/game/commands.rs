@@ -226,17 +226,18 @@ pub async fn run_diagnostics(state: tauri::State<'_, AppState>) -> Result<Vec<di
         #[cfg(windows)]
         let winhttp = { let _ = launch; None };
         #[cfg(not(windows))]
-        let winhttp = Some(match &game_path {
-            _ if launch.mode == LaunchMode::Manual => diagnostics::WinhttpOverride::SetAtLaunch,
-            Some(game_path) => match game_prefix(&launch, game_path) {
-                Some(prefix) => diagnostics::WinhttpOverride::Prefix {
+        let winhttp = if launch.mode == LaunchMode::Manual {
+            Some(diagnostics::WinhttpOverride::SetAtLaunch)
+        } else {
+            let prefix = game_path.as_deref().and_then(|game_path| game_prefix(&launch, game_path));
+            match prefix {
+                Some(prefix) => Some(diagnostics::WinhttpOverride::Prefix {
                     set: wine::has_bepinex_override(&prefix),
                     prefix,
-                },
-                None => diagnostics::WinhttpOverride::UnknownPrefix,
-            },
-            None => diagnostics::WinhttpOverride::UnknownPrefix,
-        });
+                }),
+                None => Some(diagnostics::WinhttpOverride::UnknownPrefix),
+            }
+        };
 
         let options = diagnostics::Options { use_game_folder_as_staging, winhttp };
         diagnostics::run(game_path.as_deref(), &options)

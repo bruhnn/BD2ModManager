@@ -88,7 +88,6 @@ fn prefix_variable(config: &LinuxLaunchConfig) -> &'static str {
 
 /// the Wine prefix the game runs in, where the winhttp override is written
 pub fn wine_prefix(config: &LinuxLaunchConfig, host: &Host) -> Option<PathBuf> {
-    // a prefix set in the environment variables wins over the prefix field
     let key = prefix_variable(config);
     let from_env = config
         .env
@@ -108,8 +107,7 @@ pub fn wine_prefix(config: &LinuxLaunchConfig, host: &Host) -> Option<PathBuf> {
     }
 }
 
-/// Proton wants the compatdata folder and makes pfx/ inside it: accept either,
-/// even a pfx folder that is still empty
+/// Proton wants the compatdata folder and makes pfx/ inside it: accept either
 fn compat_data_path(prefix: PathBuf) -> PathBuf {
     let is_pfx = prefix.file_name().is_some_and(|name| name == "pfx");
     match prefix.parent() {
@@ -179,9 +177,7 @@ pub fn build_command(
         }
     }
 
-    // user values win, but WINEDLLOVERRIDES is merged so BepInEx still loads (or stays off):
-    // it starts from the value the mod manager was started with, a WINEDLLOVERRIDES row
-    // replaces that (an empty row clears it) and the winhttp entry always goes last
+    // user values win, but WINEDLLOVERRIDES is merged so BepInEx still loads (or stays off)
     let winhttp = if vanilla { WINHTTP_VANILLA } else { WINHTTP_MODDED };
     let mut overrides = host.dll_overrides.clone().unwrap_or_default();
     for var in &config.env {
@@ -189,7 +185,7 @@ pub fn build_command(
         if key.is_empty() {
             continue;
         }
-        // already used by wine_prefix, so the launch and the winhttp override use the same prefix
+        // already applied by wine_prefix
         if key == prefix_variable(config) {
             continue;
         }

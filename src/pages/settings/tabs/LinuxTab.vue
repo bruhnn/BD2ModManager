@@ -43,8 +43,7 @@ function copyConfig(value?: Readonly<LinuxLaunchConfig> | null): LinuxLaunchConf
     return { ...config, env: (config.env ?? []).map((v) => ({ key: v.key, value: v.value })) }
 }
 
-// filled once: the settings are reloaded after every save, and copying them again
-// would wipe what was typed in another field meanwhile (this tab is the only one that changes them)
+// filled once: copying the settings again after each save would wipe what is being typed
 const draft = ref<LinuxLaunchConfig>(copyConfig(settingsStore.settings.linuxLaunch as LinuxLaunchConfig | undefined))
 
 const runnerList = ref<RunnerList>({ runners: [], umu: null })
@@ -124,7 +123,7 @@ function setUseUmu(value: boolean) {
 const runnerOptions = computed(() =>
     runnerList.value.runners
         .filter((runner) => runner.kind === draft.value.runner)
-        .map((runner) => ({ label: `${runner.name} · ${runner.source}`, value: runner.path }))
+        .map((runner) => ({ label: `${runner.name} (${runner.source})`, value: runner.path }))
 )
 
 const selectedDetectedRunner = computed(() =>

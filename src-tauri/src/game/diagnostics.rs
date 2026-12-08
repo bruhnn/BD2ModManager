@@ -10,7 +10,7 @@ use serde::Serialize;
 
 use crate::game::locate::is_game_dir;
 
-pub const BEPINEX_LOG: &str = "BepInEx/LogOutput.log";
+const BEPINEX_LOG: &str = "BepInEx/LogOutput.log";
 const BDX_DLL: &str = "BepInEx/plugins/BrownDustX/lynesth.bd2.browndustx.dll";
 const BD2MM_DIR: &str = "BepInEx/plugins/BrownDustX/mods/BD2MM";
 /// the end of a long log is what matters, the start is BepInEx's chainloader
