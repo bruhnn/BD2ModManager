@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { standingPortraitUrl } from '../../utils/characterPortrait'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { convertFileSrc } from '@tauri-apps/api/core'
@@ -56,6 +57,7 @@ const onSync = ref<(() => void | Promise<void>) | null>(null)
 function getAssetUrl(mod: BD2ModExtended, type: 'heads' | 'standing'): string {
     const ids = mod.character?.id
     if (!ids) return ''
+    if (type === 'standing') return standingPortraitUrl(ids)
     return convertFileSrc(`${type}/${Array.isArray(ids) ? ids.join(',') : ids}`, 'bd2assets')
 }
 

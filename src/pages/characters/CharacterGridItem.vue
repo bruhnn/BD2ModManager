@@ -1,18 +1,18 @@
 <script setup lang="ts">
-import { convertFileSrc } from '@tauri-apps/api/core'
 import { CostumeWithMods } from './CharacterGrid.vue'
 import { isCostumeNew } from '../../stores/characters'
 import { Check, X } from '@lucide/vue'
 import { computed } from 'vue'
 import Image from '../../components/common/Image.vue'
 import { formatCharName, useLang } from '../../utils/formatCharName.ts'
+import { standingPortraitUrl } from '../../utils/characterPortrait'
 
 const props = defineProps<{
     fullPortrait: boolean
     costume: CostumeWithMods
 }>()
 
-const compactUrl = computed(() => convertFileSrc(`standing/${props.costume.id}`, 'bd2assets'))
+const compactUrl = computed(() => standingPortraitUrl(props.costume.id))
 const imageUrl = computed(() => {
     if (!props.fullPortrait) return compactUrl.value
 

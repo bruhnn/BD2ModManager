@@ -3,7 +3,7 @@ import Image from '../../components/common/Image.vue';
 import { Character, isCostumeNew } from '../../stores/characters';
 import { formatCharName, useLang } from '../../utils/formatCharName.ts';
 import { CharacterListItem, CostumeWithMods } from './CharacterList.vue';
-import { convertFileSrc } from '@tauri-apps/api/core';
+import { standingPortraitUrl } from '../../utils/characterPortrait';
 import { computed } from 'vue';
 
 const props = defineProps<{
@@ -17,10 +17,7 @@ const emit = defineEmits<{
 const imageUrl = computed(() => {
     if (props.item.type !== 'costume') return '#'
     const costume = props.item.data
-    const ids = Array.isArray(costume.id)
-        ? costume.id.join(',')
-        : costume.id
-    return convertFileSrc(`standing/${ids}`, "bd2assets")
+    return standingPortraitUrl(costume.id)
 })
 
 const lang = useLang()

@@ -5,7 +5,7 @@ import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Tab, TabGroup, TabList, TabPanels, TabPanel } from '@headlessui/vue';
 
-import { convertFileSrc } from '@tauri-apps/api/core';
+import { standingPortraitUrl } from '../../../utils/characterPortrait';
 
 import { Character } from '../../../stores/characters';
 import { BD2Mod, useModsStore } from '../../../stores/mods';
@@ -103,10 +103,7 @@ async function openPreviewMod(mod: BD2Mod | BD2Mod[]) {
 
 const imageUrl = computed(() => {
     if (!props.selectedCostume) return "#"
-    const ids = Array.isArray(props.selectedCostume.id)
-        ? props.selectedCostume.id.join(',')
-        : props.selectedCostume.id
-    return convertFileSrc(`standing/${ids}`, "bd2assets")
+    return standingPortraitUrl(props.selectedCostume.id)
 })
 
 const lang = useLang()

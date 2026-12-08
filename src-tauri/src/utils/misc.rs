@@ -125,46 +125,59 @@ pub fn compare_versions(first: &str, second: &str) -> std::cmp::Ordering {
     std::cmp::Ordering::Equal
 }
 
-pub fn get_game_asset(app_handle: &AppHandle, character_ids: &[&str], category: &str) -> Option<Vec<u8>> {
-    #[cfg(not(debug_assertions))]
+fn game_asset_format(category: &str) -> (&'static str, &'static str) {
+    if category == "standing" {
+        ("webp", "image/webp")
+    } else {
+        ("png", "image/png")
+    }
+}
+
+pub fn get_game_asset(app_handle: &AppHandle, character_ids: &[&str], category: &str) -> Option<(Vec<u8>, &'static str)> {
+    let (extension, mime) = game_asset_format(category);
+
+    #[cfg(not(dev))]
     {
         use crate::state::BundledAssets;
 
         let bundled_assets = app_handle.state::<BundledAssets>();
-    
+
         for id in character_ids {
-            let path = format!("/characters/{}/{}.png", category, id);
-            // debug!("Trying bundled asset: {}", path);
+            let path = format!("/characters/{}/{}.{}", category, id, extension);
             if bundled_assets.0.contains(&path) {
-                // debug!("Found bundled asset: {}", path);
                 if let Some(asset) = app_handle.asset_resolver().get(path.clone()) {
-                    return Some(asset.bytes.to_vec());
+                    return Some((asset.bytes.to_vec(), mime));
                 }
             }
         }
-    
+
         debug!("Assets for character id {:?} not found bundled", character_ids);
     }
 
     if let Ok(app_data) = app_handle.path().app_data_dir() {
         for id in character_ids {
-            let appdata_asset_path = app_data.join("assets").join(category).join(format!("{}.png", id));
-            // debug!("Trying appdata path: {:?}", appdata_asset_path);
+            let appdata_asset_path = app_data.join("assets").join(category).join(format!("{}.{}", id, extension));
             if let Ok(bytes) = std::fs::read(&appdata_asset_path) {
                 debug!("Found asset on appdata: {:?}", appdata_asset_path);
-                return Some(bytes);
+                return Some((bytes, mime));
             }
         }
     }
 
-    #[cfg(debug_assertions)]
+    #[cfg(dev)]
     for id in character_ids {
-        let url = format!("http://localhost:1421/characters/{}/{}.png", category, id);
+        let url = format!("http://localhost:1421/characters/{}/{}.{}", category, id, extension);
         if let Ok(resp) = reqwest::blocking::get(&url) {
-            if resp.status().is_success() {
+            let is_image = resp
+                .headers()
+                .get("content-type")
+                .and_then(|value| value.to_str().ok())
+                .map(|value| value.starts_with("image/"))
+                .unwrap_or(false);
+
+            if resp.status().is_success() && is_image {
                 if let Ok(bytes) = resp.bytes() {
-                    // debug!("Found asset on dev server: {}", url);
-                    return Some(bytes.to_vec());
+                    return Some((bytes.to_vec(), mime));
                 }
             }
         }
@@ -174,5 +187,3 @@ pub fn get_game_asset(app_handle: &AppHandle, character_ids: &[&str], category: 
 
     None
 }
-
-

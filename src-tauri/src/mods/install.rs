@@ -78,7 +78,7 @@ pub enum ModInstallError {
     MissingModFile,
     #[error("multiple mods found in the archive")]
     MultipleModsFound,
-    #[error("mod is above 100mb")]
+    #[error("mod is above 500mb")]
     ModTooBig,
     #[error("I/O error: {0}")]
     Io(#[from] std::io::Error), // PermissionDenied, DiskFull, etc.
@@ -192,8 +192,8 @@ fn find_mod_root_in_dir(dir: &PathBuf) -> Result<PathBuf, ModInstallError> {
 fn install_zip_mod(path: &PathBuf, final_mod_folder: &PathBuf) -> Result<(), ModInstallError> {
     info!("Installing mod from ZIP: {:?}", path);
 
-    if get_file_size(path)?  > 100 * 1024 * 1024 { // if mod is above 100mb
-        error!("Mod is above 100MB.");
+    if get_file_size(path)?  > 500 * 1024 * 1024 { // if mod is above 500mb
+        error!("Mod is above 500MB.");
         return Err(ModInstallError::ModTooBig);
     }
 
@@ -259,7 +259,8 @@ fn install_folder_mod(path: &PathBuf, final_mod_folder: &PathBuf) -> Result<(), 
     // check for multiple mods in the folder by looking for .modfile files
     find_mod_root_in_dir(path)?;
 
-    if get_directory_size(path)?  > 100 * 1024 * 1024 { // if mod is above 100mb
+    if get_directory_size(path)?  > 500 * 1024 * 1024 { // if mod is above 500mb
+        error!("Mod is above 500MB.");
         return Err(ModInstallError::ModTooBig);
     }
 
