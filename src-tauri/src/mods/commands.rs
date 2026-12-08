@@ -134,17 +134,33 @@ pub async fn preview_mods(
 }
 
 #[tauri::command]
-pub fn install_mod(
-    state: tauri::State<AppState>,
+pub async fn install_mod(
+    state: tauri::State<'_, AppState>,
     path: String,
     action: Option<ExistingModAction>,
     backup: bool,
 ) -> Result<InstallResult, AppError> {
-    let config = state.config.lock().unwrap();
+    let config = state.config.lock().unwrap().clone();
     let staging_dir = get_staging_dir(&config);
     let game_folder = get_game_folder_base(&config);
-    let mut mod_manager = state.mod_manager.lock().unwrap();
-    Ok(mod_manager.install_mod(PathBuf::from(path), &staging_dir, game_folder.as_deref(), action, backup)?)
+    let mod_manager = state.mod_manager.clone();
+
+    let result = tauri::async_runtime::spawn_blocking(move || {
+        let mut mod_manager = mod_manager.lock().unwrap();
+        mod_manager
+            .install_mod(PathBuf::from(path), &staging_dir, game_folder.as_deref(), action, backup)
+            .map_err(AppError::from)
+    })
+    .await;
+
+    match result {
+        Ok(result) => result,
+        Err(error) => {
+            error!("Install mod task panicked: {:?}", error);
+            state.mod_manager.clear_poison();
+            Err(AppError::Unknown(format!("{:?}", error)))
+        }
+    }
 }
 
 #[tauri::command]
