@@ -173,7 +173,8 @@ pub fn launch_game(
             wine::ensure_bepinex_override(&game_path, custom::wine_prefix(&launch, &host).as_deref());
         }
         let log_path = app_handle.path().app_log_dir().ok().map(|dir| dir.join("game.log"));
-        info!("Launching {:?}: {}", game_path, spec.to_shell());
+        let env_names: Vec<&str> = spec.env.iter().map(|(key, _)| key.as_str()).collect();
+        info!("Launching {:?} with {:?}: {:?} {:?}", game_path, env_names, spec.program, spec.args);
         return custom::spawn(&spec, log_path.as_deref())
             .map_err(|e| AppError::GameLaunchFailed { reason: e.to_string() });
     }

@@ -186,7 +186,6 @@ impl BD2Config {
         match self.app.store(&config_path) {
             Ok(store) => match store.get("config") {
                 Some(config_value) => {
-                    debug!("raw config from {:?}: {}", config_path, config_value);
                     match serde_json::from_value::<AppConfig>(config_value) {
                         Ok(config) => {
                             debug!("loaded config: {:?}", config);
