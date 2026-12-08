@@ -9,7 +9,6 @@ use crate::config::{LinuxLaunchConfig, RunnerKind};
 use crate::errors::AppError;
 use crate::game::locate::GAME_EXE;
 use crate::game::runners::{find_in_path, resolve_proton, resolve_wine};
-use crate::game::wine::is_prefix;
 use crate::utils::process::host_command;
 
 /// BepInEx is loaded through winhttp.dll (Doorstop): native first to load it, builtin only to skip it
@@ -52,6 +51,8 @@ pub struct Host<'a> {
     pub find_program: &'a dyn Fn(&str) -> Option<PathBuf>,
     pub home: PathBuf,
     pub steam_dir: Option<PathBuf>,
+    /// WINEDLLOVERRIDES the mod manager was started with
+    pub dll_overrides: Option<String>,
 }
 
 impl Host<'_> {
@@ -60,6 +61,7 @@ impl Host<'_> {
             find_program: &find_in_path,
             home: dirs::home_dir().unwrap_or_default(),
             steam_dir: steamlocate::locate().ok().map(|dir| dir.path().to_path_buf()),
+            dll_overrides: std::env::var("WINEDLLOVERRIDES").ok(),
         }
     }
 }
@@ -75,8 +77,30 @@ fn non_empty(value: &Option<String>) -> Option<&str> {
     value.as_deref().map(str::trim).filter(|value| !value.is_empty())
 }
 
+/// the variable that sets the prefix: the proton script reads STEAM_COMPAT_DATA_PATH, Wine and umu read WINEPREFIX
+fn prefix_variable(config: &LinuxLaunchConfig) -> &'static str {
+    if config.runner == RunnerKind::Proton && !config.use_umu {
+        "STEAM_COMPAT_DATA_PATH"
+    } else {
+        "WINEPREFIX"
+    }
+}
+
 /// the Wine prefix the game runs in, where the winhttp override is written
 pub fn wine_prefix(config: &LinuxLaunchConfig, host: &Host) -> Option<PathBuf> {
+    // a prefix set in the environment variables wins over the prefix field
+    let key = prefix_variable(config);
+    let from_env = config
+        .env
+        .iter()
+        .rev()
+        .find(|var| var.key.trim() == key)
+        .map(|var| expand(var.value.trim(), &host.home))
+        .filter(|path| path.is_absolute());
+    if from_env.is_some() {
+        return from_env;
+    }
+
     match (config.runner, non_empty(&config.prefix)) {
         (RunnerKind::Wine, None) => Some(host.home.join(".wine")),
         (_, None) => None,
@@ -84,11 +108,13 @@ pub fn wine_prefix(config: &LinuxLaunchConfig, host: &Host) -> Option<PathBuf> {
     }
 }
 
-/// Proton wants the compatdata folder and makes pfx/ inside it: accept either
+/// Proton wants the compatdata folder and makes pfx/ inside it: accept either,
+/// even a pfx folder that is still empty
 fn compat_data_path(prefix: PathBuf) -> PathBuf {
     let is_pfx = prefix.file_name().is_some_and(|name| name == "pfx");
     match prefix.parent() {
-        Some(parent) if is_pfx && is_prefix(&prefix) => parent.to_path_buf(),
+        // a compatdata folder that happens to be named pfx has its own pfx/ inside
+        Some(parent) if is_pfx && !prefix.join("pfx").exists() => parent.to_path_buf(),
         _ => prefix,
     }
 }
@@ -153,22 +179,33 @@ pub fn build_command(
         }
     }
 
-    // user values win, but WINEDLLOVERRIDES is merged so BepInEx still loads (or stays off)
+    // user values win, but WINEDLLOVERRIDES is merged so BepInEx still loads (or stays off):
+    // it starts from the value the mod manager was started with, a WINEDLLOVERRIDES row
+    // replaces that (an empty row clears it) and the winhttp entry always goes last
     let winhttp = if vanilla { WINHTTP_VANILLA } else { WINHTTP_MODDED };
-    let mut overrides = winhttp.to_string();
+    let mut overrides = host.dll_overrides.clone().unwrap_or_default();
     for var in &config.env {
         let key = var.key.trim();
         if key.is_empty() {
             continue;
         }
+        // already used by wine_prefix, so the launch and the winhttp override use the same prefix
+        if key == prefix_variable(config) {
+            continue;
+        }
         if key == "WINEDLLOVERRIDES" {
-            overrides = format!("{};{winhttp}", var.value);
+            overrides = var.value.clone();
             continue;
         }
         env.retain(|(existing, _)| existing != key);
         env.push((key.to_string(), var.value.clone()));
     }
-    env.push(("WINEDLLOVERRIDES".into(), overrides));
+    let overrides = overrides.trim();
+    if overrides.is_empty() {
+        env.push(("WINEDLLOVERRIDES".into(), winhttp.to_string()));
+    } else {
+        env.push(("WINEDLLOVERRIDES".into(), format!("{overrides};{winhttp}")));
+    }
 
     runner.push(exe.into());
     if vanilla {
@@ -239,6 +276,7 @@ mod tests {
             },
             home: home.to_path_buf(),
             steam_dir: Some(PathBuf::from("/steam")),
+            dll_overrides: None,
         }
     }
 

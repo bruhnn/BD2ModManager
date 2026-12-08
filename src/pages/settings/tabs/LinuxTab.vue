@@ -3,7 +3,7 @@ import { TabPanel } from '@headlessui/vue'
 import { Folder, Plus, RefreshCcw, SquareArrowOutUpRight, Trash } from '@lucide/vue'
 import { invoke } from '@tauri-apps/api/core'
 import { open } from '@tauri-apps/plugin-dialog'
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import Section from '../Section.vue'
@@ -43,15 +43,9 @@ function copyConfig(value?: Readonly<LinuxLaunchConfig> | null): LinuxLaunchConf
     return { ...config, env: (config.env ?? []).map((v) => ({ key: v.key, value: v.value })) }
 }
 
-const draft = ref<LinuxLaunchConfig>(copyConfig())
-
-watch(
-    () => settingsStore.settings.linuxLaunch,
-    (value) => {
-        draft.value = copyConfig(value as LinuxLaunchConfig | undefined)
-    },
-    { immediate: true, deep: true }
-)
+// filled once: the settings are reloaded after every save, and copying them again
+// would wipe what was typed in another field meanwhile (this tab is the only one that changes them)
+const draft = ref<LinuxLaunchConfig>(copyConfig(settingsStore.settings.linuxLaunch as LinuxLaunchConfig | undefined))
 
 const runnerList = ref<RunnerList>({ runners: [], umu: null })
 const isSearchingRunners = ref(false)
