@@ -140,18 +140,31 @@ fn summarize_log(content: &str) -> LogSummary {
         let Some(header) = line.strip_prefix('[').and_then(|rest| rest.split_once(']')) else {
             continue;
         };
-        let (level, message) = (header.0, header.1);
-        let level = level.split(':').next().unwrap_or("").trim();
-        if level.eq_ignore_ascii_case("error") || level.eq_ignore_ascii_case("fatal") {
+        let (level_and_source, message) = (header.0, header.1);
+        let (level, source) = level_and_source.split_once(':').unwrap_or((level_and_source, ""));
+        let level = level.trim();
+        let is_error = level.eq_ignore_ascii_case("error") || level.eq_ignore_ascii_case("fatal");
+        if is_error {
             summary.errors += 1;
         }
-        // the plugin itself, not "BrownDustX Special Content" or other add-ons
-        let version = message.trim_start().strip_prefix("Loading [BrownDustX ");
-        if version.is_some_and(|rest| rest.starts_with(|c: char| c.is_ascii_digit())) {
+        let message = message.trim_start();
+        if is_browndustx_line(message, "Loading [BrownDustX ") {
             summary.browndustx_loaded = true;
+        }
+        // BepInEx logs "Loading" before it loads the plugin, and this line when that fails
+        // [Error  :   BepInEx] Error loading [BrownDustX 2.0.1] : reason
+        if is_error && source.trim() == "BepInEx" && is_browndustx_line(message, "Error loading [BrownDustX ") {
+            summary.browndustx_loaded = false;
         }
     }
     summary
+}
+
+/// the plugin itself, not "BrownDustX Special Content" or other add-ons: a version number follows the name
+fn is_browndustx_line(message: &str, start: &str) -> bool {
+    message
+        .strip_prefix(start)
+        .is_some_and(|rest| rest.starts_with(|c: char| c.is_ascii_digit()))
 }
 
 /// the Wine side, worked out by the caller (it depends on the launch settings)
@@ -222,9 +235,11 @@ pub fn run(game_dir: Option<&Path>, options: &Options) -> Vec<Check> {
                 let prefix = prefix.to_string_lossy().to_string();
                 match set {
                     Some(true) => Check::new("winhttpOverride", Ok).detail(prefix),
-                    Some(false) => Check::new("winhttpOverride", Error)
-                        .detail(prefix)
-                        .fix("winhttpOverride"),
+                    Some(false) => {
+                        let check = Check::new("winhttpOverride", Error).detail(prefix);
+                        // the override is only written when winhttp.dll is there
+                        if doorstop_dll { check.fix("winhttpOverride") } else { check }
+                    }
                     None => Check::new("winhttpOverride", Skip).detail(prefix),
                 }
             }
@@ -236,10 +251,15 @@ pub fn run(game_dir: Option<&Path>, options: &Options) -> Vec<Check> {
             let summary = summarize_log(&log.content);
             checks.push(Check::new("bepinexLog", Ok));
             if bdx_installed {
-                checks.push(Check::new(
-                    "browndustxLoaded",
-                    if summary.browndustx_loaded { Ok } else { Error },
-                ));
+                let status = if summary.browndustx_loaded {
+                    Ok
+                } else if log.truncated {
+                    // only the end of a long log was read, the startup lines may be cut off
+                    Skip
+                } else {
+                    Error
+                };
+                checks.push(Check::new("browndustxLoaded", status));
             }
             checks.push(match summary.errors {
                 0 => Check::new("logErrors", Ok),

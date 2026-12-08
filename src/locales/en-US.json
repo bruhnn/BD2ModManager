@@ -1089,7 +1089,8 @@
                 "browndustxLoaded": {
                     "label": "BrownDustX loaded",
                     "ok": "BrownDustX was loaded the last time the game started.",
-                    "error": "BrownDustX wasn't loaded the last time the game started. See the BepInEx log."
+                    "error": "BrownDustX wasn't loaded the last time the game started. See the BepInEx log.",
+                    "skip": "The log is too long to see the game start. Check the BepInEx log for BrownDustX."
                 },
                 "logErrors": {
                     "label": "Errors in the log",
