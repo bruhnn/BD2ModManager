@@ -47,6 +47,39 @@ interface GithubRelease {
 const isLoading = ref(false)
 const releases = ref([] as GithubRelease[])
 const enableOtherVersions = ref(false)
+// set when GitHub refuses the request because of the rate limit, holds the time it resets
+const rateLimitResetTime = ref('')
+
+// GitHub allows only 60 requests per hour without login, so keep the list for an hour
+const CACHE_DURATION_MS = 60 * 60 * 1000
+
+function getCacheKey() {
+    return `GITHUB_RELEASES_${props.releasesUrl}`
+}
+
+function loadCachedReleases(): GithubRelease[] | null {
+    try {
+        const cached = localStorage.getItem(getCacheKey())
+        if (!cached) return null
+
+        const parsed = JSON.parse(cached)
+        const age = Date.now() - parsed.savedAt
+        if (age > CACHE_DURATION_MS) return null
+
+        return parsed.releases
+    } catch {
+        return null
+    }
+}
+
+function saveCachedReleases(releasesToSave: GithubRelease[]) {
+    try {
+        const data = { savedAt: Date.now(), releases: releasesToSave }
+        localStorage.setItem(getCacheKey(), JSON.stringify(data))
+    } catch {
+        // the cache is optional, ignore storage errors
+    }
+}
 
 function filterAssets(assets: any[]) {
     if (!props.assetsFilterRegex) return assets
@@ -58,11 +91,40 @@ function filterAssets(assets: any[]) {
     });
 }
 
+function sortRecommendedFirst(list: GithubRelease[]) {
+    list.sort((a, b) => {
+        if (a.version === props.recommendedVersion) return -1
+        if (b.version === props.recommendedVersion) return 1
+        return 0
+    })
+}
+
 async function getReleases() {
+    rateLimitResetTime.value = ''
+
+    const cachedReleases = loadCachedReleases()
+    if (cachedReleases) {
+        releases.value = cachedReleases
+        sortRecommendedFirst(releases.value)
+        return
+    }
+
     isLoading.value = true
 
     try {
         const response = await fetch(props.releasesUrl)
+
+        if (!response.ok) {
+            const remaining = response.headers.get('x-ratelimit-remaining')
+            const resetHeader = response.headers.get('x-ratelimit-reset')
+
+            if (remaining === '0' && resetHeader) {
+                const resetDate = new Date(Number(resetHeader) * 1000)
+                rateLimitResetTime.value = resetDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            }
+
+            throw new Error(`GitHub returned ${response.status} ${response.statusText}`)
+        }
 
         const data: any[] = await response.json()
         
@@ -81,12 +143,10 @@ async function getReleases() {
             }))
         }))
 
+        saveCachedReleases(releases.value)
+
         // put the recommended version on top
-        releases.value.sort((a, b) => {
-            if (a.version === props.recommendedVersion) return -1
-            if (b.version === props.recommendedVersion) return 1
-            return 0;
-        });
+        sortRecommendedFirst(releases.value)
     } catch (error) {
         loggingStore.logError(`Error getting github releases from ${props.releasesUrl}:`, error)
     } finally {
@@ -178,6 +238,9 @@ function handleVersionSelected(downloadUrl: string) {
 
             <div v-else class="text-center py-8">
                 <p class="text-text-secondary mb-2">{{ $t('modLoaderTab.modals.installFromGithub.failedToLoadVersions') }}</p>
+                <p v-if="rateLimitResetTime" class="text-sm text-text-secondary mb-2">
+                    {{ $t('modLoaderTab.modals.installFromGithub.rateLimited', { time: rateLimitResetTime }) }}
+                </p>
                 <Button variant="primary" :label="$t('modLoaderTab.modals.installFromGithub.actions.retry')" @click="getReleases" />
             </div>
         </div>

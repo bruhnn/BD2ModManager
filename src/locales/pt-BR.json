@@ -1015,6 +1015,7 @@
                 "title": "Instalar do GitHub",
                 "loading": "Carregando releases do GitHub...",
                 "failedToLoadVersions": "Falha ao carregar versões",
+                "rateLimited": "O GitHub permite apenas um número limitado de requisições por hora. Tente novamente após {time}.",
                 "bepinexTitle": "Instalar BepInEx",
                 "configManagerTitle": "Instalar Configuration Manager",
                 "badges": {

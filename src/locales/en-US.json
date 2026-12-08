@@ -1015,6 +1015,7 @@
                 "title": "Install from GitHub",
                 "loading": "Loading releases from GitHub...",
                 "failedToLoadVersions": "Failed to load versions",
+                "rateLimited": "GitHub only allows a limited number of requests per hour. Try again after {time}.",
                 "bepinexTitle": "Install BepInEx",
                 "configManagerTitle": "Install Configuration Manager",
                 "badges": {

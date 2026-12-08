@@ -1015,6 +1015,7 @@
                 "title": "從 GitHub 安裝",
                 "loading": "正在從 GitHub 載入發行版本...",
                 "failedToLoadVersions": "載入版本失敗",
+                "rateLimited": "GitHub 限制了每小時的請求次數。請在 {time} 之後重試。",
                 "bepinexTitle": "安裝 BepInEx",
                 "configManagerTitle": "安裝 Configuration Manager",
                 "badges": {

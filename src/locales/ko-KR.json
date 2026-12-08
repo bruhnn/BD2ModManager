@@ -1015,6 +1015,7 @@
                 "title": "GitHub에서 설치",
                 "loading": "GitHub에서 릴리스를 불러오는 중...",
                 "failedToLoadVersions": "버전을 불러오지 못했습니다",
+                "rateLimited": "GitHub은 시간당 요청 수를 제한합니다. {time} 이후에 다시 시도하세요.",
                 "bepinexTitle": "BepInEx 설치",
                 "configManagerTitle": "Configuration Manager 설치",
                 "badges": {

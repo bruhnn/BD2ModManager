@@ -1015,6 +1015,7 @@
                 "title": "GitHub からインストール",
                 "loading": "GitHub からリリースを読み込み中...",
                 "failedToLoadVersions": "バージョンの読み込みに失敗しました",
+                "rateLimited": "GitHubは1時間あたりのリクエスト数を制限しています。{time}以降にもう一度お試しください。",
                 "bepinexTitle": "BepInEx をインストール",
                 "configManagerTitle": "Configuration Manager をインストール",
                 "badges": {
