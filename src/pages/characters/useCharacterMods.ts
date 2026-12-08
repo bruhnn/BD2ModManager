@@ -3,6 +3,11 @@ import { computed, type Ref } from 'vue'
 import type { Character } from '../../stores/characters'
 import { type BD2ModExtended, useModsStore } from '../../stores/mods'
 
+export function characterModType(mod: BD2ModExtended) {
+    const type = mod.modType?.type
+    return type === 'NPC' ? 'Standing' : type
+}
+
 export function useCharacterMods(costume: Readonly<Ref<Character | null>>) {
     const modsStore = useModsStore()
 
@@ -46,7 +51,7 @@ export function useCharacterMods(costume: Readonly<Ref<Character | null>>) {
         }
 
         installedMods.value.forEach(mod => {
-            const type = mod.modType?.type === 'NPC' ? 'Standing' : mod.modType?.type
+            const type = characterModType(mod)
 
             if (type && type in grouped) {
                 grouped[type as keyof typeof grouped].push(mod)

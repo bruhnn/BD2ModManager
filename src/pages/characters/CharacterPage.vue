@@ -9,10 +9,11 @@ import { useI18n } from 'vue-i18n'
 import { convertFileSrc } from '@tauri-apps/api/core'
 
 import { useCharactersStore } from '../../stores/characters'
-import { useModsStore } from '../../stores/mods'
+import { type BD2Mod, useModsStore } from '../../stores/mods'
 
 import { useHeader } from '../../composables/useHeader'
 import { useModActions } from '../../composables/useModActions'
+import { useModDelete } from '../../composables/useModDelete'
 import { getCharName, useLang } from '../../utils/formatCharName'
 import { useCharacterMods } from './useCharacterMods'
 
@@ -20,6 +21,8 @@ import Button from '../../components/common/Button.vue'
 import Image from '../../components/common/Image.vue'
 import Slider from '../../components/common/Slider.vue'
 import Modal from '../../components/common/Modal.vue'
+import RenameModModal from '../mods/modals/RenameModModal.vue'
+import UpdateAuthorModal from '../mods/modals/UpdateAuthorModal.vue'
 import CharacterPageModCard from './CharacterPageModCard.vue'
 
 const props = defineProps<{ characterId: string }>()
@@ -31,11 +34,14 @@ const lang = useLang()
 const charactersStore = useCharactersStore()
 const modsStore = useModsStore()
 
-const { toggleMods, previewMods } = useModActions()
+const { toggleMods, previewMods, setModAuthor, openModFolder } = useModActions()
+const { deleteMods } = useModDelete()
 
 const elementColors = { dark: '#9481a7', fire: '#9c3f42', water: '#379fff', wind: '#5d8e6a', light: '#aa9c6e' }
 const types = ['All', 'Standing', 'Cutscene', 'Dating'] as const
 
+const renameModal = useTemplateRef('renameModal')
+const authorModal = useTemplateRef('authorModal')
 const costumeNav = useTemplateRef('costumeNav')
 
 const cardWidth = useLocalStorage('character-page-card-width', 176)
@@ -78,6 +84,13 @@ const browseOrder = computed(() => {
 const browseIndex = computed(() => browseOrder.value.findIndex(c => c.character === costume.value?.character))
 
 const filtered = computed(() => filter.value === 'All' ? installedMods.value : modsByType.value[filter.value])
+
+function editAuthor(mod: BD2Mod) {
+    authorModal.value?.open({
+        mods: [{ name: mod.name, author: mod.author || '' }],
+        onSave: value => setModAuthor(mod, value.trim() || null),
+    })
+}
 
 function characterButton(step: number) {
     const previous = step < 0
@@ -211,13 +224,17 @@ watch(() => props.characterId, () => {
                     :style="{ '--card-width': cardWidth + 'px' }">
                     <CharacterPageModCard v-for="mod in filtered" :key="mod.name" :mod="mod"
                         :toggle-disabled="modsStore.isSyncing" @toggle="toggleMods(mod)" @preview="previewMods(mod)"
-                        @open-image="showArtwork = true">
+                        @show-in-list="router.push({ name: 'mods', query: { showMod: mod.name } })"
+                        @open-folder="openModFolder(mod)" @rename="renameModal?.open(mod)"
+                        @open-image="showArtwork = true" @edit-author="editAuthor(mod)" @delete-mod="deleteMods(mod)">
                         <Image :src="standingPortrait" :alt="artworkLabel"
                             error-src="/characters/standing/placeholder_character.png"
                             class="size-full object-cover" />
                     </CharacterPageModCard>
                 </div>
             </section>
+            <RenameModModal ref="renameModal" />
+            <UpdateAuthorModal ref="authorModal" />
             <Modal v-model:show="showArtwork" :title="artworkLabel" @close="showArtwork = false">
                 <Image :src="standingPortrait" :alt="artworkLabel"
                     error-src="/characters/standing/placeholder_character.png"

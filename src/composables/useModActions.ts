@@ -1,3 +1,5 @@
+import { invoke } from "@tauri-apps/api/core"
+import { openPath } from "../utils/opener"
 import { useI18n } from "vue-i18n"
 import { useLoggingStore } from "../stores/logging"
 import { BD2Mod, useModsStore } from "../stores/mods"
@@ -92,6 +94,44 @@ export function useModActions() {
         }
     }
 
+    async function openModFolder(mod: BD2Mod) {
+        loggingStore.logDebug('Opening mod folder:', mod.name)
+
+        const folderExists = await invoke('path_exists', { path: mod.path }).catch((error) => {
+            loggingStore.logError(`An error occurred while checking if mod folder exists for "${mod.name}":`, error)
+            return false
+        })
+
+        if (!folderExists) {
+            notificationStore.add({
+                type: 'error',
+                closable: true,
+                title: t('modsTab.notifications.openModFolder.error.notFound.title'),
+                message: t('modsTab.notifications.openModFolder.error.notFound.message', { modName: mod.name }),
+                duration: 5000,
+            })
+            return
+        }
+
+        const isFolder = await invoke('is_folder', { path: mod.path }).catch((error) => {
+            loggingStore.logError(`An error occurred while checking if mod path is a folder for "${mod.name}":`, error)
+            return false
+        })
+
+        if (!isFolder) {
+            notificationStore.add({
+                type: 'error',
+                closable: true,
+                title: t('modsTab.notifications.openModFolder.error.notDirectory.title'),
+                message: t('modsTab.notifications.openModFolder.error.notDirectory.message', { modName: mod.name }),
+                duration: 5000,
+            })
+            return
+        }
+
+        await openPath(mod.path)
+    }
+
     const MAX_PREVIEW_MODS = 12
 
     function previewMods(mods: BD2Mod | BD2Mod[]) {
@@ -143,6 +183,7 @@ export function useModActions() {
         toggleMods,
         renameMod,
         setModAuthor,
-        previewMods
+        previewMods,
+        openModFolder
     }
 }

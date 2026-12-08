@@ -384,6 +384,17 @@ const rowVirtualizerOptions = computed(() => ({
 
 const rowVirtualizer = useVirtualizer(rowVirtualizerOptions)
 
+function revealMod(name: string) {
+    const index = rows.value.findIndex(row => row.id === name)
+    if (index < 0) return
+
+    table.setRowSelection({ [name]: true })
+    anchorRowIndex.value = index
+    rowVirtualizer.value.scrollToIndex(index, { align: 'center' })
+}
+
+defineExpose({ revealMod })
+
 const virtualRows = computed(() => rowVirtualizer.value.getVirtualItems())
 const totalSize = computed(() => rowVirtualizer.value.getTotalSize())
 
