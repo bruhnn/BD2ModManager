@@ -25,7 +25,7 @@ use crate::config::{BD2Config, PartialAppConfig};
 use crate::manager::BD2ModManager;
 use crate::mods::metadata::ModMetadataStore;
 use crate::profiles::ProfileManager;
-#[cfg(not(debug_assertions))]
+#[cfg(not(dev))]
 use crate::state::BundledAssets;
 use crate::updater::commands::PendingUpdate;
 use crate::utils::data;
@@ -72,9 +72,9 @@ pub fn run() {
             let ids_raw = parts.get(1).copied().unwrap_or("");
             let ids: Vec<&str> = ids_raw.split(',').collect();
 
-            if let Some(bytes) = get_game_asset(ctx.app_handle(), &ids, category) {
+            if let Some((bytes, mime)) = get_game_asset(ctx.app_handle(), &ids, category) {
                 http::Response::builder()
-                    .header("Content-Type", "image/png")
+                    .header("Content-Type", mime)
                     .header("Access-Control-Allow-Origin", "http://tauri.localhost")
                     .header("Cache-Control", "public, max-age=604800") // 7 days cache
                     .body(bytes)
@@ -206,7 +206,7 @@ pub fn run() {
                 config: Arc::new(Mutex::new(config)),
             };
 
-            #[cfg(not(debug_assertions))]
+            #[cfg(not(dev))]
             {
                 let bundled_assets: std::collections::HashSet<String> = app
                     .asset_resolver()

@@ -119,16 +119,20 @@ async fn download_missing_assets(
             })?
             .iter()
             .filter_map(|character| {
-                let id = character["id"].as_str()?;
+                // Costumes with several ids keep their images under the first one.
+                let id = match character["id"].as_array() {
+                    Some(ids) => ids.first()?.as_str()?,
+                    None => character["id"].as_str()?,
+                };
 
                 let is_standing_bundled =
-                    bundled_assets.contains(&format!("/characters/standing/{}.png", id));
+                    bundled_assets.contains(&format!("/characters/standing/{}.webp", id));
                 let is_head_bundled =
                     bundled_assets.contains(&format!("/characters/heads/{}.png", id));
 
                 // check if is bundled and not already download
                 let is_standing_downloaded =
-                    standing_characters_dir.join(format!("{}.png", id)).exists();
+                    standing_characters_dir.join(format!("{}.webp", id)).exists();
                 let is_head_downloaded =
                     heads_characters_dir.join(format!("{}.png", id)).exists();
 
@@ -187,7 +191,7 @@ async fn download_missing_assets(
         debug!("Downloading missing assets for {character_id}; standing: {must_download_standing}, head: {must_download_head}");
 
         if *must_download_standing {
-            let standing_url = format!("{}{}.png", STANDING_ASSETS_BASE_URL, character_id);
+            let standing_url = format!("{}{}.webp", STANDING_ASSETS_BASE_URL, character_id);
             let response = client.get(&standing_url).send().await.map_err(|e| {
                 GameDataUpdateError::DownloadFailed(format!(
                     "standing asset for {character_id}: {e}"
@@ -202,7 +206,7 @@ async fn download_missing_assets(
                 })?;
 
                 tokio::fs::write(
-                    standing_characters_dir.join(format!("{}.png", character_id)),
+                    standing_characters_dir.join(format!("{}.webp", character_id)),
                     &bytes,
                 )
                 .await
