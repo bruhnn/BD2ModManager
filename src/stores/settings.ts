@@ -17,6 +17,38 @@ export interface LocatedGame {
     launcher: LauncherEntry | null,
 }
 
+// config/launch.rs
+export type LaunchMode = "auto" | "manual"
+export type RunnerKind = "wine" | "proton"
+
+export interface EnvVar {
+    key: string,
+    value: string,
+}
+
+export interface LinuxLaunchConfig {
+    mode: LaunchMode,
+    runner: RunnerKind,
+    runnerPath: string | null,
+    prefix: string | null,
+    useUmu: boolean,
+    wrapper: string | null,
+    env: EnvVar[],
+}
+
+// game/runners.rs
+export interface RunnerInfo {
+    kind: RunnerKind,
+    name: string,
+    path: string,
+    source: "system" | "steam" | "lutris" | "heroic" | "bottles",
+}
+
+export interface RunnerList {
+    runners: RunnerInfo[],
+    umu: string | null,
+}
+
 //game/commands.rs
 export type StagingPathError = { kind: "notFound" } | { kind: "overlapsGameMods" }
 
@@ -38,6 +70,7 @@ interface Settings {
     isFirstLaunch: boolean,
     recentGameDirectories: string[],
     recentStagingDirectories: string[],
+    linuxLaunch: LinuxLaunchConfig,
 }
 
 export const useSettingsStore = defineStore("settings", () => {

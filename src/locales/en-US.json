@@ -1067,6 +1067,97 @@
             "VersionMismatch": "Installed outside BD2ModManager",
             "PluginsInstalled": "Remove other plugins first",
             "NotInstalled": "Not installed."
+        },
+        "views": {
+            "manager": "Manager",
+            "bepinexLog": "BepInEx log",
+            "diagnostics": "Diagnostics"
+        },
+        "bepinexLog": {
+            "notFound": "BepInEx/LogOutput.log doesn't exist yet: BepInEx hasn't started. Launch the game once, then refresh.",
+            "lastWritten": "Last written {date}",
+            "truncated": "Only the end of the file is shown.",
+            "empty": "No lines match this filter.",
+            "filters": {
+                "all": "All",
+                "browndustx": "BrownDustX",
+                "problems": "Warnings and errors"
+            },
+            "open": "Open the file"
+        },
+        "diagnostics": {
+            "run": "Check again",
+            "fix": "Fix",
+            "fixed": "The winhttp override was added to the prefix.",
+            "intro": "Checks why BepInEx or BrownDustX might not load. Launch the game once after installing so the BepInEx log can be checked too.",
+            "checks": {
+                "gameDirectory": {
+                    "label": "Game folder",
+                    "ok": "{detail}",
+                    "error": "The game folder is not set, or BrownDust II.exe isn't in it."
+                },
+                "bepinex": {
+                    "label": "BepInEx",
+                    "ok": "BepInEx is installed.",
+                    "error": "BepInEx/core was not found. Install BepInEx."
+                },
+                "doorstopDll": {
+                    "label": "Doorstop (winhttp.dll)",
+                    "ok": "winhttp.dll is in the game folder.",
+                    "error": "winhttp.dll is missing from the game folder, so BepInEx can't start. Reinstall BepInEx."
+                },
+                "doorstopConfig": {
+                    "label": "Doorstop config",
+                    "ok": "doorstop_config.ini is valid.",
+                    "error": "doorstop_config.ini is missing. Reinstall BepInEx."
+                },
+                "doorstopDisabled": {
+                    "label": "Doorstop config",
+                    "error": "Doorstop is turned off: set enabled = true in doorstop_config.ini."
+                },
+                "doorstopTarget": {
+                    "label": "Doorstop config",
+                    "error": "doorstop_config.ini points to {detail}, which doesn't exist. Reinstall BepInEx."
+                },
+                "browndustx": {
+                    "label": "BrownDustX",
+                    "ok": "BrownDustX is installed.",
+                    "error": "BrownDustX is not installed."
+                },
+                "modsSynced": {
+                    "label": "Synced mods",
+                    "ok": "The BD2MM folder is in BrownDustX/mods.",
+                    "warn": "Mods were never synced: BrownDustX/mods/BD2MM doesn't exist."
+                },
+                "modsOutdated": {
+                    "label": "Synced mods",
+                    "warn": "Some changes aren't synced yet."
+                },
+                "winhttpOverride": {
+                    "label": "Wine override (winhttp)",
+                    "ok": "winhttp is set to native,builtin ({detail}).",
+                    "error": "Wine uses its own winhttp.dll in {detail}, so BepInEx doesn't start.",
+                    "skip": "No Wine prefix was found for this game folder, so the override can't be checked."
+                },
+                "bepinexLog": {
+                    "label": "BepInEx log",
+                    "ok": "BepInEx has started (LogOutput.log found).",
+                    "warn": "LogOutput.log doesn't exist: BepInEx has never started. Launch the game once. If it's still missing, Doorstop isn't loaded.",
+                    "skip": "Install BepInEx first.",
+                    "error": "Couldn't read LogOutput.log: {detail}"
+                },
+                "browndustxLoaded": {
+                    "label": "BrownDustX loaded",
+                    "ok": "BrownDustX was loaded the last time the game started.",
+                    "error": "BrownDustX wasn't loaded the last time the game started. See the BepInEx log.",
+                    "skip": "The log is too long to see the game start. Check the BepInEx log for BrownDustX."
+                },
+                "logErrors": {
+                    "label": "Errors in the log",
+                    "ok": "No errors in the last BepInEx log.",
+                    "warn": "{detail} error(s) in the last BepInEx log. See the BepInEx log."
+                }
+            }
         }
     },
     "settingsTab": {
@@ -1330,6 +1421,63 @@
                 }
             }
         },
+        "linux": {
+            "label": "Wine / Proton",
+            "sections": {
+                "mode": {
+                    "title": "Launch mode",
+                    "description": "How the game is started when you press Launch.",
+                    "auto": {
+                        "label": "Auto",
+                        "description": "Through the launcher that installed the game (Lutris, Heroic, Bottles, Faugus, Steam), or the system Wine in the prefix that contains the game."
+                    },
+                    "manual": {
+                        "label": "Manual",
+                        "description": "With the Wine or Proton runner and the prefix chosen below. Launching without mods also works in this mode."
+                    }
+                },
+                "runner": {
+                    "title": "Runner",
+                    "type": "Type",
+                    "detected": "Detected",
+                    "detectedPlaceholder": "Choose a detected runner",
+                    "noneDetected": "No runner found",
+                    "path": "Path",
+                    "wineHint": "A wine binary, a Wine build folder or a command name. Empty uses wine from PATH.",
+                    "protonHint": "The Proton folder (the one containing the proton script).",
+                    "umuProtonHint": "The Proton folder. Empty lets umu download and use UMU-Proton.",
+                    "useUmu": {
+                        "label": "Use umu-launcher",
+                        "description": "Recommended for Proton outside Steam: umu-run sets up the Steam Runtime the way Steam does."
+                    },
+                    "umuMissing": "umu-run was not found in PATH.",
+                    "refresh": "Search again"
+                },
+                "prefix": {
+                    "title": "Prefix",
+                    "label": "Wine prefix",
+                    "wineHint": "Empty uses ~/.wine.",
+                    "protonHint": "The compatdata folder (or its pfx folder). It is created on the first launch."
+                },
+                "advanced": {
+                    "title": "Advanced",
+                    "wrapper": {
+                        "label": "Wrapper command",
+                        "placeholder": "gamemoderun mangohud"
+                    },
+                    "env": {
+                        "label": "Environment variables",
+                        "key": "Name",
+                        "value": "Value",
+                        "add": "Add variable"
+                    }
+                },
+                "preview": {
+                    "title": "Command",
+                    "description": "What will run when you press Launch. The game output is written to game.log in the logs folder."
+                }
+            }
+        },
         "experimental": {
             "label": "Experimental",
             "sections": {
@@ -1399,13 +1547,17 @@
             "SyncMethodInvalid": "Invalid sync method: {method}",
             "GameRunning": "The game is already running.",
             "GameExecutableNotFound": "The game executable was not found at \"{path}\".",
-            "GameLauncherNotFound": "No launcher was found for this game folder. Launch the game from your launcher.",
-            "LaunchWithoutModsUnsupported": "Launching without mods is not supported on this system yet.",
+            "GameLauncherNotFound": "No launcher was found for this game folder. Launch the game from your launcher, or set a Wine/Proton runner in Settings › Wine / Proton.",
+            "LaunchWithoutModsUnsupported": "Launching without mods needs the manual mode. Set a Wine/Proton runner in Settings › Wine / Proton.",
             "GameLaunchFailed": "Failed to launch the game: {reason}",
             "BackupDirectoryInvalid": "The backup folder “{path}” can't be inside your mods folder or BrownDustX/mods. Choose another folder.",
             "ModsMoveFailed": "Could not move these mods: {mods}. A mod with the same name may already exist in the destination folder, or the folder is in use.",
             "SyncDisabledInGameFolder": "Sync is not available while the game folder is used as staging.",
-            "Unknown": "An unexpected error occurred. Check logs for more details."
+            "Unknown": "An unexpected error occurred. Check logs for more details.",
+            "RunnerNotSet": "No Wine or Proton runner is set. Choose one in Settings › Wine / Proton.",
+            "RunnerNotFound": "No Wine or Proton runner was found at \"{path}\".",
+            "PrefixNotSet": "No Wine prefix is set. Choose one in Settings › Wine / Proton.",
+            "UmuNotFound": "umu-run was not found. Install umu-launcher, or turn off \"Use umu-launcher\"."
         },
         "Io": {
             "NotFound": "That file or folder doesn't exist.",
