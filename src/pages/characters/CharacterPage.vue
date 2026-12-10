@@ -21,6 +21,7 @@ import Button from '../../components/common/Button.vue'
 import Image from '../../components/common/Image.vue'
 import Slider from '../../components/common/Slider.vue'
 import Modal from '../../components/common/Modal.vue'
+import Tooltip from '../../components/common/Tooltip.vue'
 import RenameModModal from '../mods/modals/RenameModModal.vue'
 import UpdateAuthorModal from '../mods/modals/UpdateAuthorModal.vue'
 import CharacterPageModCard from './CharacterPageModCard.vue'
@@ -157,7 +158,7 @@ watch([costumeNav, costume], ([nav]) => {
     const active = nav?.querySelector<HTMLElement>('[aria-current="page"]')
     if (!nav || !active) return
 
-    const top = active.offsetTop
+    const top = active.getBoundingClientRect().top - nav.getBoundingClientRect().top + nav.scrollTop
 
     if (top < nav.scrollTop) {
         nav.scrollTop = top
@@ -205,13 +206,15 @@ watch(() => props.characterId, () => {
                 <nav v-if="costumeChoices.length > 1" ref="costumeNav"
                     class="absolute top-1/2 right-3.5 flex max-h-[calc(100%-1rem)] -translate-y-1/2 flex-col gap-1 overflow-y-auto p-1 [scrollbar-width:thin]"
                     :aria-label="t('charactersTab.characterPage.costumes')">
-                    <RouterLink v-for="choice in costumeChoices" :key="choice.id" replace
-                        :to="{ name: 'character-page', params: { characterId: choice.id } }"
-                        :aria-current="costumeIds.includes(choice.id) ? 'page' : undefined"
-                        :title="choice.label" :aria-label="choice.label"
-                        class="size-8 shrink-0 overflow-hidden rounded border border-border-default bg-surface-card hover:bg-state-hover focus-visible:outline-2 focus-visible:outline-accent aria-[current=page]:border-accent aria-[current=page]:ring-1 aria-[current=page]:ring-accent">
-                        <Image :src="choice.head" alt="" error-src="/characters/heads/050001.png" class="size-full object-contain" />
-                    </RouterLink>
+                    <Tooltip v-for="choice in costumeChoices" :key="choice.id" :text="choice.label" placement="left" class="shrink-0">
+                        <RouterLink replace
+                            :to="{ name: 'character-page', params: { characterId: choice.id } }"
+                            :aria-current="costumeIds.includes(choice.id) ? 'page' : undefined"
+                            :aria-label="choice.label"
+                            class="size-8 shrink-0 overflow-hidden rounded border border-border-default bg-surface-card hover:bg-state-hover focus-visible:outline-2 focus-visible:outline-accent aria-[current=page]:border-accent aria-[current=page]:ring-1 aria-[current=page]:ring-accent">
+                            <Image :src="choice.head" alt="" error-src="/characters/heads/050001.png" class="size-full object-contain" />
+                        </RouterLink>
+                    </Tooltip>
                 </nav>
             </header>
             <section class="p-4 @5xl:px-8">
