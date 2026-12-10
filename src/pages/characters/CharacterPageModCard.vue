@@ -14,12 +14,15 @@ import Tooltip from '../../components/common/Tooltip.vue'
 const props = defineProps<{
     mod: BD2ModExtended
     toggleDisabled: boolean
+    frame: 1 | 2
+    frameCount: number
 }>()
 
 const emit = defineEmits<{
     toggle: []
     preview: []
     openImage: []
+    switchFrame: []
     showInList: []
     openFolder: []
     rename: []
@@ -55,6 +58,12 @@ const conflictText = computed(() => {
                 :title="$t('charactersTab.characterModal.viewImage')" :aria-label="$t('charactersTab.characterModal.viewImage')"
                 @click="emit('openImage')">
                 <slot />
+            </button>
+            <button v-if="frameCount > 1" type="button"
+                class="absolute right-1.5 bottom-1.5 h-6 px-[7px] rounded border border-border-default bg-surface-input text-text-primary text-[11px] font-medium tabular-nums cursor-pointer hover:bg-state-hover"
+                :title="$t('charactersTab.characterModal.switchThumbnail')"
+                @click="emit('switchFrame')">
+                {{ frame }}/{{ frameCount }}
             </button>
         </div>
 

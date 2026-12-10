@@ -54,12 +54,17 @@ const cardWidth = useLocalStorage('character-page-card-width', 176)
 const filter = ref<typeof types[number]>('All')
 const showArtwork = ref(false)
 const thumbnailFrames = ref<Record<string, Thumbnail[]>>({})
+const shownFrame = ref<Record<string, 1 | 2>>({})
+
+function switchThumbnailFrame(modName: string) {
+    shownFrame.value[modName] = shownFrame.value[modName] === 2 ? 1 : 2
+}
 
 function openModImage(modName: string) {
     const frames = thumbnailFrames.value[modName]
 
     if (frames?.length) {
-        imageViewer.value?.open(modName, frames, 1)
+        imageViewer.value?.open(modName, frames, shownFrame.value[modName] ?? 1)
     } else {
         showArtwork.value = true
     }
@@ -250,11 +255,14 @@ watch(() => props.characterId, () => {
                 <div v-else class="grid grid-cols-[repeat(auto-fill,min(100%,var(--card-width)))] gap-3"
                     :style="{ '--card-width': cardWidth + 'px' }">
                     <CharacterPageModCard v-for="mod in filtered" :key="mod.name" :mod="mod"
-                        :toggle-disabled="modsStore.isSyncing" @toggle="toggleMods(mod)" @preview="previewMods(mod)"
+                        :toggle-disabled="modsStore.isSyncing"
+                        :frame="shownFrame[mod.name] ?? 1" :frame-count="thumbnailFrames[mod.name]?.length ?? 0"
+                        @switch-frame="switchThumbnailFrame(mod.name)"
+                        @toggle="toggleMods(mod)" @preview="previewMods(mod)"
                         @show-in-list="router.push({ name: 'mods', query: { showMod: mod.name } })"
                         @open-folder="openModFolder(mod)" @rename="renameModal?.open(mod)"
                         @open-image="openModImage(mod.name)" @edit-author="editAuthor(mod)" @delete-mod="deleteMods(mod)">
-                        <ModThumbnail :name="mod.name" :alt="mod.name" fill-cutscenes
+                        <ModThumbnail :name="mod.name" :alt="mod.name" :frame="shownFrame[mod.name] ?? 1" fill-cutscenes
                             @frames="frames => thumbnailFrames[mod.name] = frames">
                             <Image :src="standingPortrait" :alt="artworkLabel"
                                 error-src="/characters/standing/placeholder_character.png"
