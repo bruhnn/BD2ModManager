@@ -2,7 +2,7 @@
 import { Columns3 } from '@lucide/vue'
 
 import { computed, h, ref, useTemplateRef, watch } from 'vue'
-import { useLocalStorage, useWindowSize } from '@vueuse/core'
+import { useElementSize, useLocalStorage } from '@vueuse/core'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 
@@ -49,6 +49,7 @@ const renameModal = useTemplateRef('renameModal')
 const authorModal = useTemplateRef('authorModal')
 const costumeNav = useTemplateRef('costumeNav')
 const imageViewer = useTemplateRef('imageViewer')
+const page = useTemplateRef('page')
 
 const cardWidth = useLocalStorage('character-page-card-width', 176)
 const filter = ref<typeof types[number]>('All')
@@ -115,10 +116,17 @@ function editAuthor(mod: BD2Mod) {
     })
 }
 
-const { width: windowWidth } = useWindowSize()
+const { width: pageWidth } = useElementSize(page)
 
-// characters shown on each side of the current one in the header
-const charactersPerSide = computed(() => windowWidth.value < 1200 ? 1 : 2)
+const charactersPerSide = computed(() => {
+    if (pageWidth.value >= 1000) return 2
+    if (pageWidth.value >= 640) return 1
+    if (pageWidth.value >= 420) return 2
+    return 1
+})
+
+const showCharacterNames = computed(() => pageWidth.value >= 640)
+const showCharacterHeads = computed(() => pageWidth.value >= 300)
 
 const characterChoices = computed(() => {
     if (!costume.value || browseIndex.value < 0) return []
@@ -152,7 +160,7 @@ function openCharacter(target: Character) {
 
 useHeader({
     title: computed(() => t('charactersTab.characterPage.title')),
-    buttons: [{ render: () => h(CharacterSwitcher, { choices: characterChoices.value, onSelect: openCharacter }) }],
+    buttons: [{ render: () => h(CharacterSwitcher, { choices: characterChoices.value, showHeads: showCharacterHeads.value, showNames: showCharacterNames.value, onSelect: openCharacter }) }],
     backButton: {
         get label() { return t('charactersTab.characterPage.back') },
         action: () => router.back(),
@@ -178,7 +186,7 @@ watch(() => props.characterId, () => {
 </script>
 
 <template>
-    <main class="@container h-full overflow-y-auto bg-surface-app text-text-primary">
+    <main ref="page" class="@container h-full overflow-y-auto bg-surface-app text-text-primary">
         <template v-if="costume">
             <header class="relative isolate flex min-h-48 items-center overflow-hidden bg-[#19181e] p-6 text-white @5xl:min-h-64 @5xl:p-10"
                 :class="element && 'bg-linear-to-r from-transparent from-10% via-(--element-color)/30 to-transparent to-95%'"
