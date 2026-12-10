@@ -1,14 +1,14 @@
 <script setup lang="ts">
-import { ChevronLeft, ChevronRight, Columns3 } from '@lucide/vue'
+import { Columns3 } from '@lucide/vue'
 
 import { computed, h, ref, useTemplateRef, watch } from 'vue'
-import { useLocalStorage } from '@vueuse/core'
+import { useLocalStorage, useWindowSize } from '@vueuse/core'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 
 import { convertFileSrc } from '@tauri-apps/api/core'
 
-import { useCharactersStore } from '../../stores/characters'
+import { type Character, useCharactersStore } from '../../stores/characters'
 import { type BD2Mod, useModsStore } from '../../stores/mods'
 
 import { useHeader } from '../../composables/useHeader'
@@ -27,6 +27,7 @@ import CharacterPageModCard from './CharacterPageModCard.vue'
 import ModThumbnail from '../../thumbnails/ModThumbnail.vue'
 import type { Thumbnail } from '../../thumbnails/modThumbnail'
 import CharacterImageViewer from './CharacterImageViewer.vue'
+import CharacterSwitcher, { type CharacterChoice } from './CharacterSwitcher.vue'
 
 const props = defineProps<{ characterId: string }>()
 
@@ -108,37 +109,44 @@ function editAuthor(mod: BD2Mod) {
     })
 }
 
-function characterButton(step: number) {
-    const previous = step < 0
-    const target = browseIndex.value < 0 ? undefined : browseOrder.value[browseIndex.value + step]
-    const name = target && getCharName(target, lang.value).character
-    const direction = t(previous ? 'charactersTab.characterPage.previous' : 'charactersTab.characterPage.next')
-    const label = name ? `${direction} (${name})` : direction
+const { width: windowWidth } = useWindowSize()
 
-    return h(Button, {
-        icon: previous ? ChevronLeft : ChevronRight,
-        label: name,
-        labelClass: 'max-w-28',
-        class: previous ? '' : 'flex-row-reverse',
-        size: 'sm',
-        variant: 'text',
-        disabled: !target,
-        tooltip: label,
-        'aria-label': label,
-        onClick: () => {
-            if (!target || !costume.value) return
+// characters shown on each side of the current one in the header
+const charactersPerSide = computed(() => windowWidth.value < 1200 ? 1 : 2)
 
-            visitedCostumes.set(costume.value.character, props.characterId)
+const characterChoices = computed(() => {
+    if (!costume.value || browseIndex.value < 0) return []
 
-            const id = visitedCostumes.get(target.character) ?? (typeof target.id === 'string' ? target.id : target.id[0])
-            router.replace({ name: 'character-page', params: { characterId: id } })
-        },
-    })
+    const choices: CharacterChoice[] = []
+    const first = Math.max(0, browseIndex.value - charactersPerSide.value)
+    const last = Math.min(browseOrder.value.length - 1, browseIndex.value + charactersPerSide.value)
+
+    for (let i = first; i <= last; i++) {
+        const character = i === browseIndex.value ? costume.value : browseOrder.value[i]
+
+        choices.push({
+            character,
+            name: getCharName(character, lang.value).character,
+            head: convertFileSrc(`heads/${character.id}`, 'bd2assets'),
+            current: i === browseIndex.value,
+        })
+    }
+
+    return choices
+})
+
+function openCharacter(target: Character) {
+    if (!costume.value || target.character === costume.value.character) return
+
+    visitedCostumes.set(costume.value.character, props.characterId)
+
+    const id = visitedCostumes.get(target.character) ?? (typeof target.id === 'string' ? target.id : target.id[0])
+    router.replace({ name: 'character-page', params: { characterId: id } })
 }
 
 useHeader({
     title: computed(() => t('charactersTab.characterPage.title')),
-    buttons: [{ render: () => characterButton(-1) }, { render: () => characterButton(1) }],
+    buttons: [{ render: () => h(CharacterSwitcher, { choices: characterChoices.value, onSelect: openCharacter }) }],
     backButton: {
         get label() { return t('charactersTab.characterPage.back') },
         action: () => router.back(),
