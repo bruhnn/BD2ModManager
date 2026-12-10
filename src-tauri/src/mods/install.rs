@@ -538,12 +538,10 @@ fn newest_file_millis(folder: &Path, files: &[String]) -> Option<u64> {
     files.iter().filter_map(|file| modified_millis(&folder.join(file))).max()
 }
 
-/// `incoming` is the extracted new version, `source` is what the user picked (archive or folder)
 pub fn compare_mods(installed: &Path, incoming: &Path, source: &Path) -> ModComparison {
     let installed_files = list_mod_files(installed);
     let incoming_files = list_mod_files(incoming);
 
-    // extracted files get the current time, so for an archive use the archive's own date
     let incoming_modified = if source.is_dir() {
         newest_file_millis(source, &list_mod_files(source))
     } else {
@@ -556,15 +554,31 @@ pub fn compare_mods(installed: &Path, incoming: &Path, source: &Path) -> ModComp
     }
 }
 
-/// Copies the installed mod to <backup_directory>/import-<date>/<mod name> and returns that path
-pub fn backup_mod(mod_path: &Path, backup_directory: &Path, mod_name: &str) -> Result<PathBuf, ModInstallError> {
-    let backup_path = backup_directory
-        .join(format!("import-{}", chrono::Local::now().format("%Y%m%d_%H%M%S")))
-        .join(mod_name);
-
-    if backup_path.exists() {
-        std::fs::remove_dir_all(&backup_path)?;
+/// Returns `path`, or "<path> (2)", "<path> (3)"... if it is taken
+fn unused_path(path: PathBuf) -> PathBuf {
+    if !path.exists() {
+        return path;
     }
+
+    let name = path.file_name().unwrap_or_default().to_string_lossy().to_string();
+    let mut number = 2;
+    loop {
+        let candidate = path.with_file_name(format!("{} ({})", name, number));
+        if !candidate.exists() {
+            return candidate;
+        }
+        number += 1;
+    }
+}
+
+/// Copies the installed mod to <backup_directory>/import-<date>/<mod name> and returns that path.
+/// An older backup is never overwritten, a second one in the same second gets " (2)".
+pub fn backup_mod(mod_path: &Path, backup_directory: &Path, mod_name: &str) -> Result<PathBuf, ModInstallError> {
+    let backup_path = unused_path(
+        backup_directory
+            .join(format!("import-{}", chrono::Local::now().format("%Y%m%d_%H%M%S")))
+            .join(mod_name),
+    );
 
     info!("Backing up {:?} to {:?}", mod_path, backup_path);
     if let Err(error) = copy_dir_all(mod_path, &backup_path) {
@@ -574,20 +588,18 @@ pub fn backup_mod(mod_path: &Path, backup_directory: &Path, mod_name: &str) -> R
     Ok(backup_path)
 }
 
-/// Puts `new_folder` in place of `mod_path`. The old folder is renamed first so it can be put back if this fails.
 pub fn replace_mod_folder(mod_path: &Path, new_folder: &Path) -> std::io::Result<()> {
     let folder_name = mod_path.file_name().unwrap_or_default().to_string_lossy();
-    let old_folder = mod_path.with_file_name(format!(".tmp_replaced_{}", folder_name));
 
-    if old_folder.exists() {
-        std::fs::remove_dir_all(&old_folder)?;
-    }
+    let old_folder = unused_path(mod_path.with_file_name(format!(".tmp_replaced_{}", folder_name)));
 
     std::fs::rename(mod_path, &old_folder)?;
 
     if let Err(error) = std::fs::rename(new_folder, mod_path) {
         error!("Failed to move the new mod folder in place: {:?}", error);
-        let _ = std::fs::rename(&old_folder, mod_path);
+        if let Err(restore_error) = std::fs::rename(&old_folder, mod_path) {
+            error!("Failed to put the old mod folder back, it is still at {:?}: {:?}", old_folder, restore_error);
+        }
         return Err(error);
     }
 
@@ -597,14 +609,26 @@ pub fn replace_mod_folder(mod_path: &Path, new_folder: &Path) -> std::io::Result
     Ok(())
 }
 
-/// Copies every file of `new_folder` over `mod_path`, files only `mod_path` has are kept
-pub fn merge_mod_folder(mod_path: &Path, new_folder: &Path) -> std::io::Result<()> {
-    for file in list_mod_files(new_folder) {
-        let target = mod_path.join(&file);
-        if let Some(parent) = target.parent() {
-            std::fs::create_dir_all(parent)?;
-        }
-        std::fs::copy(new_folder.join(&file), &target)?;
+
+pub fn merge_mod_folder(mod_path: &Path, new_folder: &Path) -> Result<(), ModInstallError> {
+    let folder_name = mod_path.file_name().unwrap_or_default().to_string_lossy();
+    let merged_folder = unused_path(mod_path.with_file_name(format!(".tmp_merge_{}", folder_name)));
+
+    // the mod folder can be a link, copy the folder it points to
+    let installed_folder = std::fs::canonicalize(mod_path)?;
+    if let Err(error) = copy_dir_all(&installed_folder, &merged_folder) {
+        let _ = std::fs::remove_dir_all(&merged_folder);
+        return Err(error);
+    }
+
+    if let Err(error) = copy_dir_all(new_folder, &merged_folder) {
+        let _ = std::fs::remove_dir_all(&merged_folder);
+        return Err(error);
+    }
+
+    if let Err(error) = replace_mod_folder(mod_path, &merged_folder) {
+        let _ = std::fs::remove_dir_all(&merged_folder);
+        return Err(error.into());
     }
     Ok(())
 }
