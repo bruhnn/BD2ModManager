@@ -10,6 +10,7 @@ use walkdir::WalkDir;
 use crate::{previewer::manifest::verify_manifest, utils::path::get_previews_dir};
 
 const BUNDLED_PREVIEW_JSON: &str = include_str!("../../../public/preview/version.json");
+const BUNDLED_THUMBNAIL_SCENES: &str = include_str!("../../../public/preview/manager-thumbnail-scenes.json");
 
 static ACTIVE_PREVIEW_VERSION: Mutex<Option<Version>> = Mutex::new(None);
 
@@ -214,10 +215,49 @@ pub fn choose_preview(app_handle: &AppHandle) {
     }
 }
 
+fn active_download() -> Option<Version> {
+    if tauri::is_dev() { return None; }
+    ACTIVE_PREVIEW_VERSION.lock().unwrap().clone()
+}
+
+fn preview_path(download: Option<&Version>) -> String {
+    match download {
+        Some(version) => format!("previews/{version}/index.html"),
+        None => "preview/index.html".into(),
+    }
+}
+
 pub fn get_preview_path() -> String {
-    match &*ACTIVE_PREVIEW_VERSION.lock().unwrap() {
-        Some(version) if !tauri::is_dev() => format!("previews/{version}/index.html"),
-        _ => "preview/index.html".into(),
+    preview_path(active_download().as_ref())
+}
+
+// first preview version that keeps the thumbnail frames inside its cutscene files
+const THUMBNAIL_PREVIEW_VERSION: Version = Version::new(1, 3, 0);
+
+pub struct ThumbnailPreview {
+    pub path: String,
+    pub version: Version,
+    // text of its manager-thumbnail-scenes.json: revision and thumbnail frame count of each cutscene
+    pub scenes: String,
+}
+
+// the preview that renders thumbnails.
+// downloaded previews older than 1.3.0 don't have the thumbnail frames, so use the bundled one
+pub fn thumbnail_preview() -> ThumbnailPreview {
+    if let Some(version) = active_download().filter(|version| *version >= THUMBNAIL_PREVIEW_VERSION) {
+        let scenes = ALL_PREVIEWS_DIR
+            .get()
+            .and_then(|dir| fs::read_to_string(dir.join(version.to_string()).join("manager-thumbnail-scenes.json")).ok());
+
+        if let Some(scenes) = scenes {
+            return ThumbnailPreview { path: preview_path(Some(&version)), version, scenes };
+        }
+    }
+
+    ThumbnailPreview {
+        path: preview_path(None),
+        version: get_bundled_preview_version(),
+        scenes: BUNDLED_THUMBNAIL_SCENES.to_string(),
     }
 }
 

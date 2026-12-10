@@ -271,6 +271,7 @@
     "titlebar": {
         "activeDownloads": {
             "characterAssets": "角色资源",
+            "modThumbnails": "正在生成模组缩略图",
             "title": "下载",
             "empty": "没有正在进行的下载"
         },

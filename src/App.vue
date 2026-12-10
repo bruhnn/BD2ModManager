@@ -8,6 +8,7 @@ import { getCurrentWindow } from "@tauri-apps/api/window"
 
 import { useSettingsStore } from "./stores/settings"
 import { useModsStore } from "./stores/mods"
+import { generateMissingThumbnails } from "./thumbnails/modThumbnail"
 
 import { useAppInitializer } from "./composables/useAppInit"
 import { usePreviewModChanges } from "./composables/usePreviewModChanges"
@@ -51,6 +52,19 @@ let unlistenClose: (() => void) | null = null
 let unlistenPreviewShow: (() => void) | null = null
 
 const isPreviewOpen = ref(false)
+
+watch(
+  [() => modsStore.mods, isPreviewOpen],
+  ([mods, previewOpen], _, onCleanup) => {
+    if (previewOpen) return
+
+    const controller = new AbortController()
+    onCleanup(() => controller.abort())
+
+    void generateMissingThumbnails(mods.map(mod => mod.name), controller.signal, modsStore.modsDiscovered)
+  },
+  { immediate: true },
+)
 
 function showPreview() {
   isPreviewOpen.value = true

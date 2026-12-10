@@ -18,6 +18,7 @@ pub mod themes;
 pub mod utils;
 pub mod supporter;
 pub mod previewer;
+pub mod thumbnails;
 
 pub use state::AppState;
 
@@ -94,7 +95,11 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
         .plugin(tauri_plugin_store::Builder::new().build())
-        .plugin(tauri_plugin_window_state::Builder::new().build())
+        .plugin(
+            tauri_plugin_window_state::Builder::new()
+                .with_denylist(&[thumbnails::renderer::RENDERER_LABEL])
+                .build(),
+        )
         .plugin(
             tauri_plugin_log::Builder::new()
                 .clear_targets()
@@ -127,6 +132,15 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .setup(|app| {
             log::info!("Starting app...");
+
+            if let Some(main) = app.get_webview_window("main") {
+                let handle = app.handle().clone();
+                main.on_window_event(move |event| {
+                    if let tauri::WindowEvent::Destroyed = event {
+                        thumbnails::renderer::close_thumbnail_renderer(&handle);
+                    }
+                });
+            }
 
             #[cfg(windows)]
             if let Some(window) = app.get_webview_window("main") {
@@ -257,6 +271,11 @@ pub fn run() {
             mods::commands::get_old_spine_mods,
             mods::commands::convert_old_spine_mods,
             mods::commands::preview_mods,
+            thumbnails::plan::get_mod_thumbnail,
+            thumbnails::cache::find_or_save_thumbnail,
+            thumbnails::cache::delete_unused_thumbnails,
+            thumbnails::renderer::start_thumbnail_renderer,
+            thumbnails::renderer::stop_thumbnail_renderer,
             // profiles
             profiles::commands::get_profiles,
             profiles::commands::switch_profile,

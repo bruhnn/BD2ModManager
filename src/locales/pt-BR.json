@@ -271,6 +271,7 @@
     "titlebar": {
         "activeDownloads": {
             "characterAssets": "Recursos dos personagens",
+            "modThumbnails": "Gerando miniaturas dos mods",
             "title": "Downloads",
             "empty": "Nenhum download em andamento"
         },

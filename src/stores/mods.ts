@@ -119,6 +119,8 @@ export const useModsStore = defineStore('mods', () => {
     const notificationStore = useNotificationStore()
 
     const modsCache = ref<Map<string, BD2Mod>>(new Map())
+    // true once the mods folder was scanned, so the list has every installed mod
+    const modsDiscovered = ref(false)
 
     const autoSyncMs = computed(() => settingsStore.settings.autoSyncModsDelay)
 
@@ -236,6 +238,7 @@ export const useModsStore = defineStore('mods', () => {
     async function discoverMods(options: { clearNewTags?: boolean } = {}): Promise<BD2Mod[]> {
         const mods = await invoke<BD2Mod[]>("discover_mods", { clearNewTags: options.clearNewTags ?? false })
         setMods(mods)
+        modsDiscovered.value = true
         await checkIsSyncNeeded()
         return mods
     }
@@ -504,6 +507,7 @@ export const useModsStore = defineStore('mods', () => {
         isSyncNeeded: readonly(isSyncNeeded),
         isSyncBlocked: readonly(isSyncBlocked),
         discoverMods,
+        modsDiscovered,
         applyPreviewModChanges,
         enableMods,
         disableMods,

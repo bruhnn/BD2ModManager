@@ -5,11 +5,13 @@ import { computed, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { UpdateStatus, useUpdater } from '../composables/useUpdater'
+import { useThumbnailsStore } from '../stores/thumbnails'
 
 import Popover from './common/Popover.vue'
 
 const { t } = useI18n()
 const { appUpdate, modPreviewUpdate, gameDataUpdate } = useUpdater()
+const thumbnails = useThumbnailsStore()
 
 function getProgress(downloaded: number, total: number | null) {
   if (!total) return null
@@ -81,6 +83,15 @@ const liveDownloads = computed(() => {
         })
       }
     }
+  }
+
+  if (thumbnails.active > 0) {
+    items.push({
+      id: 'mod-thumbnails',
+      name: t('titlebar.activeDownloads.modThumbnails'),
+      detail: `${thumbnails.finished} / ${thumbnails.total}`,
+      progress: thumbnails.finished / thumbnails.total * 100,
+    })
   }
 
   return items

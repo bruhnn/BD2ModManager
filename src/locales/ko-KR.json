@@ -271,6 +271,7 @@
     "titlebar": {
         "activeDownloads": {
             "characterAssets": "캐릭터 리소스",
+            "modThumbnails": "모드 썸네일 생성 중",
             "title": "다운로드",
             "empty": "진행 중인 다운로드 없음"
         },

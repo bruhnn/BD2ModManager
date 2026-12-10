@@ -6,6 +6,8 @@ import { join } from 'node:path';
 
 const RELEASE_URL = process.env.PREVIEW_RELEASE_URL ?? 'https://github.com/bruhnn/BD2ModPreview/releases/latest/download';
 const FOLDER_OUTPUT = 'public/preview';
+// the first Preview that keeps the mod thumbnail frames inside its cutscene files
+const MIN_PREVIEW_VERSION = '1.3.0';
 
 async function download(name) {
     const response = await fetch(`${RELEASE_URL}/${name}`);
@@ -40,6 +42,10 @@ const managerVersion = JSON.parse(readFileSync('src-tauri/tauri.conf.json', 'utf
 
 if (isNewer(manifest.min_manager_version, managerVersion)) {
     throw new Error(`Preview ${manifest.version} needs BD2ModManager ${manifest.min_manager_version}, this is ${managerVersion}`);
+}
+
+if (isNewer(MIN_PREVIEW_VERSION, manifest.version)) {
+    throw new Error(`Preview ${manifest.version} is older than ${MIN_PREVIEW_VERSION}, which the mod thumbnails need. Set PREVIEW_RELEASE_URL to a newer Preview release.`);
 }
 
 const zip = await download('preview.zip');

@@ -27,6 +27,15 @@ function removeStandingPngs(): Plugin {
 export default defineConfig(async () => ({
   plugins: [vue(), tailwindcss(), vueDevTools(), svgLoader(), removeStandingPngs()],
 
+  build: {
+    rollupOptions: {
+      input: {
+        main: "index.html",
+        "thumbnail-renderer": "thumbnail-renderer.html",
+      },
+    },
+  },
+
   // Vite options tailored for Tauri development and only applied in `tauri dev` or `tauri build`
   //
   // 1. prevent Vite from obscuring rust errors
