@@ -79,6 +79,10 @@ const conflictText = computed(() => {
             <h3 class="h-9 text-[13px] leading-[18px] font-semibold line-clamp-2 wrap-anywhere"
                 :class="mod.enabled ? 'text-text-primary' : 'text-text-secondary'"
                 :title="mod.name">
+                <span v-if="mod.isNew"
+                    class="mr-1.5 text-mod-new font-extrabold text-[12.5px] tracking-[0.3px] [text-shadow:0_0_6px_var(--color-mod-new-glow)]">
+                    {{ t('modsTab.modlist.newTag') }}
+                </span>
                 {{ mod.name }}
             </h3>
             <p class="mt-0.5 flex items-baseline gap-2 text-xs leading-4 text-text-secondary">
