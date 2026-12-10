@@ -833,10 +833,12 @@
                 "description": "이 캐릭터에 대한 인덱스에 사용 가능한 모드가 없습니다."
             },
             "compareAll": "모두 비교",
+            "noThumbnail": "모드 미리보기 이미지가 없습니다",
             "previewMod": "모드 미리보기",
             "unknownAuthor": "작성자 알 수 없음",
             "conflict": "충돌",
             "conflictTooltip": "함께 활성화됨: {mods}. 충돌을 해결하려면 이 유형의 모드를 하나만 활성화하세요.",
+            "switchThumbnail": "썸네일 전환",
             "viewImage": "전체 이미지 보기",
             "enableMod": "모드 활성화",
             "disableMod": "모드 비활성화"

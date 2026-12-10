@@ -833,10 +833,12 @@
                 "description": "このキャラクターのインデックスに利用可能なModはありません。"
             },
             "compareAll": "すべて比較",
+            "noThumbnail": "MODのサムネイルはありません",
             "previewMod": "MODをプレビュー",
             "unknownAuthor": "作者不明",
             "conflict": "競合",
             "conflictTooltip": "同時に有効: {mods}。競合を解消するには、この種類のMODを1つだけ有効にしてください。",
+            "switchThumbnail": "サムネイルを切り替え",
             "viewImage": "画像を拡大表示",
             "enableMod": "MODを有効化",
             "disableMod": "MODを無効化"

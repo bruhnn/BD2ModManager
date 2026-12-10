@@ -833,10 +833,12 @@
                 "description": "There are no mods available in the index for this character."
             },
             "compareAll": "Compare all",
+            "noThumbnail": "No mod thumbnail available",
             "previewMod": "Preview Mod",
             "unknownAuthor": "Unknown author",
             "conflict": "Conflict",
             "conflictTooltip": "Also enabled: {mods}. Keep one mod of this type enabled to clear the conflict.",
+            "switchThumbnail": "Switch thumbnail",
             "viewImage": "View full image",
             "enableMod": "Enable mod",
             "disableMod": "Disable mod"

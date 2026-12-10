@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { X, Calendar, Eye, Tag, Columns3 } from '@lucide/vue';
+import { X, Calendar, Tag, Columns3 } from '@lucide/vue';
 
-import { computed, ref } from 'vue';
+import { computed, toRef, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Tab, TabGroup, TabList, TabPanels, TabPanel } from '@headlessui/vue';
 
@@ -17,8 +17,10 @@ import { getCharName, useLang } from '../../../utils/formatCharName.ts';
 
 import Modal from '../../../components/common/Modal.vue';
 import Image from '../../../components/common/Image.vue';
+import CharacterImageViewer from '../CharacterImageViewer.vue';
+import { useCharacterMods } from '../useCharacterMods';
 import Button from '../../../components/common/Button.vue';
-import Checkbox from '../../../components/common/Checkbox.vue';
+import CharacterModCard from './CharacterModCard.vue';
 
 const loggingStore = useLoggingStore();
 const notificationStore = useNotificationStore();
@@ -37,57 +39,16 @@ const props = defineProps<{
 const modsStore = useModsStore();
 const isOpeningPreview = ref(false);
 
-const costumeIds = computed((): string[] => {
-    const id = props.selectedCostume?.id;
-    return Array.isArray(id) ? [...id] : id ? [id as string] : [];
-});
-
-const installedMods = computed(() => {
-    if (!props.selectedCostume) return [];
-    return modsStore.extendedMods.filter(mod => {
-        if (!mod.modType) return false;
-        const { type } = mod.modType;
-        if (['Cutscene', 'Standing'].includes(type)) {
-            return 'id' in mod.modType && costumeIds.value.includes(mod.modType.id);
-        }
-        if (type === 'NPC') {
-            if (!mod.character) return false;
-            const modCharIds = Array.isArray(mod.character.id) ? [...mod.character.id] : [mod.character.id];
-            return modCharIds.some(id => costumeIds.value.includes(id));
-        }
-        if (type === 'Dating') {
-            return 'id' in mod.modType && mod.modType.id === props.selectedCostume?.dating_id;
-        }
-        return false;
-    });
-});
-
-const modsByType = computed(() => {
-    const grouped = {
-        Standing: [] as BD2Mod[],
-        Cutscene: [] as BD2Mod[],
-        Dating: [] as BD2Mod[]
-    };
-    installedMods.value.forEach(mod => {
-        const type = mod.modType?.type === 'NPC' ? 'Standing' : mod.modType?.type;
-        if (type && type in grouped) {
-            grouped[type as keyof typeof grouped].push(mod);
-        }
-    });
-    return grouped;
-});
-
-const enabledModsCount = computed(() =>
-    installedMods.value.filter(mod => mod.enabled).length
-);
+const { costumeIds, installedMods, modsByType, enabledModsCount } = useCharacterMods(toRef(props, 'selectedCostume'));
 
 async function openPreviewMod(mod: BD2Mod | BD2Mod[]) {
     if (isOpeningPreview.value) return;
     isOpeningPreview.value = true;
-    modsStore.previewMods(Array.isArray(mod) ? mod.map(entry => entry.name) : [mod.name]).then(() => {
+    try {
+        await modsStore.previewMods(Array.isArray(mod) ? mod.map(entry => entry.name) : [mod.name]);
         loggingStore.logDebug("Mod preview opened successfully");
-    }).catch((error) => {
-        let errorMsg = getErrorMessage(t, error);
+    } catch (error) {
+        const errorMsg = getErrorMessage(t, error);
         notificationStore.add({
             type: "error",
             closable: true,
@@ -96,9 +57,9 @@ async function openPreviewMod(mod: BD2Mod | BD2Mod[]) {
             duration: 5000
         });
         loggingStore.logError("Error previewing mod:", error);
-    }).finally(() => {
+    } finally {
         isOpeningPreview.value = false;
-    });
+    }
 }
 
 const imageUrl = computed(() => {
@@ -108,6 +69,8 @@ const imageUrl = computed(() => {
 
 const lang = useLang()
 
+const imageViewer = ref<InstanceType<typeof CharacterImageViewer>>();
+
 const charName = computed(() => {   
     if (!props.selectedCostume) return
     return getCharName(props.selectedCostume, lang.value)
@@ -115,7 +78,8 @@ const charName = computed(() => {
 </script>
 
 <template>
-    <Modal v-model:show="show" size="lg" @close="() => show = false">
+    <Modal v-model:show="show" size="lg"
+        :close-on-escape="!imageViewer?.isOpen" @close="show = false">
         <template #footer>
             <div class="flex p-3 justify-end items-center w-full border-t border-border-default">
                 <Button variant="default" :label="$t('common.actions.close')" @click="show = false" />
@@ -187,8 +151,8 @@ const charName = computed(() => {
                         </Tab>
                     </TabList>
 
-                    <TabPanels as="div" class="min-h-0">
-                        <TabPanel v-for="(mods, type) in modsByType" :key="type" class="flex flex-col h-100">
+                    <TabPanels as="div" class="flex flex-col min-h-0">
+                        <TabPanel v-for="(mods, type) in modsByType" :key="type" class="flex flex-col h-105 min-h-0">
                             <div class="flex items-center justify-between gap-3 px-4 py-2 border-b border-border-default shrink-0">
                                 <span class="text-sm text-text-secondary font-semibold">
                                     {{ $t('charactersTab.characterModal.enabledMods') }}: {{ mods.filter(m => m.enabled).length }}/{{ mods.length }}
@@ -201,26 +165,21 @@ const charName = computed(() => {
                                     <p class="text-sm font-medium mb-1">{{ $t('charactersTab.characterModal.noModsFound.title') }}</p>
                                     <p class="text-xs text-text-secondary">{{ $t('charactersTab.characterModal.noModsFound.description') }}</p>
                                 </div>
-                                <template v-else>
-                                        <div v-for="mod in mods" :key="mod.name"
-                                            class="flex items-center gap-3 px-4 py-3 border-b border-border-default hover:bg-state-hover transition-colors">
-                                            <Checkbox :model-value="mod.enabled" @update:model-value="toggleMod(mod)" :disabled="modsStore.isSyncing" class="shrink-0" />
-                                            <button @click="openPreviewMod(mod)" :disabled="isOpeningPreview"
-                                                class="w-5 h-5 flex items-center justify-center shrink-0 cursor-pointer text-text-secondary hover:text-text-primary transition-colors disabled:opacity-50"
-                                                :aria-label="$t('charactersTab.characterModal.previewMod')">
-                                                <Eye class="w-5 h-5 shrink-0" />
-                                            </button>
-                                            <div class="flex-1 min-w-0">
-                                                <p class="text-sm truncate" :class="mod.enabled ? 'text-text-primary' : 'text-text-secondary'">{{ mod.name }}</p>
-                                                <p v-if="mod.author" class="text-xs text-text-secondary mt-0.5">{{ mod.author }}</p>
-                                            </div>
-                                        </div>
-                                </template>
+                                <div v-else class="grid grid-cols-[repeat(auto-fill,160px)] gap-3 p-4">
+                                    <CharacterModCard v-for="mod in mods" :key="mod.name" :mod="mod"
+                                        :toggle-disabled="modsStore.isSyncing"
+                                        :preview-disabled="isOpeningPreview"
+                                        @toggle="toggleMod(mod)"
+                                        @preview="openPreviewMod(mod)"
+                                        @open-image="(frames, frame) => imageViewer?.open(mod.name, frames, frame)" />
+                                </div>
                             </div>
                         </TabPanel>
                     </TabPanels>
                 </TabGroup>
             </div>
+
+            <CharacterImageViewer ref="imageViewer" />
         </div>
     </Modal>
 </template>

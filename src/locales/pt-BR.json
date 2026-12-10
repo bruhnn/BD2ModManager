@@ -833,10 +833,12 @@
                 "description": "Não há mods disponíveis no índice para este personagem."
             },
             "compareAll": "Comparar todos",
+            "noThumbnail": "Miniatura do mod indisponível",
             "previewMod": "Visualizar Mod",
             "unknownAuthor": "Autor desconhecido",
             "conflict": "Conflito",
             "conflictTooltip": "Também ativado: {mods}. Mantenha só um mod deste tipo ativado para resolver o conflito.",
+            "switchThumbnail": "Trocar miniatura",
             "viewImage": "Ver imagem completa",
             "enableMod": "Ativar mod",
             "disableMod": "Desativar mod"

@@ -833,10 +833,12 @@
                 "description": "该角色在索引中没有可用的模组。"
             },
             "compareAll": "比较全部",
+            "noThumbnail": "暂无模组缩略图",
             "previewMod": "预览模组",
             "unknownAuthor": "作者未知",
             "conflict": "冲突",
             "conflictTooltip": "同时启用：{mods}。此类型只保留一个已启用的模组即可解决冲突。",
+            "switchThumbnail": "切换缩略图",
             "viewImage": "查看完整图片",
             "enableMod": "启用模组",
             "disableMod": "禁用模组"
