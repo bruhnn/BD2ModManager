@@ -1231,6 +1231,13 @@
                         "description": "選取服裝時，在彈出視窗中開啟角色詳細資料。"
                     }
                 },
+                "thumbnails": {
+                    "title": "過場動畫縮圖",
+                    "backgrounds": "顯示過場動畫背景",
+                    "description": "即使預覽面板已關閉，也會為已安裝的過場動畫模組下載缺少的背景圖。",
+                    "regenerate": "重新產生過場動畫縮圖",
+                    "queued": "預覽面板關閉時將重新產生過場動畫縮圖。"
+                },
                 "columns": {
                     "title": "模組清單欄位",
                     "visibleColumns": {

@@ -1231,6 +1231,13 @@
                         "description": "选择服装时，在弹窗中打开角色详情。"
                     }
                 },
+                "thumbnails": {
+                    "title": "过场动画缩略图",
+                    "backgrounds": "显示过场动画背景",
+                    "description": "即使预览面板已关闭，也会为已安装的过场动画模组下载缺少的背景图。",
+                    "regenerate": "重新生成过场动画缩略图",
+                    "queued": "预览面板关闭时将重新生成过场动画缩略图。"
+                },
                 "columns": {
                     "title": "模组列表列",
                     "visibleColumns": {

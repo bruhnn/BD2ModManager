@@ -5,6 +5,7 @@ import { useIntersectionObserver } from '@vueuse/core'
 import { computed, ref, watch } from 'vue'
 
 import { useModsStore } from '../stores/mods'
+import { usePreferencesStore } from '../stores/preferences'
 import { useThumbnailsStore } from '../stores/thumbnails'
 import { getModThumbnail } from './modThumbnail'
 import type { Thumbnail } from './modThumbnail'
@@ -21,6 +22,7 @@ const emit = defineEmits<{
 }>()
 
 const modsStore = useModsStore()
+const preferences = usePreferencesStore()
 const thumbnailsStore = useThumbnailsStore()
 
 const root = ref<HTMLElement>()
@@ -46,7 +48,7 @@ const current = computed(() => {
 })
 
 const fillsBox = computed(() => !!current.value?.cutscene && !!props.fillCutscenes)
-const showsBlurredBackground = computed(() => !!current.value?.cutscene && !fillsBox.value)
+const showsBlurredBackground = computed(() => !!current.value?.cutscene && preferences.cutsceneThumbnailBackgrounds && !fillsBox.value)
 
 useIntersectionObserver(root, ([entry]) => {
     visible.value = entry?.isIntersecting ?? false
@@ -101,7 +103,13 @@ async function loadFrames(name: string, signal: AbortSignal) {
 }
 
 watch(
-    [() => props.name, visible, () => modsStore.mods],
+    [
+        () => props.name,
+        visible,
+        () => modsStore.mods,
+        () => preferences.cutsceneThumbnailBackgrounds,
+        () => preferences.cutsceneThumbnailsRegeneratedAt,
+    ],
     async ([name, shown], [previousName], onCleanup) => {
         if (name !== previousName) {
             thumbnail.value = undefined

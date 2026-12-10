@@ -22,6 +22,7 @@ export type Cutscene = {
     timeline: number | null
     // how many thumbnail frames the Preview has for this cutscene
     frames: number
+    backgrounds?: boolean
 }
 
 export type Plan = {

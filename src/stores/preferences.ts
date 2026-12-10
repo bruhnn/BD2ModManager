@@ -32,6 +32,8 @@ export const usePreferencesStore = defineStore("preferences", () => {
   const characterGridPortrait = useLocalStorage<"compact" | "full">("characters-grid-portrait", "compact");
   const dateFormat = useLocalStorage<DateFormat>("dateFormat", "language");
   
+  const cutsceneThumbnailBackgrounds = useLocalStorage("cutsceneThumbnailBackgrounds", false);
+  const cutsceneThumbnailsRegeneratedAt = useLocalStorage("cutsceneThumbnailsRegeneratedAt", 0);
   const modNameDisplay = useLocalStorage("modNameDisplay", "short");
   const characterDisplay = useLocalStorage("characterDisplay", "full");
   const modTypeDisplay = useLocalStorage("modTypeDisplay", "full");
@@ -42,6 +44,8 @@ export const usePreferencesStore = defineStore("preferences", () => {
   return {
     openCharactersInModal,
     characterGridPortrait,
+    cutsceneThumbnailBackgrounds,
+    cutsceneThumbnailsRegeneratedAt,
     visibleModListColumns,
     enableModTypeColors,
     modNameDisplay,

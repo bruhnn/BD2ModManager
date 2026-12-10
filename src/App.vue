@@ -8,6 +8,8 @@ import { getCurrentWindow } from "@tauri-apps/api/window"
 
 import { useSettingsStore } from "./stores/settings"
 import { useModsStore } from "./stores/mods"
+import { useNotificationStore } from "./stores/notification"
+import { usePreferencesStore } from "./stores/preferences"
 import { generateMissingThumbnails } from "./thumbnails/modThumbnail"
 
 import { useAppInitializer } from "./composables/useAppInit"
@@ -51,10 +53,28 @@ const { isDev } = useDev()
 let unlistenClose: (() => void) | null = null
 let unlistenPreviewShow: (() => void) | null = null
 
+const preferences = usePreferencesStore()
+const notifications = useNotificationStore()
 const isPreviewOpen = ref(false)
 
+watch([() => preferences.cutsceneThumbnailsRegeneratedAt, isPreviewOpen], ([requestedAt, open], [previousRequest], onCleanup) => {
+  if (!open || requestedAt === previousRequest) return
+
+  const id = notifications.add({
+    type: "info",
+    message: t("settingsTab.interface.sections.thumbnails.queued"),
+  })
+
+  onCleanup(() => notifications.remove(id))
+})
+
 watch(
-  [() => modsStore.mods, isPreviewOpen],
+  [
+    () => modsStore.mods,
+    isPreviewOpen,
+    () => preferences.cutsceneThumbnailBackgrounds,
+    () => preferences.cutsceneThumbnailsRegeneratedAt,
+  ],
   ([mods, previewOpen], _, onCleanup) => {
     if (previewOpen) return
 

@@ -17,6 +17,7 @@ type SpineFiles = {
 type ThumbnailRequest = {
     type: 'character' | 'dating' | 'cutscene'
     slot: number
+    backgrounds?: boolean
     spine: SpineFiles
     parts: SpineFiles[]
     signal: AbortSignal
@@ -82,6 +83,7 @@ function previewRequest(job: RenderJob, signal: AbortSignal): ThumbnailRequest {
     return {
         type,
         slot,
+        backgrounds: plan.cutscene?.backgrounds,
         spine: spineFiles(plan.asset ?? '', plan.source),
         parts,
         signal,

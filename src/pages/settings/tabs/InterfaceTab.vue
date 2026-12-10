@@ -4,6 +4,7 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import Section from '../Section.vue';
 import Select from '../../../components/common/Select.vue';
+import Button from '../../../components/common/Button.vue';
 import Checkbox from '../../../components/common/Checkbox.vue';
 import { usePreferencesStore } from '../../../stores/preferences';
 import { formatDate } from '../../../utils/formatDate';
@@ -11,6 +12,10 @@ import { formatDate } from '../../../utils/formatDate';
 const preferencesStore = usePreferencesStore()
 
 const { t, locale } = useI18n()
+
+function regenerateCutsceneThumbnails() {
+    preferencesStore.cutsceneThumbnailsRegeneratedAt = Date.now()
+}
 
 const columnsOptions = computed(() => [
     // { label: t('settingsTab.interface.sections.columns.visibleColumns.options.status', 'Status'), value: 'status'},
@@ -150,6 +155,14 @@ const modTypeDisplayOptions = computed(() => [
                         :label="$t('settingsTab.interface.sections.characters.openInModal.label')"
                         :description="$t('settingsTab.interface.sections.characters.openInModal.description')" />
                 </div>
+            </Section>
+
+            <Section :title="$t('settingsTab.interface.sections.thumbnails.title')">
+                <Checkbox v-model="preferencesStore.cutsceneThumbnailBackgrounds"
+                    :label="$t('settingsTab.interface.sections.thumbnails.backgrounds')"
+                    :description="$t('settingsTab.interface.sections.thumbnails.description')" />
+                <Button class="self-start" :label="$t('settingsTab.interface.sections.thumbnails.regenerate')"
+                    @click="regenerateCutsceneThumbnails" />
             </Section>
         </div>
     </TabPanel>

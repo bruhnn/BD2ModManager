@@ -1231,6 +1231,13 @@
                         "description": "코스튬을 선택하면 캐릭터 상세 정보를 팝업으로 엽니다."
                     }
                 },
+                "thumbnails": {
+                    "title": "컷신 썸네일",
+                    "backgrounds": "컷신 배경 표시",
+                    "description": "미리보기가 닫혀 있어도 설치된 컷신 모드에 필요한 배경 이미지를 다운로드합니다.",
+                    "regenerate": "컷신 썸네일 다시 생성",
+                    "queued": "미리보기 패널이 닫혀 있을 때 컷신 썸네일을 다시 생성합니다."
+                },
                 "columns": {
                     "title": "모드 목록 열",
                     "visibleColumns": {

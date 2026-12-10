@@ -1,5 +1,6 @@
 import { convertFileSrc, invoke } from '@tauri-apps/api/core'
 
+import { usePreferencesStore } from '../stores/preferences'
 import { requestRender, findSavedThumbnail } from './queue'
 import type { ThumbnailRequest } from './queue'
 import type { Plan, ThumbnailSlot } from './types'
@@ -17,10 +18,24 @@ function getPlan(name: string) {
 function buildThumbnailRequest(name: string, plan: Plan, slot: ThumbnailSlot): ThumbnailRequest | undefined {
     if (plan.source.kind === 'image') return
 
+    const preferences = usePreferencesStore()
+
+    let backgrounds = null
+    let regeneratedAt = null
+
+    if (plan.cutscene) {
+        if (!preferences.cutsceneThumbnailBackgrounds) {
+            plan.cutscene.backgrounds = false
+        }
+
+        backgrounds = preferences.cutsceneThumbnailBackgrounds
+        regeneratedAt = preferences.cutsceneThumbnailsRegeneratedAt
+    }
+
     const hasAlternate = (plan.cutscene?.frames ?? 0) >= 2
     if (slot === 2 && !hasAlternate) return
 
-    const key = JSON.stringify([plan.key, slot])
+    const key = JSON.stringify([plan.key, slot, backgrounds, regeneratedAt])
 
     return {
         name,

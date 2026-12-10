@@ -1322,6 +1322,13 @@
                         "description": "Opens character details in a dialog when you select a costume."
                     }
                 },
+                "thumbnails": {
+                    "title": "Cutscene thumbnails",
+                    "backgrounds": "Show cutscene backgrounds",
+                    "description": "Downloads missing background images for installed cutscene mods, even when Preview is closed.",
+                    "regenerate": "Regenerate cutscene thumbnails",
+                    "queued": "Cutscene thumbnails will regenerate when the Preview panel is closed."
+                },
                 "columns": {
                     "title": "Mod List Columns",
                     "visibleColumns": {

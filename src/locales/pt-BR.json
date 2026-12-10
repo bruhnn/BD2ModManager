@@ -1231,6 +1231,13 @@
                         "description": "Abre os detalhes do personagem em uma janela de diálogo ao selecionar um traje."
                     }
                 },
+                "thumbnails": {
+                    "title": "Miniaturas de cenas",
+                    "backgrounds": "Mostrar fundos das cenas",
+                    "description": "Baixa as imagens de fundo que faltam para os mods de cena instalados, mesmo com a prévia fechada.",
+                    "regenerate": "Gerar miniaturas de cenas novamente",
+                    "queued": "As miniaturas das cenas serão geradas novamente quando o painel de prévia estiver fechado."
+                },
                 "columns": {
                     "title": "Colunas da Lista de Mods",
                     "visibleColumns": {
