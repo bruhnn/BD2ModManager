@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { standingPortraitUrl } from '../../utils/characterPortrait'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { convertFileSrc } from '@tauri-apps/api/core'
@@ -13,6 +12,7 @@ import Modal from '../common/Modal.vue'
 import Button from '../common/Button.vue'
 import Checkbox from '../common/Checkbox.vue'
 import Image from '../common/Image.vue'
+import ModThumbnail from '../../thumbnails/ModThumbnail.vue'
 import Input from '../common/Input.vue'
 
 type ModTypeName = BD2ModType['type']
@@ -23,7 +23,6 @@ interface ConflictGroup {
     type: ModTypeName
     typeLabel: string
     headUrl: string
-    imageUrl: string
     mods: BD2ModExtended[]
 }
 
@@ -54,11 +53,10 @@ const pendingChanges = ref(new Map<string, boolean>())
 // set when opened from "Sync Mods"; params are cleared on close, so keep our own copy
 const onSync = ref<(() => void | Promise<void>) | null>(null)
 
-function getAssetUrl(mod: BD2ModExtended, type: 'heads' | 'standing'): string {
+function getHeadUrl(mod: BD2ModExtended): string {
     const ids = mod.character?.id
     if (!ids) return ''
-    if (type === 'standing') return standingPortraitUrl(ids)
-    return convertFileSrc(`${type}/${Array.isArray(ids) ? ids.join(',') : ids}`, 'bd2assets')
+    return convertFileSrc(`heads/${Array.isArray(ids) ? ids.join(',') : ids}`, 'bd2assets')
 }
 
 function getGroupLabel(mod: BD2ModExtended): string {
@@ -107,8 +105,7 @@ function createConflictGroups(): ConflictGroup[] {
             label,
             type,
             typeLabel: t(`common.modTypes.${type.toLowerCase()}`),
-            headUrl: getAssetUrl(first, 'heads'),
-            imageUrl: getAssetUrl(first, 'standing'),
+            headUrl: getHeadUrl(first),
             mods: members,
         })
     }
@@ -247,9 +244,9 @@ const subtitle = computed(() => {
                             :class="isModEnabled(mod) ? 'border-accent' : 'border-transparent'"
                             @click="pickMod(selectedGroup, mod, $event)">
                             <div class="relative">
-                                <Image :src="selectedGroup.imageUrl" :alt="modLabel(mod)"
-                                    class="w-full aspect-square rounded-t-md" :error-src="PLACEHOLDER_IMAGE" skeleton
-                                    error-class="bg-text-primary" />
+                                <div class="aspect-square w-full">
+                                    <ModThumbnail :name="mod.name" :alt="modLabel(mod)" />
+                                </div>
                                 <div class="absolute top-2.5 left-2.5" @click.stop>
                                     <Checkbox :model-value="isModEnabled(mod)"
                                         @update:model-value="val => setModEnabled(mod, val)" />
