@@ -22,7 +22,7 @@ mod portable {
 
     use crate::updater::commands::get_app_version;
 
-    const RELEASES_URL: &str = "https://shy-waterfall-2797.bruhnn.workers.dev/";
+    const RELEASES_URL: &str = "https://bd2mm.seladonia.cyou/";
 
     #[derive(Debug, Deserialize)]
     struct GitHubRelease {

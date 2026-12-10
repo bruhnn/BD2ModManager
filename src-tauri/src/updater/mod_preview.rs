@@ -9,8 +9,8 @@ use tokio::io::AsyncWriteExt;
 
 use crate::{errors::AppError, previewer::{loader::{get_current_preview_version, set_preview_version}, manifest::{PreviewManifest, verify_manifest}}, supporter::status::SupporterState, utils::{commands::get_machine_id, path::{get_preview_downloads_dir, get_previews_dir}}};
 
-const RELEASES_URL: &str = "https://shy-waterfall-2797.bruhnn.workers.dev/v2/preview";
-// const DOWNLOAD_URL : &str = "https://shy-waterfall-2797.bruhnn.workers.dev/v2/preview/1.7.0/preview.zip";
+const RELEASES_URL: &str = "https://bd2mm.seladonia.cyou/v2/preview";
+// const DOWNLOAD_URL : &str = "https://bd2mm.seladonia.cyou/v2/preview/1.7.0/preview.zip";
 
 // lock to avoid downloading it again when a download is happenning
 static MOD_PREVIEW_DOWNLOAD: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());

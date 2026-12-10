@@ -5,7 +5,7 @@ use tauri::Emitter;
 
 use crate::{errors::AppError, supporter::{error::SupporterError, status::{SupporterInfo, SupporterState, SupporterStatus, save_supporter_status}}, utils::commands::get_machine_id};
 
-const API_URL: &str = "https://shy-waterfall-2797.bruhnn.workers.dev";
+const API_URL: &str = "https://bd2mm.seladonia.cyou";
 
 #[derive(Deserialize)]
 struct CheckResponse {

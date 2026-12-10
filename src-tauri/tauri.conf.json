@@ -28,7 +28,7 @@
       }
     ],
     "security": {
-      "csp": "default-src 'self' ipc: http://ipc.localhost; style-src 'self' 'unsafe-inline'; connect-src 'self' ipc: http://ipc.localhost asset: http://asset.localhost https://shy-waterfall-2797.bruhnn.workers.dev https://bd2mm.seladonia.cyou https://api.github.com https://cdn.jsdelivr.net https://raw.githubusercontent.com https://www.google.com https://httpbin.org https://www.baidu.com https://www.cloudflare.com https://www.bing.com https://cn.bing.com; img-src 'self' asset: http://asset.localhost bd2assets: http://bd2assets.localhost data: blob: https://cdn.jsdelivr.net https://raw.githubusercontent.com",
+      "csp": "default-src 'self' ipc: http://ipc.localhost; style-src 'self' 'unsafe-inline'; connect-src 'self' ipc: http://ipc.localhost asset: http://asset.localhost https://bd2mm.seladonia.cyou https://api.github.com https://cdn.jsdelivr.net https://raw.githubusercontent.com https://www.google.com https://httpbin.org https://www.baidu.com https://www.cloudflare.com https://www.bing.com https://cn.bing.com; img-src 'self' asset: http://asset.localhost bd2assets: http://bd2assets.localhost data: blob: https://cdn.jsdelivr.net https://raw.githubusercontent.com",
       "assetProtocol": {
         "enable": true,
         "scope": [
@@ -51,7 +51,7 @@
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEYzQ0IxMTRDN0U0NTk1QzYKUldUR2xVVitUQkhMODZhcEJGNEUxanM4VnhsV005ekRjb2FwR1QyN3dlMFdPbXZlUXNKUUJoWGsK",
       "endpoints": [
-        "https://shy-waterfall-2797.bruhnn.workers.dev/latest.json"
+        "https://bd2mm.seladonia.cyou/latest.json"
       ]
     }
   }
