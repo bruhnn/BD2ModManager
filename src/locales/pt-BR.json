@@ -5,6 +5,36 @@
         "versionEnd": "Fim da versão {version}",
         "changelog": "Alterações",
         "allReleases": "Todas as versões",
+        "release450": {
+            "thumbnailsTitle": "Miniaturas dos mods",
+            "thumbnailsDescription": "Os mods agora mostram uma imagem feita a partir do próprio mod, ou a imagem de prévia do mod. Elas aparecem na página do personagem, na janela do personagem e na lista de Mods em Conflito. Alguns mods de cutscene têm um segundo quadro que você pode trocar com o botão 1/2. Requer o Mod Preview 1.3.0 ou mais recente.",
+            "characterPageTitle": "Página do personagem",
+            "characterPageDescription": "Os personagens agora abrem em uma página própria, com a arte Standing, todos os trajes e os mods instalados em cards. Troque de traje pelas cabeças à direita do banner e vá para os personagens vizinhos pelas cabeças no cabeçalho. Para manter a janela antiga, ative \"Abrir personagens em uma janela de diálogo\" em Configurações > Interface.",
+            "previewPanelTitle": "Prévia dentro do gerenciador",
+            "previewPanelDescription": "As prévias agora abrem por padrão em um painel ao lado da lista de mods (ainda dá para abrir em uma janela própria), e você pode ver até 12 mods selecionados ao mesmo tempo.",
+            "modLoaderChecksTitle": "Log e diagnóstico do BepInEx",
+            "modLoaderChecksDescription": "A página do Carregador de mods mostra o log do BepInEx e verifica por que o BepInEx ou o BrownDustX podem não carregar: pasta do jogo, BepInEx, Doorstop, BrownDustX e mods sincronizados (contribuição de MATHIP6).",
+            "linuxRunnerTitle": "Escolha o Wine ou o Proton no Linux",
+            "linuxRunnerDescription": "As novas configurações de Wine / Proton permitem iniciar o jogo com seu próprio Wine ou Proton e prefixo, com umu-launcher, um comando wrapper como gamemoderun e variáveis de ambiente extras (contribuição de MATHIP6).",
+            "modAlreadyExists": "Quando um mod importado já está instalado, agora você pode substituí-lo, mesclar os novos arquivos nele ou manter os dois. Se você fizer backup da versão instalada antes, pode desfazer a substituição ou a mesclagem.",
+            "newTag": "Mods adicionados recentemente são marcados como NOVO, e a lista de mods tem uma coluna Data de Adição.",
+            "cutsceneBackgrounds": "Adicionada uma opção para mostrar os fundos nas miniaturas de cutscene em Configurações > Interface.",
+            "previewResume": "Downloads do Preview interrompidos agora continuam de onde pararam.",
+            "crashDialog": "Se o app não conseguir iniciar, agora ele mostra o que deu errado e grava um arquivo crash.log.",
+            "logsSearch": "Adicionada busca na janela de logs.",
+            "welcomeLanguage": "Você pode escolher o idioma na janela de boas-vindas.",
+            "gameEdition": "A barra lateral mostra a edição do jogo ao lado da versão.",
+            "sidebarImages": "Adicionadas seis imagens de cabeçalho da barra lateral das ilustrações especiais de dezembro.",
+            "standingImages": "As imagens dos personagens agora têm qualidade maior.",
+            "sizeLimit": "Agora é possível instalar mods de até 500 MB.",
+            "zipNames": "Corrigido um travamento ao instalar mods em ZIP com nomes em chinês ou japonês no Windows (issue #127).",
+            "installErrors": "Os mods são instalados em segundo plano, e um arquivo compactado com problema mostra um erro em vez de travar.",
+            "taskErrors": "A lista de mods continua funcionando depois que uma sincronização, instalação, renomeação ou outra ação falha.",
+            "conflicts": "Os mods só são marcados como em conflito quando substituem o mesmo arquivo.",
+            "multipleModfiles": "Pastas de mod com mais de um .modfile agora mostram um erro.",
+            "githubLimit": "A janela de instalação do carregador de mods agora avisa quando o limite de requisições do GitHub é atingido e quando você pode tentar de novo.",
+            "updateChangelog": "A janela de atualização agora mostra as alterações também para a versão do instalador."
+        },
         "release441": {
             "zipInstall": "Corrigida a instalação de mods em arquivos ZIP no Windows, que falhava dizendo que o arquivo ou a pasta não existe.",
             "modSearch": "Busca de mods melhorada: encontra nomes de personagens em qualquer idioma e aceita os filtros character:, author: e mod:.",
@@ -1070,6 +1100,97 @@
             "VersionMismatch": "Instalado fora do BD2ModManager",
             "PluginsInstalled": "Remova outros plugins primeiro",
             "NotInstalled": "Não instalado."
+        },
+        "views": {
+            "manager": "Gerenciador",
+            "bepinexLog": "Log do BepInEx",
+            "diagnostics": "Diagnóstico"
+        },
+        "bepinexLog": {
+            "notFound": "BepInEx/LogOutput.log ainda não existe: o BepInEx não iniciou. Inicie o jogo uma vez e atualize.",
+            "lastWritten": "Última gravação em {date}",
+            "truncated": "Só o final do arquivo é mostrado.",
+            "empty": "Nenhuma linha corresponde a este filtro.",
+            "filters": {
+                "all": "Todas",
+                "browndustx": "BrownDustX",
+                "problems": "Avisos e erros"
+            },
+            "open": "Abrir o arquivo"
+        },
+        "diagnostics": {
+            "run": "Verificar novamente",
+            "fix": "Corrigir",
+            "fixed": "O override do winhttp foi adicionado ao prefixo.",
+            "intro": "Verifica por que o BepInEx ou o BrownDustX podem não carregar. Inicie o jogo uma vez depois de instalar para que o log do BepInEx também seja verificado.",
+            "checks": {
+                "gameDirectory": {
+                    "label": "Pasta do jogo",
+                    "ok": "{detail}",
+                    "error": "A pasta do jogo não foi definida, ou o BrownDust II.exe não está nela."
+                },
+                "bepinex": {
+                    "label": "BepInEx",
+                    "ok": "O BepInEx está instalado.",
+                    "error": "BepInEx/core não foi encontrado. Instale o BepInEx."
+                },
+                "doorstopDll": {
+                    "label": "Doorstop (winhttp.dll)",
+                    "ok": "O winhttp.dll está na pasta do jogo.",
+                    "error": "O winhttp.dll não está na pasta do jogo, então o BepInEx não consegue iniciar. Reinstale o BepInEx."
+                },
+                "doorstopConfig": {
+                    "label": "Configuração do Doorstop",
+                    "ok": "O doorstop_config.ini é válido.",
+                    "error": "O doorstop_config.ini não foi encontrado. Reinstale o BepInEx."
+                },
+                "doorstopDisabled": {
+                    "label": "Configuração do Doorstop",
+                    "error": "O Doorstop está desativado: defina enabled = true no doorstop_config.ini."
+                },
+                "doorstopTarget": {
+                    "label": "Configuração do Doorstop",
+                    "error": "O doorstop_config.ini aponta para {detail}, que não existe. Reinstale o BepInEx."
+                },
+                "browndustx": {
+                    "label": "BrownDustX",
+                    "ok": "O BrownDustX está instalado.",
+                    "error": "O BrownDustX não está instalado."
+                },
+                "modsSynced": {
+                    "label": "Mods sincronizados",
+                    "ok": "A pasta BD2MM está em BrownDustX/mods.",
+                    "warn": "Os mods nunca foram sincronizados: BrownDustX/mods/BD2MM não existe."
+                },
+                "modsOutdated": {
+                    "label": "Mods sincronizados",
+                    "warn": "Algumas alterações ainda não foram sincronizadas."
+                },
+                "winhttpOverride": {
+                    "label": "Override do Wine (winhttp)",
+                    "ok": "O winhttp está definido como native,builtin ({detail}).",
+                    "error": "O Wine usa o próprio winhttp.dll em {detail}, então o BepInEx não inicia.",
+                    "skip": "Não foi possível verificar o override: nenhum prefixo Wine foi encontrado para esta pasta do jogo, ou as configurações dele não puderam ser lidas."
+                },
+                "bepinexLog": {
+                    "label": "Log do BepInEx",
+                    "ok": "O BepInEx já iniciou (LogOutput.log encontrado).",
+                    "warn": "O LogOutput.log não existe: o BepInEx nunca iniciou. Inicie o jogo uma vez. Se continuar faltando, o Doorstop não está sendo carregado.",
+                    "skip": "Instale o BepInEx primeiro.",
+                    "error": "Não foi possível ler o LogOutput.log: {detail}"
+                },
+                "browndustxLoaded": {
+                    "label": "BrownDustX carregado",
+                    "ok": "O BrownDustX foi carregado na última vez que o jogo iniciou.",
+                    "error": "O BrownDustX não foi carregado na última vez que o jogo iniciou. Veja o log do BepInEx.",
+                    "skip": "O log é longo demais para ver o início do jogo. Procure o BrownDustX no log do BepInEx."
+                },
+                "logErrors": {
+                    "label": "Erros no log",
+                    "ok": "Nenhum erro no último log do BepInEx.",
+                    "warn": "{detail} erro(s) no último log do BepInEx. Veja o log do BepInEx."
+                }
+            }
         }
     },
     "settingsTab": {
@@ -1340,6 +1461,63 @@
                 "installing": "Instalando..."
             }
         },
+        "linux": {
+            "label": "Wine / Proton",
+            "sections": {
+                "mode": {
+                    "title": "Modo de inicialização",
+                    "description": "Como o jogo é iniciado quando você clica em Iniciar Jogo.",
+                    "auto": {
+                        "label": "Automático",
+                        "description": "Pelo launcher que instalou o jogo (Lutris, Heroic, Bottles, Faugus, Steam), ou pelo Wine do sistema no prefixo que contém o jogo."
+                    },
+                    "manual": {
+                        "label": "Manual",
+                        "description": "Com o runner Wine ou Proton e o prefixo escolhidos abaixo. Iniciar sem mods também funciona neste modo."
+                    }
+                },
+                "runner": {
+                    "title": "Runner",
+                    "type": "Tipo",
+                    "detected": "Detectados",
+                    "detectedPlaceholder": "Escolha um runner detectado",
+                    "noneDetected": "Nenhum runner encontrado",
+                    "path": "Caminho",
+                    "wineHint": "Um binário wine, uma pasta de build do Wine ou o nome de um comando. Vazio usa o wine do PATH.",
+                    "protonHint": "A pasta do Proton (a que contém o script proton).",
+                    "umuProtonHint": "A pasta do Proton. Vazio deixa o umu baixar e usar o UMU-Proton.",
+                    "useUmu": {
+                        "label": "Usar umu-launcher",
+                        "description": "Recomendado para Proton fora da Steam: o umu-run prepara o Steam Runtime do mesmo jeito que a Steam."
+                    },
+                    "umuMissing": "O umu-run não foi encontrado no PATH.",
+                    "refresh": "Procurar novamente"
+                },
+                "prefix": {
+                    "title": "Prefixo",
+                    "label": "Prefixo Wine",
+                    "wineHint": "Vazio usa ~/.wine.",
+                    "protonHint": "A pasta compatdata (ou a pasta pfx dentro dela). Ela é criada na primeira inicialização."
+                },
+                "advanced": {
+                    "title": "Avançado",
+                    "wrapper": {
+                        "label": "Comando wrapper",
+                        "placeholder": "gamemoderun mangohud"
+                    },
+                    "env": {
+                        "label": "Variáveis de ambiente",
+                        "key": "Nome",
+                        "value": "Valor",
+                        "add": "Adicionar variável"
+                    }
+                },
+                "preview": {
+                    "title": "Comando",
+                    "description": "O que será executado quando você clicar em Iniciar Jogo. A saída do jogo é gravada em game.log na pasta de logs."
+                }
+            }
+        },
         "experimental": {
             "label": "Experimental",
             "sections": {
@@ -1409,16 +1587,20 @@
             "SyncMethodInvalid": "Método de sincronização inválido: {method}",
             "GameRunning": "O jogo já está em execução.",
             "GameExecutableNotFound": "O executável do jogo não foi encontrado em \"{path}\".",
-            "GameLauncherNotFound": "Nenhum launcher foi encontrado para esta pasta do jogo. Abra o jogo pelo seu launcher.",
-            "LaunchWithoutModsUnsupported": "Iniciar sem mods ainda não é suportado neste sistema.",
+            "GameLauncherNotFound": "Nenhum launcher foi encontrado para esta pasta do jogo. Abra o jogo pelo seu launcher ou defina um runner Wine/Proton em Configurações > Wine / Proton.",
+            "LaunchWithoutModsUnsupported": "Iniciar sem mods precisa do modo manual. Defina um runner Wine/Proton em Configurações > Wine / Proton.",
             "GameLaunchFailed": "Falha ao iniciar o jogo: {reason}",
             "BackupDirectoryInvalid": "A pasta de backup “{path}” não pode ficar dentro da sua pasta de mods ou de BrownDustX/mods. Escolha outra pasta.",
             "ModsMoveFailed": "Não foi possível mover estes mods: {mods}. Pode já existir um mod com o mesmo nome na pasta de destino, ou a pasta está em uso.",
             "SyncDisabledInGameFolder": "A sincronização não está disponível enquanto a pasta do jogo é usada como preparo.",
-            "Unknown": "Ocorreu um erro inesperado. Verifique os logs para mais detalhes."
+            "Unknown": "Ocorreu um erro inesperado. Verifique os logs para mais detalhes.",
+            "RunnerNotSet": "Nenhum runner Wine ou Proton foi definido. Escolha um em Configurações > Wine / Proton.",
+            "RunnerNotFound": "Nenhum runner Wine ou Proton foi encontrado em \"{path}\".",
+            "PrefixNotSet": "Nenhum prefixo Wine foi definido. Escolha um em Configurações > Wine / Proton.",
+            "UmuNotFound": "O umu-run não foi encontrado. Instale o umu-launcher ou desative \"Usar umu-launcher\"."
         },
         "ModInstallError": {
-            "ModTooBig": "Este mod excede o limite de tamanho de 100 MB.",
+            "ModTooBig": "Este mod excede o limite de tamanho de 500 MB.",
             "ModContainsSymlink": "Este mod contém um link simbólico ou uma junção: “{path}”. Substitua pelo conteúdo real antes de instalar.",
             "ModAlreadyExists": "Já existe um mod com este nome.",
             "PathNotFound": "O caminho do mod selecionado não foi encontrado.",
@@ -1543,11 +1725,11 @@
         "unmanaged": "Este mod está na pasta do jogo, mas não é gerenciado pelo BD2MM. Não é possível ativá-lo ou desativá-lo por aqui.",
         "noDescription": "Nenhuma descrição fornecida.",
         "unmanagedButInStaging": "Este mod já está na pasta do jogo, mas não foi instalado pelo BD2MM, então a sincronização não o alterará mesmo se estiver ativado. Use \"Sincronizar e Remover Não Gerenciados\" para substituí-lo.",
-        "spineVersion41": "Este mod foi feito para uma versão antiga do Spine (4.1) e precisa ser convertido para funcionar com o jogo. Use Configurações › Gerenciamento de Mods › Converter Mods do Spine."
+        "spineVersion41": "Este mod foi feito para uma versão antiga do Spine (4.1) e precisa ser convertido para funcionar com o jogo. Use Configurações > Gerenciamento de Mods > Converter Mods do Spine."
     },
     "previewPanel": {
         "title": "Preview",
-        "openInWindow": "Open in window",
-        "close": "Close Preview"
+        "openInWindow": "Abrir em uma janela",
+        "close": "Fechar o Preview"
     }
 }

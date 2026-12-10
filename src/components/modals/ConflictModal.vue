@@ -53,6 +53,13 @@ const pendingChanges = ref(new Map<string, boolean>())
 // set when opened from "Sync Mods"; params are cleared on close, so keep our own copy
 const onSync = ref<(() => void | Promise<void>) | null>(null)
 
+const frameCounts = ref<Record<string, number>>({})
+const shownFrame = ref<Record<string, 1 | 2>>({})
+
+function switchThumbnailFrame(modName: string) {
+    shownFrame.value[modName] = shownFrame.value[modName] === 2 ? 1 : 2
+}
+
 function getHeadUrl(mod: BD2ModExtended): string {
     const ids = mod.character?.id
     if (!ids) return ''
@@ -245,8 +252,15 @@ const subtitle = computed(() => {
                             @click="pickMod(selectedGroup, mod, $event)">
                             <div class="relative">
                                 <div class="aspect-square w-full">
-                                    <ModThumbnail :name="mod.name" :alt="modLabel(mod)" />
+                                    <ModThumbnail :name="mod.name" :alt="modLabel(mod)" :frame="shownFrame[mod.name] ?? 1"
+                                        @frames="frames => frameCounts[mod.name] = frames.length" />
                                 </div>
+                                <button v-if="(frameCounts[mod.name] ?? 0) > 1" type="button"
+                                    class="absolute right-1.5 bottom-1.5 h-6 px-[7px] rounded border border-border-default bg-surface-input text-text-primary text-[11px] font-medium tabular-nums cursor-pointer hover:bg-state-hover"
+                                    :title="t('charactersTab.characterModal.switchThumbnail')"
+                                    @click.stop="switchThumbnailFrame(mod.name)">
+                                    {{ shownFrame[mod.name] ?? 1 }}/{{ frameCounts[mod.name] }}
+                                </button>
                                 <div class="absolute top-2.5 left-2.5" @click.stop>
                                     <Checkbox :model-value="isModEnabled(mod)"
                                         @update:model-value="val => setModEnabled(mod, val)" />

@@ -10,6 +10,36 @@ const { isOpen, closeModal } = globalModals.whatsNew
 
 const versions = [
     {
+        version: '4.5.0',
+        highlights: [
+            { title: 'whatsNew.release450.thumbnailsTitle', description: 'whatsNew.release450.thumbnailsDescription' },
+            { title: 'whatsNew.release450.characterPageTitle', description: 'whatsNew.release450.characterPageDescription' },
+            { title: 'whatsNew.release450.previewPanelTitle', description: 'whatsNew.release450.previewPanelDescription' },
+            { title: 'whatsNew.release450.modLoaderChecksTitle', description: 'whatsNew.release450.modLoaderChecksDescription' },
+            { title: 'whatsNew.release450.linuxRunnerTitle', description: 'whatsNew.release450.linuxRunnerDescription' }
+        ],
+        changelog: [
+            'whatsNew.release450.modAlreadyExists',
+            'whatsNew.release450.newTag',
+            'whatsNew.release450.cutsceneBackgrounds',
+            'whatsNew.release450.previewResume',
+            'whatsNew.release450.crashDialog',
+            'whatsNew.release450.logsSearch',
+            'whatsNew.release450.welcomeLanguage',
+            'whatsNew.release450.gameEdition',
+            'whatsNew.release450.sidebarImages',
+            'whatsNew.release450.standingImages',
+            'whatsNew.release450.sizeLimit',
+            'whatsNew.release450.zipNames',
+            'whatsNew.release450.installErrors',
+            'whatsNew.release450.taskErrors',
+            'whatsNew.release450.conflicts',
+            'whatsNew.release450.multipleModfiles',
+            'whatsNew.release450.githubLimit',
+            'whatsNew.release450.updateChangelog'
+        ]
+    },
+    {
         version: '4.4.1',
         highlights: [],
         changelog: [

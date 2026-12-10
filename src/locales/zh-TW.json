@@ -5,6 +5,36 @@
         "versionEnd": "{version} 版本結束",
         "changelog": "更新紀錄",
         "allReleases": "所有版本",
+        "release450": {
+            "thumbnailsTitle": "模組縮圖",
+            "thumbnailsDescription": "模組現在會顯示由模組本身產生的圖片，或模組內附的預覽圖。可以在角色頁面、角色視窗和「衝突的模組」清單中看到。部分過場動畫模組有第二格畫面，可以用 1/2 按鈕切換。需要 Mod Preview 1.3.0 或更新版本。",
+            "characterPageTitle": "角色頁面",
+            "characterPageDescription": "角色現在會在獨立頁面中開啟，顯示立繪、所有服裝以及以卡片呈現的已安裝模組。可以透過橫幅右側的頭像切換服裝，透過頁首的頭像切換到前後的角色。若要保留舊視窗，請在 設定 > 介面 中開啟「在彈出視窗中開啟角色」。",
+            "previewPanelTitle": "在管理器內預覽",
+            "previewPanelDescription": "預覽現在預設會在模組清單旁的面板中開啟（也可以在獨立視窗中開啟），並且可以一次預覽最多 12 個選取的模組。",
+            "modLoaderChecksTitle": "BepInEx 日誌與診斷",
+            "modLoaderChecksDescription": "模組載入器頁面可以顯示 BepInEx 日誌，並檢查 BepInEx 或 BrownDustX 無法載入的原因：遊戲資料夾、BepInEx、Doorstop、BrownDustX 和已同步的模組（由 MATHIP6 貢獻）。",
+            "linuxRunnerTitle": "在 Linux 上選擇 Wine 或 Proton",
+            "linuxRunnerDescription": "新的 Wine / Proton 設定可以用你自己的 Wine 或 Proton 與前綴啟動遊戲，並支援 umu-launcher、gamemoderun 等包裝指令以及額外的環境變數（由 MATHIP6 貢獻）。",
+            "modAlreadyExists": "匯入的模組已安裝時，現在可以選擇覆寫、將新檔案合併進去或兩者都保留。如果先備份了已安裝的版本，就可以復原覆寫或合併。",
+            "newTag": "新加入的模組會標示為「新」，模組清單新增了「新增日期」欄位。",
+            "cutsceneBackgrounds": "在 設定 > 介面 中新增了在過場動畫縮圖上顯示背景的設定。",
+            "previewResume": "中斷的 Preview 下載現在會從中斷處繼續。",
+            "crashDialog": "如果應用程式無法啟動，現在會顯示出錯原因並寫入 crash.log 檔案。",
+            "logsSearch": "日誌視窗新增了搜尋功能。",
+            "welcomeLanguage": "可以在歡迎視窗中選擇語言。",
+            "gameEdition": "側邊欄會在遊戲版本旁顯示遊戲版本類型。",
+            "sidebarImages": "新增了六張來自十二月特別插畫的側邊欄頁首圖片。",
+            "standingImages": "角色圖片的畫質提高了。",
+            "sizeLimit": "現在可以安裝最大 500 MB 的模組。",
+            "zipNames": "修正了在 Windows 上安裝名稱為中文或日文的 ZIP 模組時當機的問題（issue #127）。",
+            "installErrors": "模組改為在背景安裝，損壞的壓縮檔會顯示錯誤而不是當機。",
+            "taskErrors": "同步、安裝、重新命名或其他模組操作失敗後，模組清單仍可繼續使用。",
+            "conflicts": "只有取代同一個檔案的模組才會被標示為衝突。",
+            "multipleModfiles": "包含多個 .modfile 的模組資料夾現在會顯示錯誤。",
+            "githubLimit": "模組載入器安裝視窗現在會提示已達到 GitHub 請求上限，以及何時可以重試。",
+            "updateChangelog": "更新彈出視窗現在也會顯示安裝版的更新日誌。"
+        },
         "release441": {
             "zipInstall": "修復了在 Windows 上安裝 ZIP 模組時提示檔案或資料夾不存在的問題。",
             "modSearch": "改進了模組搜尋：可用任意語言搜尋角色名稱，並支援 character:、author: 和 mod: 篩選。",
@@ -1070,6 +1100,97 @@
             "VersionMismatch": "在 BD2ModManager 之外安裝",
             "PluginsInstalled": "請先移除其他外掛",
             "NotInstalled": "尚未安裝。"
+        },
+        "views": {
+            "manager": "管理",
+            "bepinexLog": "BepInEx 日誌",
+            "diagnostics": "診斷"
+        },
+        "bepinexLog": {
+            "notFound": "BepInEx/LogOutput.log 還不存在：BepInEx 尚未啟動。請先啟動一次遊戲，然後重新整理。",
+            "lastWritten": "最後寫入於 {date}",
+            "truncated": "只顯示檔案末尾部分。",
+            "empty": "沒有符合此篩選條件的行。",
+            "filters": {
+                "all": "全部",
+                "browndustx": "BrownDustX",
+                "problems": "警告和錯誤"
+            },
+            "open": "開啟檔案"
+        },
+        "diagnostics": {
+            "run": "重新檢查",
+            "fix": "修正",
+            "fixed": "已將 winhttp 覆寫加入前綴。",
+            "intro": "檢查 BepInEx 或 BrownDustX 可能無法載入的原因。安裝後請啟動一次遊戲，這樣也能檢查 BepInEx 日誌。",
+            "checks": {
+                "gameDirectory": {
+                    "label": "遊戲資料夾",
+                    "ok": "{detail}",
+                    "error": "未設定遊戲資料夾，或其中沒有 BrownDust II.exe。"
+                },
+                "bepinex": {
+                    "label": "BepInEx",
+                    "ok": "BepInEx 已安裝。",
+                    "error": "找不到 BepInEx/core。請安裝 BepInEx。"
+                },
+                "doorstopDll": {
+                    "label": "Doorstop (winhttp.dll)",
+                    "ok": "winhttp.dll 位於遊戲資料夾中。",
+                    "error": "遊戲資料夾中缺少 winhttp.dll，BepInEx 無法啟動。請重新安裝 BepInEx。"
+                },
+                "doorstopConfig": {
+                    "label": "Doorstop 設定",
+                    "ok": "doorstop_config.ini 有效。",
+                    "error": "缺少 doorstop_config.ini。請重新安裝 BepInEx。"
+                },
+                "doorstopDisabled": {
+                    "label": "Doorstop 設定",
+                    "error": "Doorstop 已關閉：請在 doorstop_config.ini 中設定 enabled = true。"
+                },
+                "doorstopTarget": {
+                    "label": "Doorstop 設定",
+                    "error": "doorstop_config.ini 指向的 {detail} 不存在。請重新安裝 BepInEx。"
+                },
+                "browndustx": {
+                    "label": "BrownDustX",
+                    "ok": "BrownDustX 已安裝。",
+                    "error": "BrownDustX 未安裝。"
+                },
+                "modsSynced": {
+                    "label": "已同步的模組",
+                    "ok": "BD2MM 資料夾位於 BrownDustX/mods 中。",
+                    "warn": "模組從未同步過：BrownDustX/mods/BD2MM 不存在。"
+                },
+                "modsOutdated": {
+                    "label": "已同步的模組",
+                    "warn": "有些變更尚未同步。"
+                },
+                "winhttpOverride": {
+                    "label": "Wine 覆寫 (winhttp)",
+                    "ok": "winhttp 已設定為 native,builtin（{detail}）。",
+                    "error": "Wine 使用的是 {detail} 中內建的 winhttp.dll，因此 BepInEx 無法啟動。",
+                    "skip": "無法檢查覆寫設定：找不到此遊戲資料夾的 Wine 前綴，或無法讀取其設定。"
+                },
+                "bepinexLog": {
+                    "label": "BepInEx 日誌",
+                    "ok": "BepInEx 已啟動（找到 LogOutput.log）。",
+                    "warn": "LogOutput.log 不存在：BepInEx 從未啟動。請啟動一次遊戲。如果仍然沒有，表示 Doorstop 沒有載入。",
+                    "skip": "請先安裝 BepInEx。",
+                    "error": "無法讀取 LogOutput.log：{detail}"
+                },
+                "browndustxLoaded": {
+                    "label": "BrownDustX 已載入",
+                    "ok": "上次啟動遊戲時已載入 BrownDustX。",
+                    "error": "上次啟動遊戲時未載入 BrownDustX。請查看 BepInEx 日誌。",
+                    "skip": "日誌太長，無法看到遊戲啟動部分。請在 BepInEx 日誌中尋找 BrownDustX。"
+                },
+                "logErrors": {
+                    "label": "日誌中的錯誤",
+                    "ok": "上次的 BepInEx 日誌中沒有錯誤。",
+                    "warn": "上次的 BepInEx 日誌中有 {detail} 個錯誤。請查看 BepInEx 日誌。"
+                }
+            }
         }
     },
     "settingsTab": {
@@ -1340,6 +1461,63 @@
                 "installing": "正在安裝..."
             }
         },
+        "linux": {
+            "label": "Wine / Proton",
+            "sections": {
+                "mode": {
+                    "title": "啟動方式",
+                    "description": "按下「啟動遊戲」時遊戲的啟動方式。",
+                    "auto": {
+                        "label": "自動",
+                        "description": "透過安裝遊戲的啟動器（Lutris、Heroic、Bottles、Faugus、Steam）啟動，或在包含遊戲的前綴中使用系統 Wine 啟動。"
+                    },
+                    "manual": {
+                        "label": "手動",
+                        "description": "使用下方選擇的 Wine 或 Proton 執行器和前綴啟動。此模式下也可以不帶模組啟動。"
+                    }
+                },
+                "runner": {
+                    "title": "執行器",
+                    "type": "類型",
+                    "detected": "已偵測到",
+                    "detectedPlaceholder": "選擇偵測到的執行器",
+                    "noneDetected": "找不到執行器",
+                    "path": "路徑",
+                    "wineHint": "wine 執行檔、Wine 建置資料夾或指令名稱。留空則使用 PATH 中的 wine。",
+                    "protonHint": "Proton 資料夾（包含 proton 指令碼的資料夾）。",
+                    "umuProtonHint": "Proton 資料夾。留空則由 umu 下載並使用 UMU-Proton。",
+                    "useUmu": {
+                        "label": "使用 umu-launcher",
+                        "description": "在 Steam 之外使用 Proton 時建議開啟：umu-run 會像 Steam 一樣準備 Steam Runtime。"
+                    },
+                    "umuMissing": "在 PATH 中找不到 umu-run。",
+                    "refresh": "重新搜尋"
+                },
+                "prefix": {
+                    "title": "前綴",
+                    "label": "Wine 前綴",
+                    "wineHint": "留空則使用 ~/.wine。",
+                    "protonHint": "compatdata 資料夾（或其中的 pfx 資料夾）。首次啟動時會自動建立。"
+                },
+                "advanced": {
+                    "title": "進階",
+                    "wrapper": {
+                        "label": "包裝指令",
+                        "placeholder": "gamemoderun mangohud"
+                    },
+                    "env": {
+                        "label": "環境變數",
+                        "key": "名稱",
+                        "value": "值",
+                        "add": "新增變數"
+                    }
+                },
+                "preview": {
+                    "title": "指令",
+                    "description": "按下「啟動遊戲」時將執行的指令。遊戲輸出會寫入日誌資料夾中的 game.log。"
+                }
+            }
+        },
         "experimental": {
             "label": "實驗性功能",
             "sections": {
@@ -1409,16 +1587,20 @@
             "SyncMethodInvalid": "無效的同步方式：{method}",
             "GameRunning": "遊戲已在執行中。",
             "GameExecutableNotFound": "在 \"{path}\" 找不到遊戲執行檔。",
-            "GameLauncherNotFound": "找不到此遊戲資料夾對應的啟動器。請從你的啟動器啟動遊戲。",
-            "LaunchWithoutModsUnsupported": "此系統尚不支援不載入 MOD 啟動。",
+            "GameLauncherNotFound": "找不到此遊戲資料夾對應的啟動器。請從你的啟動器啟動遊戲，或在 設定 > Wine / Proton 中設定 Wine/Proton 執行器。",
+            "LaunchWithoutModsUnsupported": "不載入模組啟動需要使用手動模式。請在 設定 > Wine / Proton 中設定 Wine/Proton 執行器。",
             "GameLaunchFailed": "啟動遊戲失敗：{reason}",
             "BackupDirectoryInvalid": "備份資料夾「{path}」不能位於你的模組資料夾或 BrownDustX/mods 內。請選擇其他資料夾。",
             "ModsMoveFailed": "無法移動以下模組：{mods}。目標資料夾中可能已存在同名模組，或資料夾正在使用中。",
             "SyncDisabledInGameFolder": "使用遊戲資料夾作為暫存目錄時無法同步。",
-            "Unknown": "發生未預期的錯誤。請查看記錄以了解詳情。"
+            "Unknown": "發生未預期的錯誤。請查看記錄以了解詳情。",
+            "RunnerNotSet": "未設定 Wine 或 Proton 執行器。請在 設定 > Wine / Proton 中選擇。",
+            "RunnerNotFound": "在「{path}」中找不到 Wine 或 Proton 執行器。",
+            "PrefixNotSet": "未設定 Wine 前綴。請在 設定 > Wine / Proton 中選擇。",
+            "UmuNotFound": "找不到 umu-run。請安裝 umu-launcher，或關閉「使用 umu-launcher」。"
         },
         "ModInstallError": {
-            "ModTooBig": "此模組超過了 100 MB 的大小限制。",
+            "ModTooBig": "此模組超過了 500 MB 的大小限制。",
             "ModContainsSymlink": "此模組包含符號連結或目錄接合點：「{path}」。請先將其替換為實際檔案，再進行安裝。",
             "ModAlreadyExists": "已存在同名模組。",
             "PathNotFound": "找不到所選模組的路徑。",
@@ -1543,11 +1725,11 @@
         "unmanaged": "此模組位於遊戲資料夾中，但未由 BD2MM 管理，無法在此啟用或停用。",
         "noDescription": "未提供描述。",
         "unmanagedButInStaging": "此模組已在遊戲資料夾中，但不是由 BD2MM 安裝的，因此即使啟用，同步也不會變更它。請使用「同步並移除未受管理的模組」來替換它。",
-        "spineVersion41": "此 Mod 是以舊版 Spine (4.1) 製作的，必須轉換後才能在遊戲中使用。請使用 設定 › 模組管理 › 轉換 Spine Mod。"
+        "spineVersion41": "此 Mod 是以舊版 Spine (4.1) 製作的，必須轉換後才能在遊戲中使用。請使用 設定 > 模組管理 > 轉換 Spine Mod。"
     },
     "previewPanel": {
         "title": "Preview",
-        "openInWindow": "Open in window",
-        "close": "Close Preview"
+        "openInWindow": "在視窗中開啟",
+        "close": "關閉 Preview"
     }
 }

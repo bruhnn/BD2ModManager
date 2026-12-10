@@ -5,6 +5,36 @@
         "versionEnd": "End of {version}",
         "changelog": "Changelog",
         "allReleases": "All releases",
+        "release450": {
+            "thumbnailsTitle": "Mod thumbnails",
+            "thumbnailsDescription": "Mods now show a picture made from the mod itself, or the mod's own preview image. You can see them on the character page, in the character window and in the conflicting mods list. Some cutscene mods have a second frame you can switch to with the 1/2 button. Needs Mod Preview 1.3.0 or newer.",
+            "characterPageTitle": "Character page",
+            "characterPageDescription": "Characters now open in their own page with the standing art, every costume and the installed mods as cards. Switch costumes from the heads on the right of the banner, and go to the nearby characters from the heads in the header. To keep the old window, turn on \"Open characters in a modal\" in Settings > Interface.",
+            "previewPanelTitle": "Preview inside the manager",
+            "previewPanelDescription": "Previews now open in a panel next to the mod list by default (you can still open them in their own window), and you can preview up to 12 selected mods at once.",
+            "modLoaderChecksTitle": "BepInEx log and diagnostics",
+            "modLoaderChecksDescription": "The Mod Loader page can show the BepInEx log and check why BepInEx or BrownDustX might not load: the game folder, BepInEx, Doorstop, BrownDustX and synced mods (contributed by MATHIP6).",
+            "linuxRunnerTitle": "Choose Wine or Proton on Linux",
+            "linuxRunnerDescription": "The new Wine / Proton settings let you launch the game with your own Wine or Proton build and prefix, with umu-launcher, a wrapper command like gamemoderun and extra environment variables (contributed by MATHIP6).",
+            "modAlreadyExists": "When an imported mod is already installed, you can now overwrite it, merge the new files into it or keep both. If you back up the installed version first, you can undo the overwrite or merge.",
+            "newTag": "Newly added mods are marked NEW, and the mod list has a Date Added column.",
+            "cutsceneBackgrounds": "Added a setting to show backgrounds on cutscene thumbnails in Settings > Interface.",
+            "previewResume": "Interrupted Preview downloads now continue where they stopped.",
+            "crashDialog": "If the app fails to start, it now shows what went wrong and writes a crash.log file.",
+            "logsSearch": "Added search to the logs window.",
+            "welcomeLanguage": "You can choose the language in the welcome window.",
+            "gameEdition": "The sidebar shows the game edition next to the game version.",
+            "sidebarImages": "Added six sidebar header images from the December special illustrations.",
+            "standingImages": "Character images are now higher quality.",
+            "sizeLimit": "Mods up to 500 MB can now be installed.",
+            "zipNames": "Fixed a crash when installing ZIP mods with Chinese or Japanese names on Windows (issue #127).",
+            "installErrors": "Mods are installed in the background, and a broken archive shows an error instead of crashing.",
+            "taskErrors": "The mod list keeps working after a sync, install, rename or other mod action fails.",
+            "conflicts": "Mods are only marked as conflicting when they replace the same file.",
+            "multipleModfiles": "Mod folders with more than one .modfile now show an error.",
+            "githubLimit": "The mod loader install window now says when GitHub's request limit is reached and when you can try again.",
+            "updateChangelog": "The update popup now shows the changelog for the installer version too."
+        },
         "release441": {
             "zipInstall": "Fixed mods in ZIP files failing to install on Windows with \"That file or folder doesn't exist\".",
             "modSearch": "Improved the mod search: it finds character names in any language and accepts character:, author: and mod: filters.",
@@ -1140,7 +1170,7 @@
                     "label": "Wine override (winhttp)",
                     "ok": "winhttp is set to native,builtin ({detail}).",
                     "error": "Wine uses its own winhttp.dll in {detail}, so BepInEx doesn't start.",
-                    "skip": "No Wine prefix was found for this game folder, so the override can't be checked."
+                    "skip": "The override couldn't be checked: no Wine prefix was found for this game folder, or its settings couldn't be read."
                 },
                 "bepinexLog": {
                     "label": "BepInEx log",
@@ -1557,16 +1587,16 @@
             "SyncMethodInvalid": "Invalid sync method: {method}",
             "GameRunning": "The game is already running.",
             "GameExecutableNotFound": "The game executable was not found at \"{path}\".",
-            "GameLauncherNotFound": "No launcher was found for this game folder. Launch the game from your launcher, or set a Wine/Proton runner in Settings › Wine / Proton.",
-            "LaunchWithoutModsUnsupported": "Launching without mods needs the manual mode. Set a Wine/Proton runner in Settings › Wine / Proton.",
+            "GameLauncherNotFound": "No launcher was found for this game folder. Launch the game from your launcher, or set a Wine/Proton runner in Settings > Wine / Proton.",
+            "LaunchWithoutModsUnsupported": "Launching without mods needs the manual mode. Set a Wine/Proton runner in Settings > Wine / Proton.",
             "GameLaunchFailed": "Failed to launch the game: {reason}",
             "BackupDirectoryInvalid": "The backup folder “{path}” can't be inside your mods folder or BrownDustX/mods. Choose another folder.",
             "ModsMoveFailed": "Could not move these mods: {mods}. A mod with the same name may already exist in the destination folder, or the folder is in use.",
             "SyncDisabledInGameFolder": "Sync is not available while the game folder is used as staging.",
             "Unknown": "An unexpected error occurred. Check logs for more details.",
-            "RunnerNotSet": "No Wine or Proton runner is set. Choose one in Settings › Wine / Proton.",
+            "RunnerNotSet": "No Wine or Proton runner is set. Choose one in Settings > Wine / Proton.",
             "RunnerNotFound": "No Wine or Proton runner was found at \"{path}\".",
-            "PrefixNotSet": "No Wine prefix is set. Choose one in Settings › Wine / Proton.",
+            "PrefixNotSet": "No Wine prefix is set. Choose one in Settings > Wine / Proton.",
             "UmuNotFound": "umu-run was not found. Install umu-launcher, or turn off \"Use umu-launcher\"."
         },
         "Io": {
@@ -1585,7 +1615,7 @@
             "StorageFull": "Not enough disk space."
         },
         "ModInstallError": {
-            "ModTooBig": "This mod exceeds the 100 MB size limit.",
+            "ModTooBig": "This mod exceeds the 500 MB size limit.",
             "ModContainsSymlink": "This mod contains a symbolic link or junction: “{path}”. Replace it with the actual files before installing.",
             "ModAlreadyExists": "A mod with this name already exists.",
             "PathNotFound": "The selected mod path was not found.",
@@ -1672,7 +1702,7 @@
         "multipleModfiles": "This folder has more than one .modfile, so BrownDustX skips it and the mod won't load. Keep one .modfile per folder and put each part in its own folder.",
         "unmanaged": "This mod is in the game folder but is not managed by BD2MM. It cannot be enabled or disabled here.",
         "unmanagedButInStaging": "This mod is already in the game folder but not installed by BD2MM, so sync won't change it even if enabled. Use \"Sync and Remove unmanaged mods\" to replace it.",
-        "spineVersion41": "This mod was made for an older version of Spine (4.1) and has to be converted to work with the game. Use Settings › Mod Management › Convert Spine Mods.",
+        "spineVersion41": "This mod was made for an older version of Spine (4.1) and has to be converted to work with the game. Use Settings > Mod Management > Convert Spine Mods.",
         "noDescription": "No description provided."
     },
     "previewPanel": {

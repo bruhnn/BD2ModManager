@@ -5,6 +5,36 @@
         "versionEnd": "{version} の更新情報はここまで",
         "changelog": "変更履歴",
         "allReleases": "すべてのリリース",
+        "release450": {
+            "thumbnailsTitle": "MODのサムネイル",
+            "thumbnailsDescription": "MOD自体から作成した画像、またはMODに含まれるプレビュー画像が表示されるようになりました。キャラクターページ、キャラクターウィンドウ、「競合しているMOD」の一覧で確認できます。一部のカットシーンMODには2枚目のフレームがあり、1/2ボタンで切り替えられます。Mod Preview 1.3.0以降が必要です。",
+            "characterPageTitle": "キャラクターページ",
+            "characterPageDescription": "キャラクターは専用のページで開くようになり、立ち絵、すべての衣装、インストール済みMODがカードで表示されます。バナー右側の顔アイコンで衣装を、ヘッダーの顔アイコンで前後のキャラクターを切り替えられます。以前のウィンドウを使う場合は、設定 > インターフェースで「キャラクターをダイアログで開く」をオンにしてください。",
+            "previewPanelTitle": "マネージャー内でプレビュー",
+            "previewPanelDescription": "プレビューが標準でMOD一覧の横のパネルで開くようになり(別ウィンドウで開くこともできます)、選択したMODを最大12個まで同時にプレビューできます。",
+            "modLoaderChecksTitle": "BepInExログと診断",
+            "modLoaderChecksDescription": "Modローダーページで、BepInExのログを表示し、BepInExやBrownDustXが読み込まれない原因(ゲームフォルダー、BepInEx、Doorstop、BrownDustX、同期済みMOD)をチェックできます(MATHIP6による貢献)。",
+            "linuxRunnerTitle": "LinuxでWineまたはProtonを選択",
+            "linuxRunnerDescription": "新しいWine / Proton設定で、自分のWineまたはProtonとプレフィックスを使ってゲームを起動できます。umu-launcher、gamemoderunなどのラッパーコマンド、追加の環境変数も使えます(MATHIP6による貢献)。",
+            "modAlreadyExists": "インポートしたMODがすでにインストールされている場合、上書き、新しいファイルの統合、両方を残すのいずれかを選べるようになりました。インストール済みのバージョンを先にバックアップしておけば、上書きや統合を元に戻せます。",
+            "newTag": "新しく追加したMODに NEW が表示され、MOD一覧に「追加日」列が追加されました。",
+            "cutsceneBackgrounds": "設定 > インターフェースに、カットシーンのサムネイルに背景を表示する設定を追加しました。",
+            "previewResume": "中断したPreviewのダウンロードが途中から再開されるようになりました。",
+            "crashDialog": "アプリの起動に失敗した場合、原因を表示し、crash.log ファイルに書き込むようになりました。",
+            "logsSearch": "ログウィンドウに検索を追加しました。",
+            "welcomeLanguage": "ようこそウィンドウで言語を選べるようになりました。",
+            "gameEdition": "サイドバーのゲームバージョンの横にゲームのエディションが表示されるようになりました。",
+            "sidebarImages": "12月の特別イラストからサイドバーのヘッダー画像を6枚追加しました。",
+            "standingImages": "キャラクター画像が高画質になりました。",
+            "sizeLimit": "500 MBまでのMODをインストールできるようになりました。",
+            "zipNames": "Windowsで中国語や日本語の名前のZIP MODをインストールするとクラッシュする問題を修正しました(issue #127)。",
+            "installErrors": "MODのインストールをバックグラウンドで行うようになり、壊れたアーカイブではクラッシュせずにエラーを表示します。",
+            "taskErrors": "同期、インストール、名前変更などのMOD操作が失敗した後も、MOD一覧が使えるようになりました。",
+            "conflicts": "同じファイルを置き換える場合にのみ、MODが競合として表示されるようになりました。",
+            "multipleModfiles": ".modfile が複数あるMODフォルダーにエラーが表示されるようになりました。",
+            "githubLimit": "Modローダーのインストールウィンドウで、GitHubのリクエスト上限に達したことと、再試行できる時刻が表示されるようになりました。",
+            "updateChangelog": "アップデートのポップアップで、インストーラー版の変更履歴も表示されるようになりました。"
+        },
         "release441": {
             "zipInstall": "WindowsでZIPファイルのMODをインストールすると、ファイルまたはフォルダーが存在しないというエラーで失敗する問題を修正しました。",
             "modSearch": "MOD検索を改善しました。どの言語のキャラクター名でも検索でき、character:、author:、mod: で絞り込めます。",
@@ -1070,6 +1100,97 @@
             "VersionMismatch": "BD2ModManager 以外でインストールされています",
             "PluginsInstalled": "先に他のプラグインを削除してください",
             "NotInstalled": "インストールされていません。"
+        },
+        "views": {
+            "manager": "管理",
+            "bepinexLog": "BepInExログ",
+            "diagnostics": "診断"
+        },
+        "bepinexLog": {
+            "notFound": "BepInEx/LogOutput.log がまだありません。BepInExが起動していません。一度ゲームを起動してから更新してください。",
+            "lastWritten": "最終書き込み: {date}",
+            "truncated": "ファイルの末尾のみ表示しています。",
+            "empty": "このフィルターに一致する行はありません。",
+            "filters": {
+                "all": "すべて",
+                "browndustx": "BrownDustX",
+                "problems": "警告とエラー"
+            },
+            "open": "ファイルを開く"
+        },
+        "diagnostics": {
+            "run": "再チェック",
+            "fix": "修正",
+            "fixed": "winhttpのオーバーライドをプレフィックスに追加しました。",
+            "intro": "BepInExやBrownDustXが読み込まれない原因をチェックします。インストール後に一度ゲームを起動すると、BepInExのログもチェックできます。",
+            "checks": {
+                "gameDirectory": {
+                    "label": "ゲームフォルダー",
+                    "ok": "{detail}",
+                    "error": "ゲームフォルダーが設定されていないか、BrownDust II.exe がありません。"
+                },
+                "bepinex": {
+                    "label": "BepInEx",
+                    "ok": "BepInExはインストールされています。",
+                    "error": "BepInEx/core が見つかりません。BepInExをインストールしてください。"
+                },
+                "doorstopDll": {
+                    "label": "Doorstop (winhttp.dll)",
+                    "ok": "winhttp.dll はゲームフォルダーにあります。",
+                    "error": "ゲームフォルダーに winhttp.dll がないため、BepInExを起動できません。BepInExを再インストールしてください。"
+                },
+                "doorstopConfig": {
+                    "label": "Doorstopの設定",
+                    "ok": "doorstop_config.ini は正常です。",
+                    "error": "doorstop_config.ini がありません。BepInExを再インストールしてください。"
+                },
+                "doorstopDisabled": {
+                    "label": "Doorstopの設定",
+                    "error": "Doorstopがオフになっています。doorstop_config.ini で enabled = true にしてください。"
+                },
+                "doorstopTarget": {
+                    "label": "Doorstopの設定",
+                    "error": "doorstop_config.ini が存在しない {detail} を指しています。BepInExを再インストールしてください。"
+                },
+                "browndustx": {
+                    "label": "BrownDustX",
+                    "ok": "BrownDustXはインストールされています。",
+                    "error": "BrownDustXがインストールされていません。"
+                },
+                "modsSynced": {
+                    "label": "同期済みMOD",
+                    "ok": "BD2MMフォルダーは BrownDustX/mods にあります。",
+                    "warn": "MODが一度も同期されていません。BrownDustX/mods/BD2MM がありません。"
+                },
+                "modsOutdated": {
+                    "label": "同期済みMOD",
+                    "warn": "まだ同期されていない変更があります。"
+                },
+                "winhttpOverride": {
+                    "label": "Wineのオーバーライド (winhttp)",
+                    "ok": "winhttp は native,builtin に設定されています ({detail})。",
+                    "error": "Wineが {detail} にある独自の winhttp.dll を使っているため、BepInExが起動しません。",
+                    "skip": "オーバーライドをチェックできません。このゲームフォルダーのWineプレフィックスが見つからないか、その設定を読み込めませんでした。"
+                },
+                "bepinexLog": {
+                    "label": "BepInExログ",
+                    "ok": "BepInExは起動済みです (LogOutput.log あり)。",
+                    "warn": "LogOutput.log がありません。BepInExが一度も起動していません。一度ゲームを起動してください。それでもない場合は、Doorstopが読み込まれていません。",
+                    "skip": "先にBepInExをインストールしてください。",
+                    "error": "LogOutput.log を読み込めませんでした: {detail}"
+                },
+                "browndustxLoaded": {
+                    "label": "BrownDustXの読み込み",
+                    "ok": "前回のゲーム起動時にBrownDustXが読み込まれました。",
+                    "error": "前回のゲーム起動時にBrownDustXが読み込まれませんでした。BepInExログを確認してください。",
+                    "skip": "ログが長すぎてゲームの起動部分を確認できません。BepInExログでBrownDustXを確認してください。"
+                },
+                "logErrors": {
+                    "label": "ログのエラー",
+                    "ok": "前回のBepInExログにエラーはありません。",
+                    "warn": "前回のBepInExログに {detail} 件のエラーがあります。BepInExログを確認してください。"
+                }
+            }
         }
     },
     "settingsTab": {
@@ -1340,6 +1461,63 @@
                 "installing": "インストール中..."
             }
         },
+        "linux": {
+            "label": "Wine / Proton",
+            "sections": {
+                "mode": {
+                    "title": "起動モード",
+                    "description": "「ゲームを起動」を押したときのゲームの起動方法です。",
+                    "auto": {
+                        "label": "自動",
+                        "description": "ゲームをインストールしたランチャー (Lutris、Heroic、Bottles、Faugus、Steam) から、またはゲームを含むプレフィックスでシステムのWineを使って起動します。"
+                    },
+                    "manual": {
+                        "label": "手動",
+                        "description": "下で選んだWineまたはProtonのランナーとプレフィックスで起動します。このモードではMODなしでの起動もできます。"
+                    }
+                },
+                "runner": {
+                    "title": "ランナー",
+                    "type": "種類",
+                    "detected": "検出済み",
+                    "detectedPlaceholder": "検出されたランナーを選択",
+                    "noneDetected": "ランナーが見つかりません",
+                    "path": "パス",
+                    "wineHint": "wineの実行ファイル、Wineのビルドフォルダー、またはコマンド名。空欄の場合はPATHのwineを使います。",
+                    "protonHint": "Protonのフォルダー (protonスクリプトがあるフォルダー)。",
+                    "umuProtonHint": "Protonのフォルダー。空欄の場合はumuがUMU-Protonをダウンロードして使います。",
+                    "useUmu": {
+                        "label": "umu-launcherを使う",
+                        "description": "Steam以外でProtonを使う場合におすすめです。umu-runがSteamと同じようにSteam Runtimeを準備します。"
+                    },
+                    "umuMissing": "PATHに umu-run が見つかりません。",
+                    "refresh": "再検索"
+                },
+                "prefix": {
+                    "title": "プレフィックス",
+                    "label": "Wineプレフィックス",
+                    "wineHint": "空欄の場合は ~/.wine を使います。",
+                    "protonHint": "compatdataフォルダー (またはその中のpfxフォルダー)。初回起動時に作成されます。"
+                },
+                "advanced": {
+                    "title": "詳細",
+                    "wrapper": {
+                        "label": "ラッパーコマンド",
+                        "placeholder": "gamemoderun mangohud"
+                    },
+                    "env": {
+                        "label": "環境変数",
+                        "key": "名前",
+                        "value": "値",
+                        "add": "変数を追加"
+                    }
+                },
+                "preview": {
+                    "title": "コマンド",
+                    "description": "「ゲームを起動」を押したときに実行される内容です。ゲームの出力はログフォルダーの game.log に書き込まれます。"
+                }
+            }
+        },
         "experimental": {
             "label": "実験的機能",
             "sections": {
@@ -1409,16 +1587,20 @@
             "SyncMethodInvalid": "無効な同期方式：{method}",
             "GameRunning": "ゲームはすでに実行中です。",
             "GameExecutableNotFound": "ゲームの実行ファイルが \"{path}\" に見つかりません。",
-            "GameLauncherNotFound": "このゲームフォルダーに対応するランチャーが見つかりません。ランチャーからゲームを起動してください。",
-            "LaunchWithoutModsUnsupported": "このシステムではMODなしでの起動にまだ対応していません。",
+            "GameLauncherNotFound": "このゲームフォルダーに対応するランチャーが見つかりません。ランチャーからゲームを起動するか、設定 > Wine / Proton でWine/Protonのランナーを設定してください。",
+            "LaunchWithoutModsUnsupported": "MODなしで起動するには手動モードが必要です。設定 > Wine / Proton でWine/Protonのランナーを設定してください。",
             "GameLaunchFailed": "ゲームの起動に失敗しました: {reason}",
             "BackupDirectoryInvalid": "バックアップフォルダー「{path}」は、MODフォルダーまたはBrownDustX/modsの中には作成できません。別のフォルダーを選択してください。",
             "ModsMoveFailed": "次のMODを移動できませんでした: {mods}。移動先に同名のMODがあるか、フォルダが使用中の可能性があります。",
             "SyncDisabledInGameFolder": "ゲームフォルダをステージングとして使用している間は同期できません。",
-            "Unknown": "予期しないエラーが発生しました。詳細はログを確認してください。"
+            "Unknown": "予期しないエラーが発生しました。詳細はログを確認してください。",
+            "RunnerNotSet": "WineまたはProtonのランナーが設定されていません。設定 > Wine / Proton で選択してください。",
+            "RunnerNotFound": "「{path}」にWineまたはProtonのランナーが見つかりません。",
+            "PrefixNotSet": "Wineプレフィックスが設定されていません。設定 > Wine / Proton で選択してください。",
+            "UmuNotFound": "umu-run が見つかりません。umu-launcherをインストールするか、「umu-launcherを使う」をオフにしてください。"
         },
         "ModInstallError": {
-            "ModTooBig": "このMODはサイズ上限の100 MBを超えています。",
+            "ModTooBig": "このMODはサイズ上限の500 MBを超えています。",
             "ModContainsSymlink": "このMODにはシンボリックリンクまたはジャンクション「{path}」が含まれています。インストールする前に実際のファイルに置き換えてください。",
             "ModAlreadyExists": "同じ名前のMODがすでに存在します。",
             "PathNotFound": "選択したMODのパスが見つかりません。",
@@ -1543,11 +1725,11 @@
         "unmanaged": "このMODはゲームフォルダ内にありますが、BD2MMでは管理されていません。ここでは有効化や無効化はできません。",
         "noDescription": "説明はありません。",
         "unmanagedButInStaging": "このMODはすでにゲームフォルダーにありますが、BD2MMでインストールされたものではないため、有効にしても同期では変更されません。置き換えるには「同期して管理対象外を削除」を使用してください。",
-        "spineVersion41": "このModは旧バージョンのSpine (4.1) で作成されているため、ゲームで動作させるには変換が必要です。設定 › MOD管理 › Spine Modの変換 を使用してください。"
+        "spineVersion41": "このModは旧バージョンのSpine (4.1) で作成されているため、ゲームで動作させるには変換が必要です。設定 > MOD管理 > Spine Modの変換 を使用してください。"
     },
     "previewPanel": {
         "title": "Preview",
-        "openInWindow": "Open in window",
-        "close": "Close Preview"
+        "openInWindow": "ウィンドウで開く",
+        "close": "Previewを閉じる"
     }
 }
