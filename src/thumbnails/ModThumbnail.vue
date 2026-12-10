@@ -171,13 +171,14 @@ watch(current, () => {
             class="w-full h-full skeleton"
             :class="{ 'animate-sweep': progress !== 'waiting' }" />
 
-        <span
-            v-else
-            role="img"
-            :aria-label="$t('charactersTab.characterModal.noThumbnail')"
-            :title="$t('charactersTab.characterModal.noThumbnail')"
-            class="text-text-secondary">
-            <ImageOff class="size-5" />
-        </span>
+        <slot v-else>
+            <span
+                role="img"
+                :aria-label="$t('charactersTab.characterModal.noThumbnail')"
+                :title="$t('charactersTab.characterModal.noThumbnail')"
+                class="text-text-secondary">
+                <ImageOff class="size-5" />
+            </span>
+        </slot>
     </div>
 </template>

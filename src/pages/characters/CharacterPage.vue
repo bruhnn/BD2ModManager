@@ -24,6 +24,9 @@ import Modal from '../../components/common/Modal.vue'
 import RenameModModal from '../mods/modals/RenameModModal.vue'
 import UpdateAuthorModal from '../mods/modals/UpdateAuthorModal.vue'
 import CharacterPageModCard from './CharacterPageModCard.vue'
+import ModThumbnail from '../../thumbnails/ModThumbnail.vue'
+import type { Thumbnail } from '../../thumbnails/modThumbnail'
+import CharacterImageViewer from './CharacterImageViewer.vue'
 
 const props = defineProps<{ characterId: string }>()
 
@@ -43,10 +46,23 @@ const types = ['All', 'Standing', 'Cutscene', 'Dating'] as const
 const renameModal = useTemplateRef('renameModal')
 const authorModal = useTemplateRef('authorModal')
 const costumeNav = useTemplateRef('costumeNav')
+const imageViewer = useTemplateRef('imageViewer')
 
 const cardWidth = useLocalStorage('character-page-card-width', 176)
 const filter = ref<typeof types[number]>('All')
 const showArtwork = ref(false)
+const thumbnailFrames = ref<Record<string, Thumbnail[]>>({})
+
+function openModImage(modName: string) {
+    const frames = thumbnailFrames.value[modName]
+
+    if (frames?.length) {
+        imageViewer.value?.open(modName, frames, 1)
+    } else {
+        showArtwork.value = true
+    }
+}
+
 const visitedCostumes = new Map<string, string>()
 
 const costume = computed(() => charactersStore.getCharacterById(props.characterId))
@@ -226,15 +242,19 @@ watch(() => props.characterId, () => {
                         :toggle-disabled="modsStore.isSyncing" @toggle="toggleMods(mod)" @preview="previewMods(mod)"
                         @show-in-list="router.push({ name: 'mods', query: { showMod: mod.name } })"
                         @open-folder="openModFolder(mod)" @rename="renameModal?.open(mod)"
-                        @open-image="showArtwork = true" @edit-author="editAuthor(mod)" @delete-mod="deleteMods(mod)">
-                        <Image :src="standingPortrait" :alt="artworkLabel"
-                            error-src="/characters/standing/placeholder_character.png"
-                            class="size-full object-cover" />
+                        @open-image="openModImage(mod.name)" @edit-author="editAuthor(mod)" @delete-mod="deleteMods(mod)">
+                        <ModThumbnail :name="mod.name" :alt="mod.name" fill-cutscenes
+                            @frames="frames => thumbnailFrames[mod.name] = frames">
+                            <Image :src="standingPortrait" :alt="artworkLabel"
+                                error-src="/characters/standing/placeholder_character.png"
+                                class="size-full object-cover" />
+                        </ModThumbnail>
                     </CharacterPageModCard>
                 </div>
             </section>
             <RenameModModal ref="renameModal" />
             <UpdateAuthorModal ref="authorModal" />
+            <CharacterImageViewer ref="imageViewer" />
             <Modal v-model:show="showArtwork" :title="artworkLabel" @close="showArtwork = false">
                 <Image :src="standingPortrait" :alt="artworkLabel"
                     error-src="/characters/standing/placeholder_character.png"
