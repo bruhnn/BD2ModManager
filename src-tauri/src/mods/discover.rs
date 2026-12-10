@@ -19,8 +19,9 @@ struct ModAnalysis {
     has_modfile: bool,
     modfile_count: usize,
     has_images: bool,
+    preview_pngs: Vec<std::ffi::OsString>,
+    atlases: Vec<std::path::PathBuf>,
     has_skel: bool,
-    has_atlas: bool,
     has_textures_folder: bool,
 }
 
@@ -59,9 +60,10 @@ impl ModAnalysis {
                             self.modfile_count += 1;
                         }
                     }
+                    "png" if crate::thumbnails::find::is_preview_name(&path) => self.preview_pngs.push(entry.file_name()),
                     "png" => self.has_images = true,
                     "skel" | "json" => self.has_skel = true,
-                    "atlas" => self.has_atlas = true,
+                    "atlas" => self.atlases.push(path),
                     _ => {}
                 }
             }
@@ -76,7 +78,7 @@ impl ModAnalysis {
     fn determine_mod_status(&self) -> (bool, Option<BD2ModError>) {
         let is_mod = self.has_modfile
             || self.has_skel
-            || self.has_atlas
+            || !self.atlases.is_empty()
             || self.has_textures_folder;
 
         if !is_mod {
@@ -92,12 +94,15 @@ impl ModAnalysis {
             return (true, Some(BD2ModError::MultipleModfiles));
         }
 
-        if self.has_skel && !self.has_atlas {
+        if self.has_skel && self.atlases.is_empty() {
             return (true, Some(BD2ModError::MissingAtlasFile));
         }
 
         if !self.has_images && !self.has_textures_folder {
-            return (true, Some(BD2ModError::MissingTextures));
+            let has_named_page = !self.preview_pngs.is_empty() && self.atlases.iter()
+                .flat_map(|atlas| crate::thumbnails::find::atlas_pages(atlas))
+                .any(|page| self.preview_pngs.iter().any(|p| p.eq_ignore_ascii_case(page.as_str())));
+            if !has_named_page { return (true, Some(BD2ModError::MissingTextures)); }
         }
 
         (true, None)
