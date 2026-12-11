@@ -304,6 +304,7 @@ async function setStagingDirectory(folder: string) {
 
             return notificationStore.add({
                 type: 'warn',
+                persist: false,
                 title: t('settingsTab.general.notifications.invalidStagingDirectory.title'),
                 message: messages[error.kind],
             })
@@ -370,6 +371,7 @@ async function setGameDirectory(folder: string) {
 
             notificationStore.add({
                 type: 'warn',
+                persist: false,
                 title: t('settingsTab.general.notifications.invalidGameDirectory.title'),
                 message: t('settingsTab.general.notifications.invalidGameDirectory.message', { path: folder }),
                 duration: 5000,

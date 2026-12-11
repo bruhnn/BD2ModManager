@@ -105,6 +105,7 @@ export function useModActions() {
         if (!folderExists) {
             notificationStore.add({
                 type: 'error',
+                persist: false,
                 closable: true,
                 title: t('modsTab.notifications.openModFolder.error.notFound.title'),
                 message: t('modsTab.notifications.openModFolder.error.notFound.message', { modName: mod.name }),
@@ -121,6 +122,7 @@ export function useModActions() {
         if (!isFolder) {
             notificationStore.add({
                 type: 'error',
+                persist: false,
                 closable: true,
                 title: t('modsTab.notifications.openModFolder.error.notDirectory.title'),
                 message: t('modsTab.notifications.openModFolder.error.notDirectory.message', { modName: mod.name }),
@@ -145,6 +147,7 @@ export function useModActions() {
         if (modsArray.length > MAX_PREVIEW_MODS) {
             notificationStore.add({
                 type: "warn",
+                persist: false,
                 closable: true,
                 title: t("modsTab.notifications.previewMod.tooMany.title"),
                 message: t("modsTab.notifications.previewMod.tooMany.message", { max: MAX_PREVIEW_MODS }),

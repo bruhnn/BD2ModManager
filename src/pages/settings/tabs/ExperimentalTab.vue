@@ -54,7 +54,7 @@ async function searchLegacyProfiles() {
 function importProfiles() {
     if (isImportingProfiles.value) return
     if (profilesIdChoose.value.length === 0) {
-        notificationStore.add({ type: 'warn', title: t('settingsTab.experimental.sections.migration.notifications.noProfilesSelected.title'), message: t('settingsTab.experimental.sections.migration.notifications.noProfilesSelected.message'), duration: 3000 })
+        notificationStore.add({ type: 'warn', persist: false, title: t('settingsTab.experimental.sections.migration.notifications.noProfilesSelected.title'), message: t('settingsTab.experimental.sections.migration.notifications.noProfilesSelected.message'), duration: 3000 })
         return
     }
 

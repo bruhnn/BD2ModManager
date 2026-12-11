@@ -1051,7 +1051,7 @@
             },
             "removeBrownDustX": {
                 "title": "BrownDustX를 제거하시겠습니까?",
-                "message": "BrownDustX를 제거하시겠습니까? 게임 디렉토리에서 모든 BrownDustX 파일과 모드가 삭제됩니다. 이 작업은 되돌릴 수 없습니다.",
+                "message": "게임 폴더에서 BrownDustX 파일을 삭제합니다. BrownDustX mods 폴더에 있는 모드는 그대로 유지됩니다.",
                 "actions": {
                     "confirm": "BrownDustX 제거"
                 }

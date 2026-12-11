@@ -1051,7 +1051,7 @@
             },
             "removeBrownDustX": {
                 "title": "Remove BrownDustX?",
-                "message": "Are you sure you want to remove BrownDustX? This will remove all BrownDustX files from your game directory including all your mods. This action cannot be undone.",
+                "message": "This removes the BrownDustX files from your game folder. Your mods in the BrownDustX mods folder are kept.",
                 "actions": {
                     "confirm": "Remove BrownDustX"
                 }

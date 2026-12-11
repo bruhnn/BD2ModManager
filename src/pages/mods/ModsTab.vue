@@ -290,6 +290,7 @@ async function handleOpenStagingModsFolder() {
 
         return notificationStore.add({
             type: 'error',
+            persist: false,
             closable: true,
             title: t('modsTab.notifications.openStagingModsFolder.error.notSet.title'),
             message: t('modsTab.notifications.openStagingModsFolder.error.notSet.message'),
@@ -305,6 +306,7 @@ async function handleOpenStagingModsFolder() {
     if (!directoryExists) {
         return notificationStore.add({
             type: 'error',
+            persist: false,
             closable: true,
             title: t('modsTab.notifications.openStagingModsFolder.error.notFound.title'),
             message: t('modsTab.notifications.openStagingModsFolder.error.notFound.message', { stagingDir }),
@@ -325,6 +327,7 @@ async function openGameFolder() {
 
         notificationStore.add({
             type: 'error',
+            persist: false,
             closable: true,
             title: t('modsTab.notifications.openGameFolder.error.notSet.title'),
             message: t('modsTab.notifications.openGameFolder.error.notSet.message'),
@@ -341,6 +344,7 @@ async function openGameFolder() {
     if (!directoryExists) {
         notificationStore.add({
             type: 'error',
+            persist: false,
             closable: true,
             title: t('modsTab.notifications.openGameFolder.error.notFound.title'),
             message: t('modsTab.notifications.openGameFolder.error.notFound.message', { gameDirectory }),
@@ -357,6 +361,7 @@ async function openGameFolder() {
     if (!isFolder) {
         notificationStore.add({
             type: 'error',
+            persist: false,
             closable: true,
             title: t('modsTab.notifications.openGameFolder.error.notDirectory.title'),
             message: t('modsTab.notifications.openGameFolder.error.notDirectory.message', { gameDirectory }),
@@ -376,6 +381,7 @@ async function openGameModsFolder() {
 
         notificationStore.add({
             type: 'error',
+            persist: false,
             closable: true,
             title: t('modsTab.notifications.openGameModsFolder.error.gameDirectoryNotSet.title'),
             message: t('modsTab.notifications.openGameModsFolder.error.gameDirectoryNotSet.message'),
@@ -396,6 +402,7 @@ async function openGameModsFolder() {
     if (!directoryExists) {
         notificationStore.add({
             type: 'error',
+            persist: false,
             closable: true,
             title: t('modsTab.notifications.openGameModsFolder.error.notFound.title'),
             message: t('modsTab.notifications.openGameModsFolder.error.notFound.message', { gameModsDirectory }),
@@ -412,6 +419,7 @@ async function openGameModsFolder() {
     if (!isFolder) {
         notificationStore.add({
             type: 'error',
+            persist: false,
             closable: true,
             title: t('modsTab.notifications.openGameModsFolder.error.notDirectory.title'),
             message: t('modsTab.notifications.openGameModsFolder.error.notDirectory.message', { gameModsDirectory }),

@@ -1051,7 +1051,7 @@
             },
             "removeBrownDustX": {
                 "title": "移除 BrownDustX？",
-                "message": "確定要移除 BrownDustX 嗎？此操作將從遊戲目錄中移除所有 BrownDustX 檔案，包含您的所有模組，且無法復原。",
+                "message": "這會從遊戲資料夾中移除 BrownDustX 的檔案。BrownDustX mods 資料夾中的模組會保留。",
                 "actions": {
                     "confirm": "移除 BrownDustX"
                 }

@@ -1051,7 +1051,7 @@
             },
             "removeBrownDustX": {
                 "title": "BrownDustXを削除しますか？",
-                "message": "BrownDustXを削除してもよろしいですか？この操作はゲームディレクトリからすべてのBrownDustXファイルとMODを削除します。この操作は元に戻せません。",
+                "message": "ゲームフォルダからBrownDustXのファイルを削除します。BrownDustXのmodsフォルダ内のMODはそのまま残ります。",
                 "actions": {
                     "confirm": "BrownDustX を削除"
                 }

@@ -491,11 +491,7 @@ export const useModsStore = defineStore('mods', () => {
 
     // events
     listen<BD2Mod[]>("mods-changed", async () => {
-        notificationStore.add({
-            type: "info",
-            title: "Backend is asking to refresh mods.",
-            duration: 15000
-        })
+        loggingStore.logDebug("Mods changed, reloading the mod list.")
 
         await discoverMods()
     })
