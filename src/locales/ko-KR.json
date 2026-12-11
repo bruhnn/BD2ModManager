@@ -299,11 +299,15 @@
         }
     },
     "titlebar": {
+        "notifications": {
+            "title": "알림",
+            "inProgress": "진행 중",
+            "clearAll": "모두 지우기",
+            "empty": "알림 없음"
+        },
         "activeDownloads": {
             "characterAssets": "캐릭터 리소스",
-            "modThumbnails": "모드 썸네일 생성 중",
-            "title": "다운로드",
-            "empty": "진행 중인 다운로드 없음"
+            "modThumbnails": "모드 썸네일 생성 중"
         },
         "appUpdate": {
             "checking": "업데이트 확인 중...",

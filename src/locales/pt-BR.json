@@ -299,11 +299,15 @@
         }
     },
     "titlebar": {
+        "notifications": {
+            "title": "Notificações",
+            "inProgress": "Em andamento",
+            "clearAll": "Limpar tudo",
+            "empty": "Nenhuma notificação"
+        },
         "activeDownloads": {
             "characterAssets": "Recursos dos personagens",
-            "modThumbnails": "Gerando miniaturas dos mods",
-            "title": "Downloads",
-            "empty": "Nenhum download em andamento"
+            "modThumbnails": "Gerando miniaturas dos mods"
         },
         "appUpdate": {
             "checking": "Verificando atualizações...",

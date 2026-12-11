@@ -3,7 +3,7 @@ import { Minus, Square, SquareStop, X, Check, AlertTriangle, RotateCw, ScrollTex
 import GithubIcon from './icons/GithubIcon.vue';
 import KofiIcon from './icons/KofiIcon.vue';
 import AfDianIcon from './icons/AfDianIcon.vue';
-import ActiveDownloads from './ActiveDownloads.vue';
+import Notifications from './Notifications.vue';
 
 import { computed, ref, watch, onUnmounted, onMounted } from 'vue';
 import { refThrottled } from '@vueuse/core';
@@ -341,7 +341,7 @@ onUnmounted(() => {
                     </button>
                 </transition>
 
-                <ActiveDownloads />
+                <Notifications />
                 <button v-if="isChineseLanguage"
                     class="flex items-center gap-1 md:gap-2 cursor-pointer hover:bg-accent-hover hover:text-text-on-accent rounded-sm px-2 py-1 transition-colors duration-200"
                     @click="handleAfdianClick">

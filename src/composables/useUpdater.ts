@@ -144,6 +144,31 @@ const appUpdate = toRef(state, "app")
 const modPreviewUpdate = toRef(state, "modPreview")
 const gameDataUpdate = toRef(state, "gameData")
 
+function getProgress(downloaded: number, total: number | null) {
+    if (!total) return null
+    return Math.min(downloaded / total * 100, 100)
+}
+
+function formatBytes(bytes: number) {
+    if (bytes < 1024) return `${bytes} B`
+
+    const units = ['KB', 'MB', 'GB']
+    let value = bytes / 1024
+    let unit = units[0]
+
+    for (let index = 1; value >= 1024 && index < units.length; index++) {
+        value /= 1024
+        unit = units[index]
+    }
+
+    return `${value.toFixed(0)} ${unit}`
+}
+
+function formatDownloaded(downloaded: number, total: number | null) {
+    if (!total) return formatBytes(downloaded)
+    return `${formatBytes(downloaded)} / ${formatBytes(total)}`
+}
+
 export function useUpdater() {
     const { t } = useI18n()
     const loggingStore = useLoggingStore()
@@ -227,6 +252,11 @@ export function useUpdater() {
             progress: { total: null, downloaded: 0 }
         }
 
+        const progressId = notificationStore.addProgress({
+            title: `BD2ModManager v${update.versionAvailable}`,
+            progress: null,
+        })
+
         const onEvent = new Channel<DownloadEvent>()
 
         onEvent.onmessage = (event: DownloadEvent) => {
@@ -244,6 +274,12 @@ export function useUpdater() {
                 case "Progress":
                     if (state.app?.status === UpdateStatus.Downloading) {
                         state.app.progress.downloaded += event.data.chunkLength
+
+                        const { downloaded, total } = state.app.progress
+                        notificationStore.updateProgress(progressId, {
+                            details: formatDownloaded(downloaded, total),
+                            progress: getProgress(downloaded, total),
+                        })
                     }
                     break
 
@@ -265,6 +301,8 @@ export function useUpdater() {
                 update
             }
             throw error
+        } finally {
+            notificationStore.removeProgress(progressId)
         }
     }
 
@@ -340,6 +378,8 @@ export function useUpdater() {
         loggingStore.logDebug("Downloading and installing mod preview")
         state.modPreview = { status: UpdateStatus.CheckingForUpdates }
 
+        let progressId: number | null = null
+
         const onEvent = new Channel((event: ModPreviewDownloadEvent) => {
             if (!isModPreviewUpdateInProgress()) return
 
@@ -353,10 +393,20 @@ export function useUpdater() {
                             downloaded: 0
                         }
                     }
+                    progressId = notificationStore.addProgress({
+                        title: `BD2ModPreview v${event.data.versionAvailable}`,
+                        progress: null,
+                    })
                     break
                 case "Progress":
-                    if (state.modPreview?.status === UpdateStatus.Downloading) {
+                    if (state.modPreview?.status === UpdateStatus.Downloading && progressId !== null) {
                         state.modPreview.progress.downloaded += event.data.chunkLength
+
+                        const { downloaded, total } = state.modPreview.progress
+                        notificationStore.updateProgress(progressId, {
+                            details: formatDownloaded(downloaded, total),
+                            progress: getProgress(downloaded, total),
+                        })
                     }
                     break
                 case "Finished":
@@ -406,6 +456,10 @@ export function useUpdater() {
             })
 
             loggingStore.logError("Failed to download and install mod preview", JSON.stringify(error))
+        } finally {
+            if (progressId !== null) {
+                notificationStore.removeProgress(progressId)
+            }
         }
     }
 
@@ -416,6 +470,15 @@ export function useUpdater() {
         ) return
 
         state.gameData = { status: UpdateStatus.CheckingForUpdates }
+
+        let characterAssetsProgressId: number | null = null
+
+        function removeCharacterAssetsProgress() {
+            if (characterAssetsProgressId !== null) {
+                notificationStore.removeProgress(characterAssetsProgressId)
+                characterAssetsProgressId = null
+            }
+        }
 
         const onEvent = new Channel((event: GameDataEvent) => {
             switch (event.event) {
@@ -466,10 +529,31 @@ export function useUpdater() {
                         download: event.data.download,
                     }
 
+                    const download = event.data.download
+                    if (event.data.resource === "char_assets" && download) {
+                        const progress = {
+                            title: t("titlebar.activeDownloads.characterAssets"),
+                            details: download.current !== undefined && download.total !== undefined
+                                ? `${download.current} / ${download.total}`
+                                : undefined,
+                            progress: download.percentage,
+                        }
+
+                        if (characterAssetsProgressId === null) {
+                            characterAssetsProgressId = notificationStore.addProgress(progress)
+                        } else {
+                            notificationStore.updateProgress(characterAssetsProgressId, progress)
+                        }
+                    }
+
                     break
                 }
 
                 case "Updated": {
+                    if (event.data.resource === "char_assets") {
+                        removeCharacterAssetsProgress()
+                    }
+
                     if (state.gameData?.status !== UpdateStatus.Updating) {
                         break
                     }
@@ -547,6 +631,8 @@ export function useUpdater() {
             })
 
             loggingStore.logError("Failed to update game data", error)
+        } finally {
+            removeCharacterAssetsProgress()
         }
     }
 

@@ -7,7 +7,7 @@ import { AlertOctagon, AlertTriangle, Check, Info, X } from '@lucide/vue'
 // noti fixed? w-80 max-w-[calc(100vw-2rem)]
 
 const props = defineProps<{
-    notification: Notification
+    toast: Notification
 }>()
 
 const emit = defineEmits<{
@@ -29,22 +29,22 @@ onUnmounted(() => {
     cancelProgress()
 })
 
-watch(() => props.notification.duration, () => {
+watch(() => props.toast.duration, () => {
     resetProgress()
 })
 
 function close() {
     cancelProgress()
-    emit('close', props.notification.id)
+    emit('close', props.toast.id)
 }
 
 function handleAction() {
-    props.notification.action?.onClick()
+    props.toast.action?.onClick()
     close()
 }
 
 function startProgress() {
-    const duration = props.notification.duration
+    const duration = props.toast.duration
     if (!duration || remaining <= 0 || animationFrame !== null) return
     const totalDuration = duration
 
@@ -68,10 +68,10 @@ function startProgress() {
 }
 
 function pauseProgress() {
-    if (animationFrame === null || !props.notification.duration) return
+    if (animationFrame === null || !props.toast.duration) return
 
     remaining = Math.max(remaining - (performance.now() - startedAt), 0)
-    progress.value = remaining / props.notification.duration * 100
+    progress.value = remaining / props.toast.duration * 100
     cancelProgress()
 }
 
@@ -82,7 +82,7 @@ function cancelProgress() {
 
 function resetProgress() {
     cancelProgress()
-    remaining = props.notification.duration ?? 0
+    remaining = props.toast.duration ?? 0
     progress.value = 100
 
     if (!isHovered.value) startProgress()
@@ -106,80 +106,80 @@ function handleMouseLeave() {
         'rounded-md border border-border-default bg-surface-popover shadow-lg text-sm overflow-hidden'
     ]" @mouseenter="handleMouseEnter" @mouseleave="handleMouseLeave">
         <div class="flex items-start gap-3 p-3">
-            <span v-if="notification.type === 'success'" class="relative w-4 h-4 shrink-0 mt-0.5">
+            <span v-if="toast.type === 'success'" class="relative w-4 h-4 shrink-0 mt-0.5">
                 <Check class="absolute inset-0 text-text-secondary w-4 h-4" />
                 <svg class="absolute inset-0 w-0 h-0 overflow-visible" aria-hidden="true">
                     <defs>
-                        <clipPath :id="`clip-success-${notification.id}`" clipPathUnits="objectBoundingBox">
+                        <clipPath :id="`clip-success-${toast.id}`" clipPathUnits="objectBoundingBox">
                             <rect x="0" y="0" :width="Math.min(Math.max(progress / 100 + 0.08, 0), 1)" height="1" />
                         </clipPath>
                     </defs>
                 </svg>
                 <Check class="absolute inset-0 text-success w-4 h-4"
-                    :style="{ clipPath: `url(#clip-success-${notification.id})` }" />
+                    :style="{ clipPath: `url(#clip-success-${toast.id})` }" />
             </span>
-            <span v-else-if="notification.type === 'error'" class="relative w-4 h-4 shrink-0 mt-0.5">
+            <span v-else-if="toast.type === 'error'" class="relative w-4 h-4 shrink-0 mt-0.5">
                 <AlertOctagon class="absolute inset-0 text-text-secondary w-4 h-4" />
                 <svg class="absolute inset-0 w-0 h-0 overflow-visible" aria-hidden="true">
                     <defs>
-                        <clipPath :id="`clip-error-${notification.id}`" clipPathUnits="objectBoundingBox">
+                        <clipPath :id="`clip-error-${toast.id}`" clipPathUnits="objectBoundingBox">
                             <rect x="0" y="0" :width="Math.min(Math.max(progress / 100 + 0.08, 0), 1)" height="1" />
                         </clipPath>
                     </defs>
                 </svg>
                 <AlertOctagon class="absolute inset-0 text-error w-4 h-4"
-                    :style="{ clipPath: `url(#clip-error-${notification.id})` }" />
+                    :style="{ clipPath: `url(#clip-error-${toast.id})` }" />
             </span>
 
-            <span v-else-if="notification.type === 'warn'" class="relative w-4 h-4 shrink-0 mt-0.5">
+            <span v-else-if="toast.type === 'warn'" class="relative w-4 h-4 shrink-0 mt-0.5">
                 <AlertTriangle class="absolute inset-0 text-text-secondary w-4 h-4" />
                 <svg class="absolute inset-0 w-0 h-0 overflow-visible" aria-hidden="true">
                     <defs>
-                        <clipPath :id="`clip-warn-${notification.id}`" clipPathUnits="objectBoundingBox">
+                        <clipPath :id="`clip-warn-${toast.id}`" clipPathUnits="objectBoundingBox">
                             <rect x="0" y="0" :width="Math.min(Math.max(progress / 100 + 0.08, 0), 1)" height="1" />
                         </clipPath>
                     </defs>
                 </svg>
                 <AlertTriangle class="absolute inset-0 text-warning w-4 h-4"
-                    :style="{ clipPath: `url(#clip-warn-${notification.id})` }" />
+                    :style="{ clipPath: `url(#clip-warn-${toast.id})` }" />
             </span>
 
-            <span v-else-if="notification.type === 'info'" class="relative w-4 h-4 shrink-0 mt-0.5">
+            <span v-else-if="toast.type === 'info'" class="relative w-4 h-4 shrink-0 mt-0.5">
                 <Info class="absolute inset-0 text-text-secondary w-4 h-4" />
                 <svg class="absolute inset-0 w-0 h-0 overflow-visible" aria-hidden="true">
                     <defs>
-                        <clipPath :id="`clip-info-${notification.id}`" clipPathUnits="objectBoundingBox">
+                        <clipPath :id="`clip-info-${toast.id}`" clipPathUnits="objectBoundingBox">
                             <rect x="0" y="0" :width="Math.min(Math.max(progress / 100 + 0.08, 0), 1)" height="1" />
                         </clipPath>
                     </defs>
                 </svg>
                 <Info class="absolute inset-0 text-info w-4 h-4"
-                    :style="{ clipPath: `url(#clip-info-${notification.id})` }" />
+                    :style="{ clipPath: `url(#clip-info-${toast.id})` }" />
             </span>
 
             <div class="grow min-w-0 overflow-hidden">
                 <p class="font-medium text-text-primary wrap-break-word">
-                    {{ notification.title }}
+                    {{ toast.title }}
                 </p>
 
-                <p v-if="notification.message" class="text-text-secondary text-xs mt-0.5 wrap-break-word">
-                    {{ notification.message }}
+                <p v-if="toast.message" class="text-text-secondary text-xs mt-0.5 wrap-break-word">
+                    {{ toast.message }}
                 </p>
 
-                <button v-if="notification.action" type="button"
+                <button v-if="toast.action" type="button"
                     class="mt-2 max-w-full text-xs font-medium text-accent wrap-break-word hover:text-accent-hover hover:underline cursor-pointer"
                     @click="handleAction">
-                    {{ notification.action.label }}
+                    {{ toast.action.label }}
                 </button>
             </div>
 
-            <button v-if="notification.closable !== false" @click="close"
+            <button v-if="toast.closable !== false" @click="close"
                 class="text-text-secondary self-center hover:text-text-primary transition-colors shrink-0 cursor-pointer">
                 <X class="w-4 h-4" />
             </button>
         </div>
 
-        <!-- <div v-if="notification.duration" class="h-1 bg-border-default">
+        <!-- <div v-if="toast.duration" class="h-1 bg-border-default">
             <div class="h-full bg-accent" :style="{ width: `${progress}%` }" />
         </div> -->
     </div>

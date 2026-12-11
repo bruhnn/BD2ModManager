@@ -305,11 +305,15 @@
             "downloaded": "Install v{version} and restart",
             "updating": "Updating to v{version}..."
         },
+        "notifications": {
+            "title": "Notifications",
+            "inProgress": "In progress",
+            "clearAll": "Clear all",
+            "empty": "No notifications"
+        },
         "activeDownloads": {
             "characterAssets": "Character Assets",
-            "modThumbnails": "Generating mod thumbnails",
-            "title": "Downloads",
-            "empty": "No active downloads"
+            "modThumbnails": "Generating mod thumbnails"
         },
         "sync": {
             "applying": "Applying: {modName}",

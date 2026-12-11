@@ -25,7 +25,7 @@ import PreviewPanel from "./components/preview/PreviewPanel.vue"
 import { invoke } from "@tauri-apps/api/core"
 import WelcomeModal from "./components/modals/WelcomeModal.vue"
 import UpdateAvailableModal from "./components/modals/UpdateAvailableModal.vue"
-import NotificationContainer from "./components/notification/NotificationContainer.vue"
+import ToastContainer from "./components/toast/ToastContainer.vue"
 import ModsDeleteFailedModal from "./components/modals/ModsDeleteFailedModal.vue"
 import ConfirmationDialog from "./components/common/ConfirmationDialog.vue"
 import SyncModal from "./components/modals/SyncModal.vue"
@@ -168,6 +168,7 @@ onUnmounted(() => {
     <div class="absolute bg-[image:var(--bg-image-app)] inset-0 bg-cover bg-center opacity-25 pointer-events-none">
     </div>
     <Titlebar />
+    
 
     <div class="flex-1 flex overflow-hidden min-h-0">
       <Sidebar />
@@ -189,13 +190,14 @@ onUnmounted(() => {
     </div>
 
     <ConfirmationDialog />
-    <!-- <NotificationContainer position="top-left" />
-    <NotificationContainer position="top-right" />
-    <NotificationContainer position="top-center"/>
-    <NotificationContainer position="bottom-left" />
-    <NotificationContainer position="bottom-right" /> -->
-    <!-- <NotificationContainer position="top-right" /> -->
-    <NotificationContainer position="bottom-center" />
+    <!-- <ToastContainer position="top-left" />
+    <ToastContainer position="top-right" />
+    <ToastContainer position="top-center"/>
+    <ToastContainer position="bottom-left" />
+    <ToastContainer position="bottom-right" /> -->
+    <!-- <ToastContainer position="top-right" /> -->
+    <ToastContainer position="bottom-center" />
+
 
     <!-- global modals -->
     <WelcomeModal />

@@ -120,6 +120,7 @@ export function useModSync() {
                 closable: true,
                 title: t('modsTab.notifications.syncMods.success.title'),
                 message: t('modsTab.notifications.syncMods.success.message'),
+                persist: true,
             })
         } catch (error: any) {
             loggingStore.logError("An error occurred during mod sync:", JSON.stringify(error, null, 2));
@@ -230,6 +231,7 @@ export function useModSync() {
                 closable: true,
                 title: t('modsTab.notifications.unsyncMods.success.title'),
                 message: t('modsTab.notifications.unsyncMods.success.message'),
+                persist: true,
                 duration: 3000,
                 type: 'success'
             });

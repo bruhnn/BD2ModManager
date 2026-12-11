@@ -1,6 +1,9 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 
+import { i18n } from '../i18n'
+import { useNotificationStore } from './notification'
+
 export type ThumbnailProgress = 'waiting' | 'rendering'
 
 type Job = {
@@ -15,6 +18,31 @@ export const useThumbnailsStore = defineStore('thumbnails', () => {
 
     const active = computed(() => Object.keys(jobs.value).length)
     const total = computed(() => finished.value + active.value)
+
+    const notificationStore = useNotificationStore()
+    let progressId: number | null = null
+
+    function updateProgressRow() {
+        if (active.value === 0) {
+            if (progressId !== null) {
+                notificationStore.removeProgress(progressId)
+                progressId = null
+            }
+            return
+        }
+
+        const progress = {
+            title: i18n.global.t('titlebar.activeDownloads.modThumbnails'),
+            details: `${finished.value} / ${total.value}`,
+            progress: finished.value / total.value * 100,
+        }
+
+        if (progressId === null) {
+            progressId = notificationStore.addProgress(progress)
+        } else {
+            notificationStore.updateProgress(progressId, progress)
+        }
+    }
 
     function progressOf(mod: string): ThumbnailProgress | undefined {
         let progress: ThumbnailProgress | undefined
@@ -31,6 +59,7 @@ export const useThumbnailsStore = defineStore('thumbnails', () => {
 
     function queued(key: string, mod: string) {
         jobs.value[key] = { mod, progress: 'waiting' }
+        updateProgressRow()
     }
 
     function started(key: string) {
@@ -47,6 +76,8 @@ export const useThumbnailsStore = defineStore('thumbnails', () => {
         if (active.value === 0) {
             finished.value = 0
         }
+
+        updateProgressRow()
     }
 
     function succeeded(key: string, mod: string) {

@@ -299,11 +299,15 @@
         }
     },
     "titlebar": {
+        "notifications": {
+            "title": "通知",
+            "inProgress": "进行中",
+            "clearAll": "全部清除",
+            "empty": "没有通知"
+        },
         "activeDownloads": {
             "characterAssets": "角色资源",
-            "modThumbnails": "正在生成模组缩略图",
-            "title": "下载",
-            "empty": "没有正在进行的下载"
+            "modThumbnails": "正在生成模组缩略图"
         },
         "appUpdate": {
             "checking": "正在检查更新...",

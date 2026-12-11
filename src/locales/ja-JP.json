@@ -299,11 +299,15 @@
         }
     },
     "titlebar": {
+        "notifications": {
+            "title": "通知",
+            "inProgress": "進行中",
+            "clearAll": "すべて消去",
+            "empty": "通知はありません"
+        },
         "activeDownloads": {
             "characterAssets": "キャラクター素材",
-            "modThumbnails": "MODのサムネイルを生成中",
-            "title": "ダウンロード",
-            "empty": "進行中のダウンロードはありません"
+            "modThumbnails": "MODのサムネイルを生成中"
         },
         "appUpdate": {
             "checking": "更新を確認中...",

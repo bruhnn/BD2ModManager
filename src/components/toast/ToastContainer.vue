@@ -2,11 +2,11 @@
 import { computed } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useNotificationStore } from '../../stores/notification'
-import Notification from './Notification.vue'
+import Toast from './Toast.vue'
 
 const notificationStore = useNotificationStore()
 
-const { notifications } = storeToRefs(notificationStore)
+const { toasts } = storeToRefs(notificationStore)
 
 const props = withDefaults(
     defineProps<{
@@ -29,49 +29,49 @@ const config = computed(() => {
             return {
                 classes: 'top-4 left-4 items-start',
                 alignment: 'items-start',
-                transition: 'notification-left',
+                transition: 'toast-left',
             }
 
         case 'top-right':
             return {
                 classes: 'top-4 right-4 items-end',
                 alignment: 'items-end',
-                transition: 'notification-right',
+                transition: 'toast-right',
             }
 
         case 'bottom-left':
             return {
                 classes: 'bottom-4 left-4 items-start',
                 alignment: 'items-start',
-                transition: 'notification-left',
+                transition: 'toast-left',
             }
 
         case 'bottom-right':
             return {
                 classes: 'bottom-4 right-4 items-end',
                 alignment: 'items-end',
-                transition: 'notification-right',
+                transition: 'toast-right',
             }
 
         case 'top-center':
             return {
                 classes: 'top-4 left-1/2 -translate-x-1/2 items-center',
                 alignment: 'items-center',
-                transition: 'notification-top',
+                transition: 'toast-top',
             }
 
         case 'bottom-center':
             return {
                 classes: 'bottom-4 left-1/2 -translate-x-1/2 items-center',
                 alignment: 'items-center',
-                transition: 'notification-bottom',
+                transition: 'toast-bottom',
             }
 
         default:
             return {
                 classes: 'top-4 right-4 items-end',
                 alignment: 'items-end',
-                transition: 'notification-right',
+                transition: 'toast-right',
             }
     }
 })
@@ -86,64 +86,64 @@ function onLeave(el: Element) {
 }
 
 // [TODO] fix close/enter animation of others position but bottom-center
-// fix order of notifications on top (newest on top instead of bottom)
+// fix order of toasts on top (newest on top instead of bottom)
 </script>
 
 <template>
     <Teleport to="body">
         <div :class="`fixed pointer-events-none z-60 ${config.classes}`">
             <TransitionGroup :name="config.transition" tag="div" :class="['relative flex flex-col', config.alignment]" @leave="onLeave">
-                <Notification v-for="notification in notifications" :key="notification.id" :notification="notification"
-                    class="mt-3 first:mt-0 pointer-events-auto" @close="notificationStore.remove" />
+                <Toast v-for="toast in toasts" :key="toast.id" :toast="toast"
+                    class="mt-3 first:mt-0 pointer-events-auto" @close="notificationStore.closeToast" />
             </TransitionGroup>
         </div>
     </Teleport>
 </template>
 
 <style scoped>
-.notification-left-move,
-.notification-right-move,
-.notification-top-move,
-.notification-bottom-move {
+.toast-left-move,
+.toast-right-move,
+.toast-top-move,
+.toast-bottom-move {
     transition: transform 200ms ease-in-out;
 }
 
-.notification-left-enter-active,
-.notification-right-enter-active,
-.notification-top-enter-active,
-.notification-bottom-enter-active {
+.toast-left-enter-active,
+.toast-right-enter-active,
+.toast-top-enter-active,
+.toast-bottom-enter-active {
     transition: opacity 200ms ease-in-out, transform 200ms ease-in-out;
 }
 
-.notification-left-leave-active,
-.notification-right-leave-active,
-.notification-top-leave-active,
-.notification-bottom-leave-active {
+.toast-left-leave-active,
+.toast-right-leave-active,
+.toast-top-leave-active,
+.toast-bottom-leave-active {
     transition: opacity 200ms ease-in-out, transform 200ms ease-in-out, height 200ms ease-in-out, margin 200ms ease-in-out;
     overflow: hidden;
 }
 
-.notification-right-enter-from,
-.notification-right-leave-to {
+.toast-right-enter-from,
+.toast-right-leave-to {
     opacity: 0;
     transform: translateY(100%);
 }
 
 
-.notification-left-enter-from,
-.notification-left-leave-to {
+.toast-left-enter-from,
+.toast-left-leave-to {
     opacity: 0;
     transform: translateY(100%);
 }
 
-.notification-top-enter-from,
-.notification-top-leave-to {
+.toast-top-enter-from,
+.toast-top-leave-to {
     opacity: 0;
     transform: translateY(-100%);
 }
 
-.notification-bottom-enter-from,
-.notification-bottom-leave-to {
+.toast-bottom-enter-from,
+.toast-bottom-leave-to {
     opacity: 0;
     transform: translateY(100%);
 }
