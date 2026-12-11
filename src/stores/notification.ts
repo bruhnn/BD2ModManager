@@ -1,9 +1,12 @@
 import { defineStore } from "pinia";
-import { computed, readonly, ref } from "vue";
+import { AlertOctagon, AlertTriangle, Check, Info } from "@lucide/vue"
+import { computed, markRaw, readonly, ref, shallowReadonly, type Component } from "vue";
 
 export interface Notification {
     id: number,
     type: "info" | "success" | "error" | "warn" ,
+    icon?: Component,
+    iconClass?: string,
     title?: string,
     message?: string,
     duration?: number,
@@ -24,6 +27,20 @@ export interface NotificationProgress {
     message?: string,
     details?: string,
     progress: number | null, // null means indeterminate
+}
+
+export const NOTIFICATION_ICONS = {
+    success: Check,
+    error: AlertOctagon,
+    warn: AlertTriangle,
+    info: Info,
+}
+
+export const NOTIFICATION_ICON_COLORS = {
+    success: "text-success",
+    error: "text-error",
+    warn: "text-warning",
+    info: "text-info",
 }
 
 const DEFAULT_DURATION = {
@@ -53,13 +70,14 @@ export const useNotificationStore = defineStore("notification", () => {
         const persist = !showToast || (notification.persist ?? PERSIST_BY_DEFAULT[notification.type])
         const createdAt = Date.now()
         const unread = true
+        const icon = notification.icon ? markRaw(notification.icon) : undefined
 
         if (showToast) {
-            toasts.value.push({ ...notification, id, duration, persist, showToast, createdAt, unread })
+            toasts.value.push({ ...notification, id, icon, duration, persist, showToast, createdAt, unread })
         }
 
         if (persist) {
-            notifications.value.push({ ...notification, id, duration, persist, showToast, createdAt, unread })
+            notifications.value.push({ ...notification, id, icon, duration, persist, showToast, createdAt, unread })
         }
 
         return id
@@ -110,8 +128,8 @@ export const useNotificationStore = defineStore("notification", () => {
 
     return {
         progressNotifications: readonly(progressNotifications),
-        notifications: readonly(notifications),
-        toasts: readonly(toasts),
+        notifications: shallowReadonly(notifications),
+        toasts: shallowReadonly(toasts),
         unreadCount,
         add,
         remove,

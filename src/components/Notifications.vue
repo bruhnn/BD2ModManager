@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { AlertOctagon, AlertTriangle, Bell, Check, Info, X } from '@lucide/vue'
+import { Bell, X } from '@lucide/vue'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import { useNotificationStore, type Notification } from '../stores/notification'
+import { NOTIFICATION_ICON_COLORS, NOTIFICATION_ICONS, useNotificationStore, type Notification } from '../stores/notification'
 import { formatDate, formatDateTime } from '../utils/formatDate'
 
 import Popover from './common/Popover.vue'
@@ -143,10 +143,8 @@ function formatFullTime(createdAt: number | undefined) {
                     <div v-if="savedNotifications.length > 0" class="divide-y divide-border-subtle">
                         <div v-for="notification in savedNotifications" :key="notification.id"
                             class="group/item flex items-start gap-3 px-3 py-2.5">
-                            <AlertOctagon v-if="notification.type === 'error'" class="size-4 shrink-0 mt-0.5 text-error" />
-                            <AlertTriangle v-else-if="notification.type === 'warn'" class="size-4 shrink-0 mt-0.5 text-warning" />
-                            <Check v-else-if="notification.type === 'success'" class="size-4 shrink-0 mt-0.5 text-success" />
-                            <Info v-else class="size-4 shrink-0 mt-0.5 text-info" />
+                            <component :is="notification.icon ?? NOTIFICATION_ICONS[notification.type]"
+                                class="size-4 shrink-0 mt-0.5" :class="notification.iconClass ?? NOTIFICATION_ICON_COLORS[notification.type]" />
 
                             <div class="grow min-w-0">
                                 <p class="text-sm font-medium text-text-primary wrap-break-word">
