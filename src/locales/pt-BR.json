@@ -181,6 +181,10 @@
         },
         "notifications": {
             "openModLoader": "Abrir Carregador de mods",
+            "brownDustXCheck": {
+                "noUpdate": "Nenhum BrownDustX mais novo para esta versão do jogo",
+                "error": "Falha ao verificar atualização do BrownDustX"
+            },
             "brownDustXInstall": {
                 "progress": "Instalando BrownDustX v{version}",
                 "success": "BrownDustX v{version} instalado",
@@ -1033,6 +1037,7 @@
             "installFromGithub": "Instalar do GitHub",
             "selectFile": "Selecionar Arquivo",
             "installVersion": "Instalar v{version}",
+            "checkForUpdate": "Verificar atualização",
             "remove": "Remover"
         },
         "confirmations": {

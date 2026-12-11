@@ -13,6 +13,7 @@ import { useHeader } from '../../composables/useHeader';
 import { useConfirm } from '../../plugins/ConfirmService';
 import { useLoggingStore } from '../../stores/logging';
 import { useGameStore } from '../../stores/game';
+import { useSupporterStore } from '../../stores/supporter';
 import GithubInstallModal from './modals/GithubInstallModal.vue';
 import ComponentRow from './ComponentRow.vue';
 import BepInExLogPanel from './BepInExLogPanel.vue';
@@ -25,6 +26,7 @@ const settingsStore = useSettingsStore()
 const { logs } = useModLoaderLogsStore()
 const loggingStore = useLoggingStore()
 const gameStore = useGameStore()
+const supporterStore = useSupporterStore()
 
 const defaultState = (): PluginState => ({ status: Status.NotInstalled, version: null })
 
@@ -288,6 +290,9 @@ const CONFIGMANAGER_ASSETS_FILTER_REGEX = /BepInEx/i
                         :bep-in-ex-installed="bepInExInstalled"
                         :update-version="gameStore.browndustxUpdateVersion"
                         :installing-update="gameStore.isInstallingBrowndustx"
+                        :can-check-update="supporterStore.isSupporter"
+                        :checking-update="gameStore.isCheckingBrowndustx"
+                        @check-update="gameStore.checkBrowndustxUpdate()"
                         @install-update="installBrowndustxUpdate"
                         @install="promptForArchive($t('modLoaderTab.fileDialog.browndustxTitle'), 'install_browndustx', 'BrownDustX')"
                         @remove="uninstallComponent('uninstall_browndustx', 'removeBrownDustX', 'BrownDustX')" />

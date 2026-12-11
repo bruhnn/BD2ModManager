@@ -181,6 +181,10 @@
         },
         "notifications": {
             "openModLoader": "開啟模組載入器",
+            "brownDustXCheck": {
+                "noUpdate": "沒有適用於此遊戲版本的更新 BrownDustX",
+                "error": "檢查 BrownDustX 更新失敗"
+            },
             "brownDustXInstall": {
                 "progress": "正在安裝 BrownDustX v{version}",
                 "success": "BrownDustX v{version} 已安裝",
@@ -1033,6 +1037,7 @@
             "installFromGithub": "從 GitHub 安裝",
             "selectFile": "選取檔案",
             "installVersion": "安裝 v{version}",
+            "checkForUpdate": "檢查更新",
             "remove": "移除"
         },
         "confirmations": {

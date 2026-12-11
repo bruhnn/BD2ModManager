@@ -181,6 +181,10 @@
         },
         "notifications": {
             "openModLoader": "모드 로더 열기",
+            "brownDustXCheck": {
+                "noUpdate": "이 게임 버전용 새 BrownDustX가 없습니다",
+                "error": "BrownDustX 업데이트 확인 실패"
+            },
             "brownDustXInstall": {
                 "progress": "BrownDustX v{version} 설치 중",
                 "success": "BrownDustX v{version} 설치 완료",
@@ -1033,6 +1037,7 @@
             "installFromGithub": "GitHub에서 설치",
             "selectFile": "파일 선택",
             "installVersion": "v{version} 설치",
+            "checkForUpdate": "업데이트 확인",
             "remove": "제거"
         },
         "confirmations": {

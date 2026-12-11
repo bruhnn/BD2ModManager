@@ -50,6 +50,7 @@ export const useGameStore = defineStore("game", () => {
 
     const browndustxUpdateVersion = ref<string | null>(null)
     const isInstallingBrowndustx = ref(false)
+    const isCheckingBrowndustx = ref(false)
 
     let browndustxNotificationId: number | null = null
     let browndustxNotificationStatus: VersionInfo["status"] | null = null
@@ -112,6 +113,33 @@ export const useGameStore = defineStore("game", () => {
                 message: t('app.notifications.brownDustXOutdated.message'),
                 action,
             })
+        }
+    }
+
+    async function checkBrowndustxUpdate() {
+        if (isCheckingBrowndustx.value) return
+
+        isCheckingBrowndustx.value = true
+        try {
+            const version = await invoke<string | null>("check_for_browndustx_update")
+            browndustxUpdateVersion.value = version
+
+            if (!version) {
+                notificationStore.add({
+                    type: "info",
+                    title: t('app.notifications.brownDustXCheck.noUpdate'),
+                })
+            }
+        } catch (error) {
+            loggingStore.logError("Failed to check for a BrownDustX update:", error)
+            notificationStore.add({
+                type: "error",
+                persist: false,
+                title: t('app.notifications.brownDustXCheck.error'),
+                message: getErrorMessage(t, error),
+            })
+        } finally {
+            isCheckingBrowndustx.value = false
         }
     }
 
@@ -229,6 +257,8 @@ export const useGameStore = defineStore("game", () => {
         configurationManagerVersion: readonly(configurationManagerVersion),
         isGameRunning: readonly(isGameRunning),
         browndustxUpdateVersion: readonly(browndustxUpdateVersion),
+        isCheckingBrowndustx: readonly(isCheckingBrowndustx),
+        checkBrowndustxUpdate,
         isInstallingBrowndustx: readonly(isInstallingBrowndustx),
         launchGame,
         refresh,

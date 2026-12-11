@@ -181,6 +181,10 @@
         },
         "notifications": {
             "openModLoader": "Modローダーを開く",
+            "brownDustXCheck": {
+                "noUpdate": "このゲームバージョン向けの新しいBrownDustXはありません",
+                "error": "BrownDustXのアップデート確認に失敗しました"
+            },
             "brownDustXInstall": {
                 "progress": "BrownDustX v{version}をインストール中",
                 "success": "BrownDustX v{version}をインストールしました",
@@ -1033,6 +1037,7 @@
             "installFromGithub": "GitHubからインストール",
             "selectFile": "ファイルを選択",
             "installVersion": "v{version}をインストール",
+            "checkForUpdate": "アップデートを確認",
             "remove": "削除"
         },
         "confirmations": {
