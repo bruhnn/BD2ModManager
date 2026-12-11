@@ -180,6 +180,16 @@
             }
         },
         "notifications": {
+            "openModLoader": "Modローダーを開く",
+            "brownDustXInstall": {
+                "progress": "BrownDustX v{version}をインストール中",
+                "success": "BrownDustX v{version}をインストールしました",
+                "error": "BrownDustXのインストールに失敗しました"
+            },
+            "brownDustXNotInstalled": {
+                "title": "BrownDustXがインストールされていません",
+                "message": "BrownDustXがインストールされていません。ModローダータブでインストールするまでMODは動作しません。"
+            },
             "brownDustXOutdated": {
                 "title": "BrownDustXが古いバージョンです",
                 "message": "BrownDustXが最新ではありません。更新するまでMODは動作しません。"
@@ -1018,6 +1028,7 @@
         "actions": {
             "installFromGithub": "GitHubからインストール",
             "selectFile": "ファイルを選択",
+            "installVersion": "v{version}をインストール",
             "remove": "削除"
         },
         "confirmations": {
@@ -1026,6 +1037,13 @@
                 "message": "BepInExを削除してもよろしいですか？この操作はゲームディレクトリからすべてのBepInExファイルを削除します。この操作は元に戻せません。",
                 "actions": {
                     "confirm": "BepInEx を削除"
+                }
+            },
+            "replaceBrownDustX": {
+                "title": "BrownDustXを置き換えますか？",
+                "message": "BrownDustX v{current}をv{version}（ゲームv{game}用）に置き換えます。BrownDustXのmodsフォルダーはそのまま残ります。",
+                "actions": {
+                    "confirm": "置き換える"
                 }
             },
             "removeBrownDustX": {

@@ -180,6 +180,16 @@
             }
         },
         "notifications": {
+            "openModLoader": "開啟模組載入器",
+            "brownDustXInstall": {
+                "progress": "正在安裝 BrownDustX v{version}",
+                "success": "BrownDustX v{version} 已安裝",
+                "error": "安裝 BrownDustX 失敗"
+            },
+            "brownDustXNotInstalled": {
+                "title": "未安裝 BrownDustX",
+                "message": "未安裝 BrownDustX。請在模組載入器頁面安裝，否則模組將無法運作。"
+            },
             "brownDustXOutdated": {
                 "title": "BrownDustX 版本過舊",
                 "message": "BrownDustX 已過時，在更新之前模組將無法正常運作。"
@@ -1018,6 +1028,7 @@
         "actions": {
             "installFromGithub": "從 GitHub 安裝",
             "selectFile": "選取檔案",
+            "installVersion": "安裝 v{version}",
             "remove": "移除"
         },
         "confirmations": {
@@ -1026,6 +1037,13 @@
                 "message": "確定要移除 BepInEx 嗎？此操作將從遊戲目錄中移除所有 BepInEx 檔案，且無法復原。",
                 "actions": {
                     "confirm": "移除 BepInEx"
+                }
+            },
+            "replaceBrownDustX": {
+                "title": "取代 BrownDustX？",
+                "message": "BrownDustX v{current} 將被取代為 v{version}（適用於遊戲 v{game}）。BrownDustX 的 mods 資料夾會保留。",
+                "actions": {
+                    "confirm": "取代"
                 }
             },
             "removeBrownDustX": {

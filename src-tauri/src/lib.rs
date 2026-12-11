@@ -318,6 +318,8 @@ pub fn run() {
             updater::commands::install_app_update,
             updater::commands::check_for_mod_preview_update,
             updater::commands::download_mod_preview,
+            updater::commands::check_for_browndustx_update,
+            updater::commands::install_browndustx_update,
             updater::commands::update_game_data,
             // migration
             migrate::commands::get_legacy_profiles,

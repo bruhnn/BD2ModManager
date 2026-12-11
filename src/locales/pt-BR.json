@@ -180,6 +180,16 @@
             }
         },
         "notifications": {
+            "openModLoader": "Abrir Carregador de mods",
+            "brownDustXInstall": {
+                "progress": "Instalando BrownDustX v{version}",
+                "success": "BrownDustX v{version} instalado",
+                "error": "Falha ao instalar o BrownDustX"
+            },
+            "brownDustXNotInstalled": {
+                "title": "BrownDustX Não Instalado",
+                "message": "O BrownDustX não está instalado. Os mods não funcionarão até que você o instale na aba Carregador de mods."
+            },
             "brownDustXOutdated": {
                 "title": "BrownDustX Desatualizado",
                 "message": "O BrownDustX está desatualizado. Os mods não funcionarão até que seja atualizado."
@@ -1018,6 +1028,7 @@
         "actions": {
             "installFromGithub": "Instalar do GitHub",
             "selectFile": "Selecionar Arquivo",
+            "installVersion": "Instalar v{version}",
             "remove": "Remover"
         },
         "confirmations": {
@@ -1026,6 +1037,13 @@
                 "message": "Tem certeza que deseja remover o BepInEx? Isso irá remover todos os arquivos do BepInEx do seu diretório do jogo. Esta ação não pode ser desfeita.",
                 "actions": {
                     "confirm": "Remover BepInEx"
+                }
+            },
+            "replaceBrownDustX": {
+                "title": "Substituir o BrownDustX?",
+                "message": "O BrownDustX v{current} será substituído pela v{version}, feita para o jogo v{game}. Sua pasta de mods do BrownDustX será mantida.",
+                "actions": {
+                    "confirm": "Substituir"
                 }
             },
             "removeBrownDustX": {

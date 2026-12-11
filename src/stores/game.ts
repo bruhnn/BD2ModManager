@@ -1,8 +1,14 @@
 import { defineStore } from "pinia";
 import { readonly, ref, watch } from "vue";
 import { useSettingsStore } from "./settings";
-import { invoke } from "@tauri-apps/api/core";
+import { Channel, invoke } from "@tauri-apps/api/core";
 import { useLoggingStore } from "./logging";
+import { useNotificationStore } from "./notification";
+import { i18n } from "../i18n"
+import { useSupporterStore } from "./supporter";
+import router from "../router"
+import { getErrorMessage } from "../utils/errors"
+import { useConfirm } from "../plugins/ConfirmService"
 
 // #[derive(Serialize)]
 // #[serde(tag = "type", content = "reason")]
@@ -20,10 +26,17 @@ interface VersionInfo {
     canConfigure: boolean
 }
 
-export const useGameStore = defineStore("game", () => {
-    const loggingStore = useLoggingStore()
+type BrownDustXDownloadEvent =
+    | { event: "Started", data: { totalSize: number | null } }
+    | { event: "Progress", data: { chunkLength: number } }
 
+export const useGameStore = defineStore("game", () => {
+    const notificationStore = useNotificationStore()
+
+    const loggingStore = useLoggingStore()
     const settingsStore = useSettingsStore()
+    const supporterStore = useSupporterStore()
+    const { confirm } = useConfirm()
 
     const gameVersion = ref<string | null>(null)
     const gameService = ref<string | null>(null)
@@ -33,6 +46,138 @@ export const useGameStore = defineStore("game", () => {
 
     const isGameRunning = ref<boolean>(false)
 
+    const t = i18n.global.t
+
+    const browndustxUpdateVersion = ref<string | null>(null)
+    const isInstallingBrowndustx = ref(false)
+
+    let browndustxNotificationId: number | null = null
+    let browndustxNotificationStatus: VersionInfo["status"] | null = null
+    let browndustxNotificationForSupporter = false
+
+    async function updateBrowndustxNotification(bdx: VersionInfo | null) {
+        const status = bdx?.status ?? null
+        const isProblem = status === "NotInstalled" || status === "InstalledButOutdated"
+        const isSupporter = supporterStore.isSupporter
+
+        if (isProblem && status === browndustxNotificationStatus && isSupporter === browndustxNotificationForSupporter) return
+
+        if (browndustxNotificationId !== null) {
+            notificationStore.remove(browndustxNotificationId)
+            browndustxNotificationId = null
+        }
+        browndustxNotificationStatus = isProblem ? status : null
+        browndustxNotificationForSupporter = isSupporter
+        browndustxUpdateVersion.value = null
+
+        if (!isProblem) return
+
+        let updateVersion: string | null = null
+        if (isSupporter) {
+            try {
+                updateVersion = await invoke<string | null>("check_for_browndustx_update")
+            } catch (error) {
+                loggingStore.logError("Failed to check for a BrownDustX update:", error)
+            }
+        }
+
+        if (browndustxNotificationStatus !== status || browndustxNotificationId !== null) return
+
+        browndustxUpdateVersion.value = updateVersion
+
+        let action
+        if (updateVersion) {
+            action = {
+                label: t('modLoaderTab.actions.installVersion', { version: updateVersion }),
+                onClick: () => installBrowndustxUpdate()
+            }
+        } else {
+            action = {
+                label: t('app.notifications.openModLoader'),
+                onClick: () => router.push({ name: 'mod-loader' })
+            }
+        }
+
+        if (status === "NotInstalled") {
+            browndustxNotificationId = notificationStore.add({
+                type: "warn",
+                title: t('app.notifications.brownDustXNotInstalled.title'),
+                message: t('app.notifications.brownDustXNotInstalled.message'),
+                action,
+            })
+        } else {
+            browndustxNotificationId = notificationStore.add({
+                type: "warn",
+                title: t('app.notifications.brownDustXOutdated.title'),
+                message: t('app.notifications.brownDustXOutdated.message'),
+                action,
+            })
+        }
+    }
+
+    async function installBrowndustxUpdate() {
+        const version = browndustxUpdateVersion.value
+        if (!version || isInstallingBrowndustx.value) return
+
+        const installedVersion = browndustxVersion.value?.version
+        if (installedVersion) {
+            const result = await confirm({
+                title: t('modLoaderTab.confirmations.replaceBrownDustX.title'),
+                message: t('modLoaderTab.confirmations.replaceBrownDustX.message', {
+                    current: installedVersion,
+                    version,
+                    game: gameVersion.value,
+                }),
+                acceptButton: { label: t('modLoaderTab.confirmations.replaceBrownDustX.actions.confirm') },
+                rejectButton: { label: t('common.actions.cancel') },
+            })
+            if (!result.confirmed || isInstallingBrowndustx.value) return
+        }
+
+        isInstallingBrowndustx.value = true
+        const progressId = notificationStore.addProgress({
+            title: t('app.notifications.brownDustXInstall.progress', { version }),
+            progress: null,
+        })
+
+        let total = 0
+        let downloaded = 0
+        const onEvent = new Channel<BrownDustXDownloadEvent>((event) => {
+            if (event.event === "Started") {
+                total = event.data.totalSize ?? 0
+                downloaded = 0
+            } else if (event.event === "Progress") {
+                downloaded += event.data.chunkLength
+            }
+
+            if (total > 0) {
+                notificationStore.updateProgress(progressId, { progress: downloaded / total * 100 })
+            }
+        })
+
+        try {
+            const installedVersion = await invoke<string | null>("install_browndustx_update", { onEvent })
+            if (installedVersion) {
+                notificationStore.add({
+                    type: "success",
+                    title: t('app.notifications.brownDustXInstall.success', { version: installedVersion }),
+                })
+            }
+        } catch (error) {
+            loggingStore.logError("Failed to install BrownDustX:", error)
+            notificationStore.add({
+                type: "error",
+                title: t('app.notifications.brownDustXInstall.error'),
+                message: getErrorMessage(t, error),
+            })
+        } finally {
+            notificationStore.removeProgress(progressId)
+            isInstallingBrowndustx.value = false
+        }
+
+        await refresh()
+    }
+
     async function launchGame() {}
 
     async function refresh() {
@@ -41,6 +186,7 @@ export const useGameStore = defineStore("game", () => {
             gameService.value = null
             browndustxVersion.value = null
             configurationManagerVersion.value = null
+            updateBrowndustxNotification(null)
             return
         }
 
@@ -63,16 +209,14 @@ export const useGameStore = defineStore("game", () => {
         bepinexVersion.value = bepinex
         browndustxVersion.value = bdx
         configurationManagerVersion.value = configManager
+        updateBrowndustxNotification(bdx)
     }
 
     watch(
         () => settingsStore.settings.gameDirectory,
-        (_) => {
+        () => {
             // always refresh when game directory changes, even if it's null
             refresh()
-        },
-        {
-            immediate: true
         }
     )
 
@@ -83,7 +227,10 @@ export const useGameStore = defineStore("game", () => {
         browndustxVersion: readonly(browndustxVersion),
         configurationManagerVersion: readonly(configurationManagerVersion),
         isGameRunning: readonly(isGameRunning),
+        browndustxUpdateVersion: readonly(browndustxUpdateVersion),
+        isInstallingBrowndustx: readonly(isInstallingBrowndustx),
         launchGame,
-        refresh
+        refresh,
+        installBrowndustxUpdate
     }
 })

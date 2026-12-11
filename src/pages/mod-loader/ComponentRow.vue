@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { TriangleAlert, Upload,Trash2 } from '@lucide/vue'
+import { TriangleAlert, Upload, Trash2, Download } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 import Button from '../../components/common/Button.vue'
 import Tooltip from '../../components/common/Tooltip.vue'
@@ -17,11 +17,14 @@ const props = defineProps<{
     showGithub?: boolean
     requiresBepInEx?: boolean
     bepInExInstalled?: boolean
+    updateVersion?: string | null
+    installingUpdate?: boolean
 }>()
 
 const emit = defineEmits<{
     install: []
     installFromGithub: []
+    installUpdate: []
     remove: []
 }>()
 
@@ -85,6 +88,9 @@ const cantRemoveReason = computed(() =>
             <template v-if="label == 'BrownDustX'">
                 <Button variant="text" label="Discord" :icon="DiscordIcon" label-class="hidden lg:inline" @click="openUrl('https://discord.gg/B3Aqz6tDG2')"></Button>
             </template>
+            <Button v-if="updateVersion" variant="text"
+                :label="$t('modLoaderTab.actions.installVersion', { version: updateVersion })" :icon="Download"
+                label-class="hidden lg:inline" :disabled="disabled || installingUpdate" @click="emit('installUpdate')" />
             <template v-if="canInstall">
                 <Button v-if="showGithub" variant="text" :label="$t('modLoaderTab.actions.installFromGithub')"
                     :icon="GithubIcon" label-class="hidden lg:inline" :disabled="disabled"

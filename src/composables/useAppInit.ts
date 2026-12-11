@@ -5,14 +5,11 @@ import { useModsStore } from "../stores/mods";
 import { useLoggingStore } from "../stores/logging";
 import { AppUpdateAvailable, useUpdater } from "./useUpdater";
 import { globalModals } from "./useGlobalModals";
-import { useNotificationStore } from "../stores/notification";
-import { useI18n } from "vue-i18n";
 import { useGameStore } from "../stores/game";
+import { useSupporterStore } from "../stores/supporter";
 import { useLocalStorage } from "@vueuse/core";
 
 export function useAppInitializer() {
-  const { t } = useI18n()
-  const notificationStore = useNotificationStore()
   const loggingStore = useLoggingStore();
   const settingsStore = useSettingsStore();
   const modsStore = useModsStore();
@@ -55,6 +52,7 @@ export function useAppInitializer() {
     await Promise.all([
       useCharactersStore().loadCharacters(),
       useProfilesStore().loadProfiles(),
+      useSupporterStore().load(),
     ]);
 
     await modsStore.discoverMods()
@@ -88,15 +86,6 @@ export function useAppInitializer() {
     }
 
     modsStore.checkOldSpineMods()
-
-    if (gameStore.browndustxVersion?.status === "InstalledButOutdated") {
-      notificationStore.add({
-        type: "warn",
-        title: t('app.notifications.brownDustXOutdated.title'),
-        message: t('app.notifications.brownDustXOutdated.message'),
-        duration: 10000,
-      })
-    }
 
     return {
       isFirstLaunch,

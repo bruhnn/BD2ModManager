@@ -12,6 +12,7 @@ import { LogMessage, useModLoaderLogsStore } from '../../stores/modLoaderLogs';
 import { useHeader } from '../../composables/useHeader';
 import { useConfirm } from '../../plugins/ConfirmService';
 import { useLoggingStore } from '../../stores/logging';
+import { useGameStore } from '../../stores/game';
 import GithubInstallModal from './modals/GithubInstallModal.vue';
 import ComponentRow from './ComponentRow.vue';
 import BepInExLogPanel from './BepInExLogPanel.vue';
@@ -23,6 +24,7 @@ const confirm = useConfirm()
 const settingsStore = useSettingsStore()
 const { logs } = useModLoaderLogsStore()
 const loggingStore = useLoggingStore()
+const gameStore = useGameStore()
 
 const defaultState = (): PluginState => ({ status: Status.NotInstalled, version: null })
 
@@ -93,6 +95,13 @@ async function initialize(log = true) {
     brownDustXState.value = bdx
     bepInExState.value = bepinex
     configurationManagerState.value = configManager
+
+    await gameStore.refresh()
+}
+
+async function installBrowndustxUpdate() {
+    await gameStore.installBrowndustxUpdate()
+    await initialize(false)
 }
 
 async function installFromArchive(command: string, scope: LogMessage['scope'], path: string) {
@@ -277,6 +286,9 @@ const CONFIGMANAGER_ASSETS_FILTER_REGEX = /BepInEx/i
                     <ComponentRow label="BrownDustX" :description="$t('modLoaderTab.descriptions.browndustx')"
                         :state="brownDustXState" :disabled="!gameDirectorySet" :requires-bep-in-ex="true"
                         :bep-in-ex-installed="bepInExInstalled"
+                        :update-version="gameStore.browndustxUpdateVersion"
+                        :installing-update="gameStore.isInstallingBrowndustx"
+                        @install-update="installBrowndustxUpdate"
                         @install="promptForArchive($t('modLoaderTab.fileDialog.browndustxTitle'), 'install_browndustx', 'BrownDustX')"
                         @remove="uninstallComponent('uninstall_browndustx', 'removeBrownDustX', 'BrownDustX')" />
                     <ComponentRow label="Configuration Manager"

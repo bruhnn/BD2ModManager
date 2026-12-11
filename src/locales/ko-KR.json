@@ -180,6 +180,16 @@
             }
         },
         "notifications": {
+            "openModLoader": "모드 로더 열기",
+            "brownDustXInstall": {
+                "progress": "BrownDustX v{version} 설치 중",
+                "success": "BrownDustX v{version} 설치 완료",
+                "error": "BrownDustX 설치 실패"
+            },
+            "brownDustXNotInstalled": {
+                "title": "BrownDustX 미설치",
+                "message": "BrownDustX가 설치되어 있지 않습니다. 모드 로더 탭에서 설치하기 전까지 모드가 작동하지 않습니다."
+            },
             "brownDustXOutdated": {
                 "title": "BrownDustX 버전 오래됨",
                 "message": "BrownDustX가 최신 버전이 아닙니다. 업데이트하기 전까지 모드가 작동하지 않습니다."
@@ -1018,6 +1028,7 @@
         "actions": {
             "installFromGithub": "GitHub에서 설치",
             "selectFile": "파일 선택",
+            "installVersion": "v{version} 설치",
             "remove": "제거"
         },
         "confirmations": {
@@ -1026,6 +1037,13 @@
                 "message": "BepInEx를 제거하시겠습니까? 게임 디렉토리에서 모든 BepInEx 파일이 삭제됩니다. 이 작업은 되돌릴 수 없습니다.",
                 "actions": {
                     "confirm": "BepInEx 제거"
+                }
+            },
+            "replaceBrownDustX": {
+                "title": "BrownDustX를 교체할까요?",
+                "message": "BrownDustX v{current}이(가) v{version}(게임 v{game}용)으로 교체됩니다. BrownDustX mods 폴더는 유지됩니다.",
+                "actions": {
+                    "confirm": "교체"
                 }
             },
             "removeBrownDustX": {

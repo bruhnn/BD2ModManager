@@ -2,10 +2,12 @@ use crate::{
     errors::AppError,
     previewer,
     supporter::status::SupporterState,
-    updater::{self, game_data::GameDataUpdateError, mod_preview::{ModPreviewDownloadEvent, PreviewMetadataInfo}},
+    updater::{self, browndustx::BrownDustXDownloadEvent, game_data::GameDataUpdateError, mod_preview::{ModPreviewDownloadEvent, PreviewMetadataInfo}},
+    AppState,
 };
 use log::{info};
 use serde::{Deserialize, Serialize};
+use std::path::PathBuf;
 use std::sync::Mutex;
 use tauri::ipc::Channel;
 use tauri::AppHandle;
@@ -164,6 +166,37 @@ pub async fn download_mod_preview(
     updater::mod_preview::download_update(&app_handle, &supporter_state, on_event, preview_metadata)
         .await?;
     Ok(Some(info))
+}
+
+fn get_game_path(state: &AppState) -> Result<PathBuf, AppError> {
+    let config = state.config.lock().unwrap();
+    config
+        .game_directory
+        .as_ref()
+        .map(PathBuf::from)
+        .ok_or(AppError::GameDirectoryNotSet)
+}
+
+#[tauri::command]
+pub async fn check_for_browndustx_update(
+    app_handle: AppHandle,
+    state: tauri::State<'_, AppState>,
+    supporter_state: tauri::State<'_, SupporterState>,
+) -> Result<Option<String>, AppError> {
+    let game_path = get_game_path(&state)?;
+    let build = updater::browndustx::check_for_update(&app_handle, &supporter_state, &game_path).await?;
+    Ok(build.map(|build| build.version))
+}
+
+#[tauri::command]
+pub async fn install_browndustx_update(
+    app_handle: AppHandle,
+    state: tauri::State<'_, AppState>,
+    supporter_state: tauri::State<'_, SupporterState>,
+    on_event: Channel<BrownDustXDownloadEvent>,
+) -> Result<Option<String>, AppError> {
+    let game_path = get_game_path(&state)?;
+    updater::browndustx::install_update(&app_handle, &supporter_state, &game_path, on_event).await
 }
 
 
