@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, watch, onMounted, onUnmounted } from "vue"
+import { useElementSize } from "@vueuse/core"
 import { listen } from "@tauri-apps/api/event"
 import { storeToRefs } from "pinia"
 import { useI18n } from "vue-i18n"
@@ -56,6 +57,8 @@ let unlistenPreviewShow: (() => void) | null = null
 const preferences = usePreferencesStore()
 const notifications = useNotificationStore()
 const isPreviewOpen = ref(false)
+const workspace = ref<HTMLElement>()
+const { width: workspaceWidth } = useElementSize(workspace)
 
 watch([() => preferences.cutsceneThumbnailsRegeneratedAt, isPreviewOpen], ([requestedAt, open], [previousRequest], onCleanup) => {
   if (!open || requestedAt === previousRequest) return
@@ -173,20 +176,22 @@ onUnmounted(() => {
     <div class="flex-1 flex overflow-hidden min-h-0">
       <Sidebar />
 
-      <div class="flex-1 flex flex-col overflow-hidden min-h-0">
-        <Header />
-        <div class="flex-1 overflow-hidden min-h-0">
-          <router-view v-slot="{ Component }">
-            <transition name="fade" mode="out-in">
-              <keep-alive :include="['ModsTab', 'CharactersTab']">
-                <component :is="Component" class="h-full" />
-              </keep-alive>
-            </transition>
-          </router-view>
+      <div ref="workspace" class="flex flex-1 min-w-0">
+        <div class="flex-1 min-w-0 flex flex-col overflow-hidden min-h-0">
+          <Header />
+          <div class="flex-1 overflow-hidden min-h-0">
+            <router-view v-slot="{ Component }">
+              <transition name="fade" mode="out-in">
+                <keep-alive :include="['ModsTab', 'CharactersTab']">
+                  <component :is="Component" class="h-full" />
+                </keep-alive>
+              </transition>
+            </router-view>
+          </div>
         </div>
-      </div>
 
-      <PreviewPanel v-if="isPreviewOpen" @close="isPreviewOpen = false" @open-in-window="openPreviewInWindow" />
+        <PreviewPanel v-if="isPreviewOpen" :available-width="workspaceWidth" @close="isPreviewOpen = false" @open-in-window="openPreviewInWindow" />
+      </div>
     </div>
 
     <ConfirmationDialog />

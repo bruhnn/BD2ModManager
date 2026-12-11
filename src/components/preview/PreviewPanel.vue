@@ -1,51 +1,47 @@
 <script setup lang="ts">
-import { onUnmounted, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
+import { useLocalStorage } from '@vueuse/core';
 import { ExternalLink, X } from '@lucide/vue';
 
 import PreviewEmbed from './PreviewEmbed.vue';
 
-const WIDTH_KEY = 'previewPanelWidth';
-const MIN_WIDTH = 360;
-
+const MIN_PANEL_WIDTH = 280;
+const DEFAULT_PANEL_WIDTH = 520;
+const MIN_MOD_LIST_WIDTH = 220;
+const props = defineProps<{ availableWidth: number }>();
 defineEmits<{ close: []; openInWindow: [] }>();
-
-function loadWidth() {
-    try {
-        return Number(localStorage.getItem(WIDTH_KEY)) || 520;
-    } catch {
-        return 520;
-    }
-}
-
-const width = ref(loadWidth());
 const resizing = ref(false);
 
+const savedWidth = useLocalStorage('previewPanelWidth', DEFAULT_PANEL_WIDTH);
+const preferredWidth = ref(Number.isFinite(savedWidth.value) && savedWidth.value > 0
+    ? savedWidth.value
+    : DEFAULT_PANEL_WIDTH);
+
+const width = computed(() => {
+    const maxWidth = Math.max(0, props.availableWidth - MIN_MOD_LIST_WIDTH);
+    return Math.min(maxWidth, Math.max(MIN_PANEL_WIDTH, preferredWidth.value));
+});
+
+watch(width, (pixels) => {
+    if (pixels > 0) savedWidth.value = pixels;
+}, { immediate: true });
+
 function onPointerMove(event: PointerEvent) {
-    const max = window.innerWidth - 400;
-    width.value = Math.min(max, Math.max(MIN_WIDTH, window.innerWidth - event.clientX));
+    const right = (event.currentTarget as HTMLElement).parentElement!.getBoundingClientRect().right;
+    preferredWidth.value = right - event.clientX;
 }
 
-function stopResize() {
-    resizing.value = false;
-    window.removeEventListener('pointermove', onPointerMove);
-    window.removeEventListener('pointerup', stopResize);
-    try {
-        localStorage.setItem(WIDTH_KEY, String(width.value));
-    } catch {}
-}
-
-function startResize() {
+function startResize(event: PointerEvent) {
+    if (event.button !== 0) return;
+    (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
     resizing.value = true;
-    window.addEventListener('pointermove', onPointerMove);
-    window.addEventListener('pointerup', stopResize);
 }
-
-onUnmounted(stopResize);
 </script>
 
 <template>
     <aside data-preview-panel class="relative flex flex-col shrink-0 min-h-0 border-l border-border-default bg-surface-app" :style="{ width: `${width}px` }">
-        <div class="absolute -left-1 top-0 bottom-0 w-2 cursor-col-resize z-10" @pointerdown.prevent="startResize" />
+        <div class="absolute -left-1 top-0 bottom-0 w-2 touch-none cursor-col-resize z-10"
+            @pointerdown.prevent="startResize" @pointermove="resizing && onPointerMove($event)" @lostpointercapture="resizing = false; preferredWidth = width" />
 
         <div class="flex items-center gap-2 h-8.5 pl-2.5 pr-1.5 border-b border-border-subtle text-text-secondary">
             <button
