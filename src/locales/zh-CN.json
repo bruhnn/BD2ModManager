@@ -1018,7 +1018,7 @@
         },
         "descriptions": {
             "bepinex": "BepInEx 是一个模组框架，BrownDustX 正常运行需要它。",
-            "browndustx": "BrownDustX 是 BepInEx 的插件，为《棕尘2》提供多项品质改善功能并支持模组加载。",
+            "browndustx": "在《棕尘2》中加载模组的 BepInEx 插件。管理器负责放置模组，游戏启动时由 BrownDustX 加载它们。同时提供多项品质改善功能。",
             "configurationManager": "Configuration Manager 是 BepInEx 的插件，允许您在游戏内配置 BrownDustX 设置。"
         },
         "messages": {

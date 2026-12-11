@@ -1018,7 +1018,7 @@
         },
         "descriptions": {
             "bepinex": "BepInEx é um framework de modding. É necessário para que o BrownDustX funcione corretamente.",
-            "browndustx": "BrownDustX é um plugin para BepInEx que adiciona diversas melhorias de qualidade de vida e permite o uso de mods em Brown Dust II.",
+            "browndustx": "Plugin do BepInEx que carrega seus mods no Brown Dust II. O gerenciador coloca os mods no lugar, e o BrownDustX os carrega quando o jogo inicia. Também adiciona melhorias de qualidade de vida.",
             "configurationManager": "Configuration Manager é um plugin para BepInEx que permite configurar as opções do BrownDustX dentro do jogo."
         },
         "messages": {

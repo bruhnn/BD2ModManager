@@ -1018,7 +1018,7 @@
         },
         "descriptions": {
             "bepinex": "BepInExはMODフレームワークです。BrownDustXの動作に必要です。",
-            "browndustx": "BrownDustXはBepInExのプラグインで、様々な利便性向上機能を提供し、ブラウンダスト IIでMODを使用できるようにします。",
+            "browndustx": "ブラウンダスト IIでMODを読み込むBepInExのプラグインです。マネージャーがMODを配置し、ゲーム起動時にBrownDustXがそれを読み込みます。様々な利便性向上機能も追加します。",
             "configurationManager": "Configuration ManagerはBepInExのプラグインで、ゲーム内でBrownDustXの設定を変更できます。"
         },
         "messages": {

@@ -1018,7 +1018,7 @@
         },
         "descriptions": {
             "bepinex": "BepInEx는 모딩 프레임워크입니다. BrownDustX가 정상 작동하려면 필요합니다.",
-            "browndustx": "BrownDustX는 BepInEx 플러그인으로, 다양한 편의 기능을 추가하고 브라운더스트 II에서 모드를 사용할 수 있게 해줍니다.",
+            "browndustx": "브라운더스트 II에서 모드를 불러오는 BepInEx 플러그인입니다. 매니저가 모드를 배치하고, 게임이 시작될 때 BrownDustX가 모드를 불러옵니다. 다양한 편의 기능도 추가합니다.",
             "configurationManager": "Configuration Manager는 BepInEx 플러그인으로, 게임 내에서 BrownDustX 설정을 변경할 수 있게 해줍니다."
         },
         "messages": {

@@ -1018,7 +1018,7 @@
         },
         "descriptions": {
             "bepinex": "BepInEx 是一個模組框架，BrownDustX 正常運作需要它。",
-            "browndustx": "BrownDustX 是一個 BepInEx 外掛，提供各種便利功能，並讓您在《棕色塵埃 II》中使用模組。",
+            "browndustx": "在《棕色塵埃 II》中載入模組的 BepInEx 外掛。管理器負責放好模組，遊戲啟動時由 BrownDustX 載入它們。同時提供各種便利功能。",
             "configurationManager": "Configuration Manager 是一個 BepInEx 外掛，讓您可以在遊戲中設定 BrownDustX 的選項。"
         },
         "messages": {
