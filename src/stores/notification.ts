@@ -69,7 +69,7 @@ export const useNotificationStore = defineStore("notification", () => {
         const showToast = notification.showToast ?? true
         const persist = !showToast || (notification.persist ?? PERSIST_BY_DEFAULT[notification.type])
         const createdAt = Date.now()
-        const unread = true
+        const unread = notification.unread ?? true
         const icon = notification.icon ? markRaw(notification.icon) : undefined
 
         if (showToast) {

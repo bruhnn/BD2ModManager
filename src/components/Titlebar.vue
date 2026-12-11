@@ -15,6 +15,7 @@ import { openUrl } from '../utils/opener';
 import { SyncStatus, useSyncStateStore } from '../stores/syncState';
 import { useNotificationStore } from '../stores/notification';
 import { useLoggingStore } from '../stores/logging';
+import { useSupporterStore } from '../stores/supporter'
 
 import { AppUpdateAvailable, UpdateStatus, useUpdater } from '../composables/useUpdater.ts';
 import { getSyncErrorMessage, SyncType } from '../composables/useModSyncEvents.ts';
@@ -34,6 +35,7 @@ const { isPortable } = usePortable()
 
 const notificationStore = useNotificationStore()
 const loggingStore = useLoggingStore()
+const supporterStore = useSupporterStore()
 
 const {
     appUpdate,
@@ -204,7 +206,10 @@ onUnmounted(() => {
                 BD2ModManager
             </span>
             <span class="text-xs font-semibold flex min-w-0 gap-1 items-center whitespace-nowrap">
-                <Heart class="w-3.5 h-3.5 shrink-0 mr-1 text-accent" />
+                <Tooltip v-if="supporterStore.isSupporter" placement="bottom" :text="$t('titlebar.supporterThanks')">
+                    <Heart class="w-3.5 h-3.5 shrink-0 mr-1 text-accent" fill="currentColor" />
+                </Tooltip>
+                <Heart v-else class="w-3.5 h-3.5 shrink-0 mr-1 text-accent" />
                 <span class="shrink-0">v{{ appVersion }}</span>
                 <transition name="credits" mode="out-in">
                     <span :key="creditIndex" class="inline-flex items-center min-w-0">
