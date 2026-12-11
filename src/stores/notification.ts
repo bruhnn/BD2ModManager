@@ -27,6 +27,7 @@ export interface NotificationProgress {
     message?: string,
     details?: string,
     progress: number | null, // null means indeterminate
+    unread: boolean,
 }
 
 export const NOTIFICATION_ICONS = {
@@ -96,13 +97,13 @@ export const useNotificationStore = defineStore("notification", () => {
         notifications.value = [];
     }
 
-    function addProgress(notification: Omit<NotificationProgress, "id">) {
+    function addProgress(notification: Omit<NotificationProgress, "id" | "unread">) {
         const id = ++nextId
-        progressNotifications.value.push({ ...notification, id })
+        progressNotifications.value.push({ ...notification, id, unread: true })
         return id
     }
 
-    function updateProgress(id: number, progress: Partial<NotificationProgress>) {
+    function updateProgress(id: number, progress: Partial<Omit<NotificationProgress, "id" | "unread">>) {
         const index = progressNotifications.value.findIndex(n => n.id === id)
         if (index !== -1) {
             progressNotifications.value[index] = { ...progressNotifications.value[index], ...progress }
@@ -114,17 +115,22 @@ export const useNotificationStore = defineStore("notification", () => {
     }
 
     function markAsRead(id: number) {
-        const index = notifications.value.findIndex(n => n.id === id)
-        if (index !== -1) {
-            notifications.value[index].unread = false
+        const notification = notifications.value.find(n => n.id === id)
+            ?? progressNotifications.value.find(n => n.id === id)
+        if (notification) {
+            notification.unread = false
         }
     }
 
     function markAllAsRead() {
         notifications.value.forEach(n => n.unread = false)
+        progressNotifications.value.forEach(n => n.unread = false)
     }
 
-    const unreadCount = computed(() => notifications.value.filter(n => n.unread).length)
+    const unreadCount = computed(() =>
+        notifications.value.filter(n => n.unread).length +
+        progressNotifications.value.filter(n => n.unread).length
+    )
 
     return {
         progressNotifications: readonly(progressNotifications),
