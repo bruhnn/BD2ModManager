@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { X, Calendar, Tag, Columns3 } from '@lucide/vue';
 
-import { computed, toRef, ref } from 'vue';
+import { computed, toRef, ref, useTemplateRef } from 'vue';
+import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { Tab, TabGroup, TabList, TabPanels, TabPanel } from '@headlessui/vue';
 
@@ -13,6 +14,8 @@ import { useNotificationStore } from '../../../stores/notification.ts';
 import { useLoggingStore } from '../../../stores/logging';
 
 import { getErrorMessage } from '../../../utils/errors';
+import { useModActions } from '../../../composables/useModActions';
+import { useModDelete } from '../../../composables/useModDelete';
 import { getCharName, useLang } from '../../../utils/formatCharName.ts';
 
 import Modal from '../../../components/common/Modal.vue';
@@ -21,6 +24,8 @@ import CharacterImageViewer from '../CharacterImageViewer.vue';
 import { useCharacterMods } from '../useCharacterMods';
 import Button from '../../../components/common/Button.vue';
 import CharacterModCard from './CharacterModCard.vue';
+import RenameModModal from '../../mods/modals/RenameModModal.vue';
+import UpdateAuthorModal from '../../mods/modals/UpdateAuthorModal.vue';
 
 const loggingStore = useLoggingStore();
 const notificationStore = useNotificationStore();
@@ -38,6 +43,25 @@ const props = defineProps<{
 
 const modsStore = useModsStore();
 const isOpeningPreview = ref(false);
+
+const router = useRouter()
+const { setModAuthor, openModFolder } = useModActions()
+const { deleteMods } = useModDelete()
+
+const renameModal = useTemplateRef('renameModal')
+const authorModal = useTemplateRef('authorModal')
+
+function showInList(mod: BD2Mod) {
+    show.value = false
+    router.push({ name: 'mods', query: { showMod: mod.name } })
+}
+
+function editAuthor(mod: BD2Mod) {
+    authorModal.value?.open({
+        mods: [{ name: mod.name, author: mod.author || '' }],
+        onSave: value => setModAuthor(mod, value.trim() || null),
+    })
+}
 
 const { costumeIds, installedMods, modsByType, enabledModsCount } = useCharacterMods(toRef(props, 'selectedCostume'));
 
@@ -171,7 +195,10 @@ const charName = computed(() => {
                                         :preview-disabled="isOpeningPreview"
                                         @toggle="toggleMod(mod)"
                                         @preview="openPreviewMod(mod)"
-                                        @open-image="(frames, frame) => imageViewer?.open(mod.name, frames, frame)" />
+                                        @open-image="(frames, frame) => imageViewer?.open(mod.name, frames, frame)"
+                                        @show-in-list="showInList(mod)" @open-folder="openModFolder(mod)"
+                                        @rename="renameModal?.open(mod)" @edit-author="editAuthor(mod)"
+                                        @delete-mod="deleteMods(mod)" />
                                 </div>
                             </div>
                         </TabPanel>
@@ -180,6 +207,8 @@ const charName = computed(() => {
             </div>
 
             <CharacterImageViewer ref="imageViewer" />
+            <RenameModModal ref="renameModal" />
+            <UpdateAuthorModal ref="authorModal" />
         </div>
     </Modal>
 </template>

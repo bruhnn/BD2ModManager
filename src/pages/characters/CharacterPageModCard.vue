@@ -1,15 +1,15 @@
 <script setup lang="ts">
-import { Ellipsis, Eye, TriangleAlert } from '@lucide/vue'
+import { Eye, TriangleAlert } from '@lucide/vue'
 
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/vue'
 
 import type { BD2ModExtended } from '../../stores/mods'
 
 import { characterModType } from './useCharacterMods'
 
 import Tooltip from '../../components/common/Tooltip.vue'
+import ModActionsMenu from './ModActionsMenu.vue'
 
 const props = defineProps<{
     mod: BD2ModExtended
@@ -31,14 +31,6 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
-
-const menuItems = [
-    { label: 'showInList', action: () => emit('showInList') },
-    { label: 'openModFolder', action: () => emit('openFolder') },
-    { label: 'renameMod', action: () => emit('rename') },
-    { label: 'changeModAuthor', action: () => emit('editAuthor') },
-    { label: 'deleteMod', action: () => emit('deleteMod') },
-]
 
 const author = computed(() => props.mod.author?.trim())
 const type = computed(() => characterModType(props.mod))
@@ -67,22 +59,9 @@ const conflictText = computed(() => {
             </button>
         </div>
 
-        <Menu>
-            <MenuButton type="button" :disabled="toggleDisabled"
-                :aria-label="t('charactersTab.characterPage.modActions', { name: mod.name })"
-                :title="t('charactersTab.characterPage.modActions', { name: mod.name })"
-                class="absolute top-1 right-1 grid size-7 cursor-pointer place-items-center rounded bg-transparent text-text-primary focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-50">
-                <Ellipsis class="size-4" />
-            </MenuButton>
-            <MenuItems class="absolute top-9 right-1 z-10 max-h-[calc(100%_-_2.5rem)] overflow-y-auto w-max max-w-[calc(100%-0.5rem)] rounded-md border border-border-default bg-surface-popover p-1 shadow-md focus:outline-none">
-                <MenuItem v-for="item in menuItems" :key="item.label" v-slot="{ active }">
-                    <button type="button" class="block w-full cursor-pointer rounded px-2 py-1.5 text-left text-xs"
-                        :class="{ 'bg-state-hover': active, 'text-error': item.label === 'deleteMod' }" @click="item.action">
-                        {{ t('modsTab.modlist.contextMenu.' + item.label) }}
-                    </button>
-                </MenuItem>
-            </MenuItems>
-        </Menu>
+        <ModActionsMenu :mod-name="mod.name" :disabled="toggleDisabled"
+            @show-in-list="emit('showInList')" @open-folder="emit('openFolder')" @rename="emit('rename')"
+            @edit-author="emit('editAuthor')" @delete-mod="emit('deleteMod')" />
 
         <div class="shrink-0 px-2.5 pt-2 pb-[9px]">
             <h3 class="h-9 text-[13px] leading-[18px] font-semibold line-clamp-2 wrap-anywhere"

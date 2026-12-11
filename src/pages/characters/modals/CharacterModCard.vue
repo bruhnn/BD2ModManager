@@ -8,6 +8,7 @@ import type { Thumbnail } from '../../../thumbnails/modThumbnail';
 
 import ModThumbnail from '../../../thumbnails/ModThumbnail.vue';
 import Tooltip from '../../../components/common/Tooltip.vue';
+import ModActionsMenu from '../ModActionsMenu.vue';
 
 const props = defineProps<{
     mod: BD2ModExtended;
@@ -20,6 +21,11 @@ const emit = defineEmits<{
     toggle: [];
     preview: [];
     openImage: [frames: Thumbnail[], frame: 1 | 2];
+    showInList: [];
+    openFolder: [];
+    rename: [];
+    editAuthor: [];
+    deleteMod: [];
 }>();
 
 const { t } = useI18n();
@@ -44,7 +50,7 @@ const conflictText = computed(() => {
 </script>
 
 <template>
-    <article class="min-w-0 overflow-hidden rounded-lg border bg-surface-card"
+    <article class="relative min-w-0 overflow-hidden rounded-lg border bg-surface-card"
         :class="[mod.enabled ? 'border-accent' : 'border-border-default', compact
             ? 'grid grid-cols-[84px_minmax(0,1fr)] grid-rows-[1fr_auto] min-h-26'
             : layout === 'cards' ? 'flex flex-col w-full' : 'flex flex-col w-40 h-[325px]']">
@@ -66,6 +72,10 @@ const conflictText = computed(() => {
                 {{ frame }}/{{ frames.length }}
             </button>
         </div>
+
+        <ModActionsMenu :mod-name="mod.name" :disabled="toggleDisabled"
+            @show-in-list="emit('showInList')" @open-folder="emit('openFolder')" @rename="emit('rename')"
+            @edit-author="emit('editAuthor')" @delete-mod="emit('deleteMod')" />
 
         <div class="shrink-0 px-2.5 pt-2 pb-[9px]" :class="{ 'h-[71px]': !layout }">
             <h3 class="h-9 text-[13px] leading-[18px] font-semibold line-clamp-2 wrap-anywhere"
