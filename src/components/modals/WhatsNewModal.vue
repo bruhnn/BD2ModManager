@@ -4,16 +4,39 @@ import { openUrl } from '../../utils/opener'
 import { globalModals } from '../../composables/useGlobalModals'
 import Modal from '../common/Modal.vue'
 import Button from '../common/Button.vue'
+import modThumbnailsScreenshot from '../../assets/whats-new/4.5.0/mod-thumbnails.webp'
+import characterPageScreenshot from '../../assets/whats-new/4.5.0/character-page.webp'
 
 const { t } = useI18n()
 const { isOpen, closeModal } = globalModals.whatsNew
 
-const versions = [
+type ReleaseHighlight = {
+    title: string
+    description: string
+    details?: { title: string; description: string }[]
+    screenshot?: { src: string; width: number; height: number }
+}
+
+type Release = {
+    version: string
+    highlights: ReleaseHighlight[]
+    changelog: string[]
+}
+
+const versions: Release[] = [
     {
         version: '4.5.0',
         highlights: [
-            { title: 'whatsNew.release450.thumbnailsTitle', description: 'whatsNew.release450.thumbnailsDescription' },
-            { title: 'whatsNew.release450.characterPageTitle', description: 'whatsNew.release450.characterPageDescription' },
+            {
+                title: 'whatsNew.release450.thumbnailsTitle',
+                description: 'whatsNew.release450.thumbnailsDescription',
+                screenshot: { src: modThumbnailsScreenshot, width: 1176, height: 399 }
+            },
+            {
+                title: 'whatsNew.release450.characterPageTitle',
+                description: 'whatsNew.release450.characterPageDescription',
+                screenshot: { src: characterPageScreenshot, width: 1680, height: 1155 }
+            },
             { title: 'whatsNew.release450.previewPanelTitle', description: 'whatsNew.release450.previewPanelDescription' },
             { title: 'whatsNew.release450.modLoaderChecksTitle', description: 'whatsNew.release450.modLoaderChecksDescription' },
             { title: 'whatsNew.release450.linuxRunnerTitle', description: 'whatsNew.release450.linuxRunnerDescription' }
@@ -171,6 +194,9 @@ const versions = [
                     <section v-for="highlight in release.highlights" :key="highlight.title" class="update-feature">
                         <h4 class="feature-title">{{ t(highlight.title) }}</h4>
                         <p class="feature-description">{{ t(highlight.description) }}</p>
+                        <img v-if="highlight.screenshot" class="feature-screenshot"
+                            :src="highlight.screenshot.src" :width="highlight.screenshot.width"
+                            :height="highlight.screenshot.height" alt="" loading="lazy" decoding="async" />
                         <div v-for="detail in highlight.details" :key="detail.title" class="feature-detail">
                             <h5 class="detail-title">{{ t(detail.title) }}</h5>
                             <p class="feature-description">{{ t(detail.description) }}</p>
@@ -316,6 +342,13 @@ const versions = [
     font-size: 14px;
     line-height: 1.6;
     color: var(--text-secondary);
+}
+
+.feature-screenshot {
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--border-default);
+    border-radius: 8px;
 }
 
 .feature-detail {
