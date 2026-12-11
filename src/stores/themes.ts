@@ -89,7 +89,7 @@ export const useThemesStore = defineStore('themes', () => {
             await invoke("delete_user_theme", { themeName: name })
             userThemes.value = userThemes.value.filter(t => t.name !== name)
             if (currentTheme.value === name) {
-                await settingsStore.saveSettings({ theme: 'dark-1' })
+                await settingsStore.saveSettings({ theme: 'dark-3' })
             }
             notificationStore.add({ type: 'success', message: t(`${T}.notifications.deleted`, { name }) })
         } catch (error) {

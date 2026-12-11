@@ -123,7 +123,7 @@ impl Default for AppConfig {
             staging_directory: None,
             use_game_folder_as_staging: false,
             language: "en_US".into(),
-            theme: "dark".into(),
+            theme: "dark-3".into(),
             sync_method: "copy".into(),
             search_mods_recursively: false,
             check_for_app_updates: true,

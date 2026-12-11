@@ -105,15 +105,15 @@ watch(
   () => [settings.value.theme, themesStore.availableThemes] as const,
   ([theme]) => {
     const html = document.documentElement
-    const valid = themesStore.availableThemes.some(t => t.value === theme)
-    html.setAttribute("data-theme", valid ? theme! : "dark-1")
+    const valid = theme && themesStore.availableThemes.some(t => t.value === theme)
+    html.setAttribute("data-theme", valid ? theme : "dark-3")
 
     // theme can be in the list but have no colors (not loaded, file removed, broken)
     // Check that its colors exist before to not fuck with app colors
     const styles = getComputedStyle(html)
     if (!styles.getPropertyValue("--surface-app").trim() || !styles.getPropertyValue("--text-primary").trim()) {
-      useLoggingStore().logWarning(`Theme ${theme} has no colors, falling back to dark-1`)
-      html.setAttribute("data-theme", "dark-1")
+      useLoggingStore().logWarning(`Theme ${theme} has no colors, falling back to dark-3`)
+      html.setAttribute("data-theme", "dark-3")
     }
 
     localStorage.setItem("PREVIEW_THEME", html.getAttribute("data-theme")!)
