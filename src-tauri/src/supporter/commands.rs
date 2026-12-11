@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use chrono::DateTime;
 use log::{info, warn};
 use serde::{Deserialize, Serialize};
 use tauri::Emitter;
@@ -13,7 +13,7 @@ struct CheckResponse {
     // signature: String,
     is_supporter: bool,
     /// milliseconds
-    valid_until: i64,
+    access_until: Option<i64>,
     token: Option<String>,
     reason: Option<String>,
 }
@@ -39,9 +39,7 @@ struct RedeemRequest<'a> {
 #[tauri::command]
 pub fn get_supporter_status(supporter_state: tauri::State<SupporterState>) -> SupporterInfo {
     let sup_status = supporter_state.0.lock().unwrap();
-    let mut info = SupporterInfo::from(&*sup_status);
-    info.is_supporter &= sup_status.valid_until.is_some_and(|value| value > Utc::now());
-    info
+    SupporterInfo::from(&*sup_status)
 }
 
 fn machine_id_prefix(machine_id: &str) -> &str {
@@ -102,14 +100,14 @@ pub async fn refresh_supporter_status(app_handle: &tauri::AppHandle, supporter_s
     let supp = SupporterStatus {
         is_supporter: data.is_supporter,
         token,
-        valid_until: DateTime::from_timestamp_millis(data.valid_until),
+        access_until: data.access_until.and_then(DateTime::from_timestamp_millis),
     };
 
     if cfg!(debug_assertions) {
         info!(
-            "Supporter status: {}, valid until {}",
+            "Supporter status: {}, access until {}",
             if supp.is_supporter { "supporter" } else { "not a supporter" },
-            supp.valid_until.map(|date| date.to_rfc3339()).unwrap_or_else(|| "unknown".into()),
+            supp.access_until.map(|date| date.to_rfc3339()).unwrap_or_else(|| "no end".into()),
         );
     }
 

@@ -1,6 +1,6 @@
 use std::sync::Mutex;
 
-use chrono::{DateTime, Duration, Utc};
+use chrono::{DateTime, Utc};
 use log::{info, warn};
 use serde::{Deserialize, Serialize};
 use tauri::AppHandle;
@@ -10,28 +10,29 @@ use crate::{utils::path::get_session_path};
 
 /// Key of the supporter entry inside session.json.
 pub const SUPPORTER_STORE_KEY: &str = "supporter";
-pub const SUPPORTER_CACHE_TTL: Duration = Duration::days(7);
 // pub const SUPPORTER_PUBLIC_KEY: [u8; 32] = [170, 175, 175, 235, 103, 197, 208, 166, 131, 72, 214, 199, 222, 10, 133, 129, 1, 162, 212, 227, 34, 212, 253, 141, 187, 42, 212, 72, 5, 124, 167, 227];
 
 #[derive(Serialize, Deserialize, Default, Clone)]
 pub struct SupporterStatus {
     pub is_supporter: bool,
     pub token: Option<String>,
-    pub valid_until: Option<DateTime<Utc>>,
+    pub access_until: Option<DateTime<Utc>>,
 }
 
 // a simple struct to return to frontend without the token
 #[derive(Serialize)]
 pub struct SupporterInfo {
     pub is_supporter: bool,
-    pub valid_until: Option<DateTime<Utc>>
+    pub access_until: Option<DateTime<Utc>>
 }
 
 impl From<&SupporterStatus> for SupporterInfo {
     fn from(s: &SupporterStatus) -> Self {
+        let access_ended = s.access_until.is_some_and(|date| date <= Utc::now());
+
         Self {
-            is_supporter: s.is_supporter,
-            valid_until: s.valid_until
+            is_supporter: s.is_supporter && !access_ended,
+            access_until: s.access_until
         }
     }
 }
@@ -68,9 +69,9 @@ pub fn load_supporter_status(app: &AppHandle) -> SupporterStatus {
 
     if cfg!(debug_assertions) {
         info!(
-            "Saved supporter status: {}, valid until {}, token {}",
+            "Saved supporter status: {}, access until {}, token {}",
             if status.is_supporter { "supporter" } else { "not a supporter" },
-            status.valid_until.map(|date| date.to_rfc3339()).unwrap_or_else(|| "unknown".into()),
+            status.access_until.map(|date| date.to_rfc3339()).unwrap_or_else(|| "no end".into()),
             if status.token.is_some() { "saved" } else { "none" },
         );
     }
