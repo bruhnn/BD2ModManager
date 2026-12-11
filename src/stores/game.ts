@@ -184,7 +184,7 @@ export const useGameStore = defineStore("game", () => {
         })
 
         try {
-            const installedVersion = await invoke<string | null>("install_browndustx_update", { onEvent })
+            const installedVersion = await invoke<string | null>("install_browndustx_update", { version, onEvent })
             if (installedVersion) {
                 notificationStore.add({
                     type: "success",

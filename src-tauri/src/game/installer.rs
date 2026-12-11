@@ -1,27 +1,36 @@
-use std::{fs, path::PathBuf};
+use std::{
+    fs,
+    io::{Read, Seek},
+    path::{Path, PathBuf},
+};
 
 use serde::Serialize;
 use serde_json::Map;
 use tauri::Manager;
-use zip::result::ZipError;
+use zip::{result::ZipError, ZipArchive};
 
-use crate::utils::{files::cleanup_empty_dirs, misc::get_dll_version};
+use crate::{
+    game::locate::GAME_EXE,
+    utils::{files::cleanup_empty_dirs, misc::get_dll_version},
+};
 
 use log::error;
 
-const BEPINEX_COMMON_FILES: [&str; 2] = [
-    "BepInEx/core/BepInEx.dll",
-    "winhttp.dll",
-];
+pub static INSTALL_LOCK: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+static MANIFEST_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
-const BDX_COMMON_FILES: [&str; 3] = [
-    "BepInEx/plugins/BrownDustX/lynesth.bd2.browndustx.dll",
-    "BepInEx/plugins/BrownDustX/K4os.Compression.LZ4.dll",
-    "BepInEx/plugins/BrownDustX/resources/",
-];
+const BEPINEX_DLL: &str = "BepInEx/core/BepInEx.dll";
+const BDX_DLL: &str = "BepInEx/plugins/BrownDustX/lynesth.bd2.browndustx.dll";
+const CONFIGMANAGER_DLL: &str = "BepInEx/plugins/ConfigurationManager/ConfigurationManager.dll";
 
-const CONFIGMANAGER_COMMON_FILES: [&str; 1] =
-    ["BepInEx/plugins/ConfigurationManager/ConfigurationManager.dll"];
+const BEPINEX_COMMON_FILES: [&str; 2] = [BEPINEX_DLL, "winhttp.dll"];
+
+const BDX_COMMON_FILES: [&str; 2] = [BDX_DLL, "BepInEx/plugins/BrownDustX/K4os.Compression.LZ4.dll"];
+
+const CONFIGMANAGER_COMMON_FILES: [&str; 1] = [CONFIGMANAGER_DLL];
+
+const BACKUP_SUFFIX: &str = ".bd2mm-backup";
+const OLD_SUFFIX: &str = ".bd2mm-old";
 
 fn manifest_path(app_handle: &tauri::AppHandle) -> Result<PathBuf, String> {
     app_handle
@@ -31,9 +40,18 @@ fn manifest_path(app_handle: &tauri::AppHandle) -> Result<PathBuf, String> {
         .map_err(|_| "Failed to get app data directory".to_string())
 }
 
-pub fn read_manifest(
+fn manifest_key(game_path: &Path) -> String {
+    let key = game_path.to_string_lossy().to_string();
+    if cfg!(windows) {
+        key.to_lowercase()
+    } else {
+        key
+    }
+}
+
+fn load_manifest(
     app_handle: &tauri::AppHandle,
-    name: &str,
+    game_path: &Path,
 ) -> Result<Map<String, serde_json::Value>, String> {
     let path = manifest_path(app_handle)?;
 
@@ -41,102 +59,173 @@ pub fn read_manifest(
         return Ok(Map::new());
     }
 
-    let content = match fs::read_to_string(&path) {
-        Ok(cnt) => cnt,
-        Err(error) => {
-            error!("Failed to read manifest: {}", error);
-            return Ok(Map::new());
-        }
-    };
+    let content =
+        fs::read_to_string(&path).map_err(|e| format!("Failed to read manifest: {}", e))?;
 
-    let manifest: serde_json::Map<String, serde_json::Value> = match serde_json::from_str(&content)
-    {
-        Ok(data) => data,
-        Err(error) => {
-            error!("Failed to parse manifest: {}", error);
-            return Ok(Map::new());
+    let mut manifest: Map<String, serde_json::Value> = serde_json::from_str(&content)
+        .map_err(|e| format!("Failed to parse manifest: {}", e))?;
+    let game = manifest.get_mut(&manifest_key(game_path)).and_then(|v| v.as_object_mut());
+    if let Some(game) = game.filter(|game| game.contains_key("BepInEx")) {
+        split_bundled_configmanager(game, game_path)?;
+    } else if let Some(version) = manifest.get("BepInEx").and_then(|entry| entry["version"].as_str()) {
+        if get_dll_version(&game_path.join(BEPINEX_DLL)).as_deref() == Some(version) {
+            split_bundled_configmanager(&mut manifest, game_path)?;
         }
-    };
+    }
+    Ok(manifest)
+}
 
-    Ok(manifest
-        .get(name)
+fn save_manifest(
+    app_handle: &tauri::AppHandle,
+    manifest: &Map<String, serde_json::Value>,
+) -> Result<(), String> {
+    let path = manifest_path(app_handle)?;
+    let temp_path = path.with_extension("json.tmp");
+
+    fs::write(&temp_path, serde_json::to_string_pretty(manifest).unwrap())
+        .map_err(|e| format!("Failed to write manifest: {}", e))?;
+
+    fs::rename(&temp_path, &path).map_err(|e| format!("Failed to write manifest: {}", e))
+}
+
+fn read_entry(
+    app_handle: &tauri::AppHandle,
+    game_path: &Path,
+    name: &str,
+) -> Result<Map<String, serde_json::Value>, String> {
+    let manifest = load_manifest(app_handle, game_path)?;
+
+    let entry = manifest
+        .get(&manifest_key(game_path))
+        .and_then(|game| game.get(name))
+        .or_else(|| manifest.get(name));
+
+    Ok(entry
         .and_then(|v| v.as_object())
         .cloned()
         .unwrap_or_default())
 }
 
-fn read_manifest_files(app_handle: &tauri::AppHandle, name: &str) -> Result<Vec<String>, String> {
-    let map = read_manifest(app_handle, name)?;
-    Ok(map
-        .get("files")
+pub fn read_manifest(
+    app_handle: &tauri::AppHandle,
+    game_path: &Path,
+    name: &str,
+) -> Map<String, serde_json::Value> {
+    match read_entry(app_handle, game_path, name) {
+        Ok(entry) => entry,
+        Err(error) => {
+            error!("{}", error);
+            Map::new()
+        }
+    }
+}
+
+fn manifest_list(entry: &Map<String, serde_json::Value>, key: &str) -> Vec<String> {
+    entry
+        .get(key)
         .and_then(|v| v.as_array())
         .map(|arr| {
             arr.iter()
-                .filter_map(|v| v.as_str().map(String::from))
+                .filter_map(|v| v.as_str().map(|path| path.replace('\\', "/")))
                 .collect()
         })
-        .unwrap_or_default())
+        .unwrap_or_default()
+}
+
+fn is_configmanager_file(file: &str) -> bool {
+    let directory = CONFIGMANAGER_DLL.rsplit_once('/').unwrap().0;
+    if cfg!(windows) {
+        Path::new(&file.to_ascii_lowercase()).starts_with(directory.to_ascii_lowercase())
+    } else {
+        Path::new(file).starts_with(directory)
+    }
+}
+
+fn split_bundled_configmanager(
+    game: &mut Map<String, serde_json::Value>,
+    game_path: &Path,
+) -> Result<(), String> {
+    let Some(loader) = game.get_mut("BepInEx").and_then(|entry| entry.as_object_mut()) else {
+        return Ok(());
+    };
+    let files = manifest_list(loader, "files");
+    if !contains_path(&files, CONFIGMANAGER_DLL) {
+        return Ok(());
+    }
+
+    let (plugin_files, loader_files): (Vec<_>, Vec<_>) = files.into_iter().partition(|file| is_configmanager_file(file));
+    let (plugin_backups, loader_backups): (Vec<_>, Vec<_>) = manifest_list(loader, "backups")
+        .into_iter().partition(|file| is_configmanager_file(file));
+    loader.insert("files".into(), serde_json::json!(loader_files));
+    loader.insert("backups".into(), serde_json::json!(loader_backups));
+
+    let plugin = game.entry("ConfigurationManager").or_insert_with(|| serde_json::json!({
+        "version": get_dll_version(&game_path.join(CONFIGMANAGER_DLL)).unwrap_or_else(|| "unknown".into())
+    }));
+    let plugin = plugin.as_object_mut().ok_or("Invalid Configuration Manager manifest")?;
+    for (key, extra) in [("files", plugin_files), ("backups", plugin_backups)] {
+        let mut paths = manifest_list(plugin, key);
+        for file in extra {
+            if !contains_path(&paths, &file) {
+                paths.push(file);
+            }
+        }
+        plugin.insert(key.into(), serde_json::json!(paths));
+    }
+    Ok(())
 }
 
 fn write_manifest(
     app_handle: &tauri::AppHandle,
+    game_path: &Path,
     name: &str,
     version: &str,
     files: Vec<String>,
+    backups: Vec<String>,
 ) -> Result<(), String> {
-    let path = manifest_path(app_handle)?;
-
-    let mut manifest: serde_json::Map<String, serde_json::Value> = if path.exists() {
-        let content =
-            fs::read_to_string(&path).map_err(|e| format!("Failed to read manifest: {}", e))?;
-
-        match serde_json::from_str(&content) {
-            Ok(data) => data,
-            Err(e) => {
-                error!("Failed to parse manifest, overwriting: {}", e);
-                serde_json::Map::new()
-            }
-        }
-    } else {
-        serde_json::Map::new()
-    };
-
-    manifest.insert(
-        name.to_string(),
-        serde_json::json!({ "version": version, "files": files }),
-    );
-
-    fs::write(&path, serde_json::to_string_pretty(&manifest).unwrap())
-        .map_err(|e| format!("Failed to write manifest: {}", e))
-}
-
-fn clear_manifest(app_handle: &tauri::AppHandle, name: &str) -> Result<(), String> {
-    let path = manifest_path(app_handle)?;
-
-    if !path.exists() {
-        return Ok(());
-    }
-
-    let content =
-        fs::read_to_string(&path).map_err(|e| format!("Failed to read manifest: {}", e))?;
-
-    let mut manifest: serde_json::Map<String, serde_json::Value> =
-        match serde_json::from_str(&content) {
-            Ok(data) => data,
-            Err(e) => {
-                error!("Failed to parse manifest, treating as empty: {}", e);
-                serde_json::Map::new()
-            }
-        };
+    let _lock = MANIFEST_LOCK.lock().unwrap();
+    let mut manifest = load_manifest(app_handle, game_path)?;
 
     manifest.remove(name);
 
-    fs::write(&path, serde_json::to_string_pretty(&manifest).unwrap())
-        .map_err(|e| format!("Failed to write manifest: {}", e))
+    let game = manifest
+        .entry(manifest_key(game_path))
+        .or_insert_with(|| serde_json::json!({}));
+
+    let Some(game) = game.as_object_mut() else {
+        return Err("Invalid manifest".to_string());
+    };
+
+    game.insert(
+        name.to_string(),
+        serde_json::json!({ "version": version, "files": files, "backups": backups }),
+    );
+
+    if name == "BepInEx" {
+        split_bundled_configmanager(game, game_path)?;
+    }
+    save_manifest(app_handle, &manifest)
+}
+
+fn clear_manifest(app_handle: &tauri::AppHandle, game_path: &Path, name: &str) -> Result<(), String> {
+    let _lock = MANIFEST_LOCK.lock().unwrap();
+    let mut manifest = load_manifest(app_handle, game_path)?;
+
+    manifest.remove(name);
+
+    if let Some(game) = manifest
+        .get_mut(&manifest_key(game_path))
+        .and_then(|game| game.as_object_mut())
+    {
+        game.remove(name);
+    }
+
+    save_manifest(app_handle, &manifest)
 }
 
 pub fn migrate_old_manifest(
     app_handle: &tauri::AppHandle,
+    game_path: &Path,
     old_path: PathBuf,
     name: &str,
 ) -> Result<(), String> {
@@ -144,8 +233,13 @@ pub fn migrate_old_manifest(
         return Ok(());
     }
 
-    let existing = read_manifest(app_handle, name)?;
-    if !existing.is_empty() {
+    let manifest = load_manifest(app_handle, game_path)?;
+    let has_entry = manifest
+        .get(&manifest_key(game_path))
+        .and_then(|game| game.get(name))
+        .is_some();
+
+    if has_entry {
         fs::remove_file(&old_path).ok();
         return Ok(());
     }
@@ -160,7 +254,7 @@ pub fn migrate_old_manifest(
         .and_then(|v| v.as_array())
         .unwrap_or(&vec![])
         .iter()
-        .filter_map(|v| v.as_str().map(String::from))
+        .filter_map(|v| v.as_str().map(|path| path.replace('\\', "/")))
         .collect();
 
     let version = json
@@ -168,35 +262,45 @@ pub fn migrate_old_manifest(
         .and_then(|v| v.as_str())
         .unwrap_or("unknown");
 
-    write_manifest(app_handle, name, version, files)?;
+    write_manifest(app_handle, game_path, name, version, files, vec![])?;
     fs::remove_file(&old_path).ok();
 
     Ok(())
 }
 
-pub fn is_bepinex_archive<R: std::io::Read + std::io::Seek>(
-    archive: &mut zip::ZipArchive<R>,
-) -> bool {
+pub fn is_bepinex_archive<R: Read + Seek>(archive: &mut ZipArchive<R>) -> bool {
     BEPINEX_COMMON_FILES
         .iter()
         .all(|f| archive.by_name(f).is_ok())
 }
 
-pub fn is_bdx_archive<R: std::io::Read + std::io::Seek>(archive: &mut zip::ZipArchive<R>) -> bool {
+pub fn is_bdx_archive<R: Read + Seek>(archive: &mut ZipArchive<R>) -> bool {
     BDX_COMMON_FILES.iter().all(|f| archive.by_name(f).is_ok())
 }
 
-pub fn is_configmanager_archive<R: std::io::Read + std::io::Seek>(
-    archive: &mut zip::ZipArchive<R>,
-) -> bool {
+pub fn is_configmanager_archive<R: Read + Seek>(archive: &mut ZipArchive<R>) -> bool {
     CONFIGMANAGER_COMMON_FILES
         .iter()
         .all(|f| archive.by_name(f).is_ok())
 }
 
-fn extract_zip<R: std::io::Read + std::io::Seek>(
-    archive: &mut zip::ZipArchive<R>,
-    dest_path: PathBuf,
+#[cfg(windows)]
+pub fn is_game_running(game_path: &Path) -> bool {
+    let exe = game_path.join(GAME_EXE);
+    matches!(
+        fs::OpenOptions::new().write(true).open(&exe),
+        Err(e) if e.raw_os_error() == Some(32)
+    )
+}
+
+#[cfg(not(windows))]
+pub fn is_game_running(_game_path: &Path) -> bool {
+    false
+}
+
+fn extract_zip<R: Read + Seek>(
+    archive: &mut ZipArchive<R>,
+    dest_path: &Path,
 ) -> Result<Vec<String>, ZipError> {
     let mut extracted_files: Vec<String> = Vec::new();
 
@@ -207,8 +311,14 @@ fn extract_zip<R: std::io::Read + std::io::Seek>(
             continue;
         };
 
-        extracted_files.push(path.to_string_lossy().to_string());
-        let outpath = dest_path.join(path);
+        let relative = path.to_string_lossy().replace('\\', "/");
+        let path = Path::new(&relative);
+        if !path.components().all(|part| matches!(part, std::path::Component::Normal(_))) {
+            return Err(ZipError::Io(std::io::Error::other("Invalid path in archive")));
+        }
+        let relative = path.components().collect::<PathBuf>().to_string_lossy().replace('\\', "/");
+        let outpath = dest_path.join(&relative);
+        extracted_files.push(relative);
 
         if file.is_dir() {
             fs::create_dir_all(&outpath).map_err(ZipError::Io)?;
@@ -224,20 +334,303 @@ fn extract_zip<R: std::io::Read + std::io::Seek>(
     Ok(extracted_files)
 }
 
-fn check_bepinex_installed(game_path: &PathBuf) -> bool {
-    game_path.join("BepInEx/core/BepInEx.dll").exists()
+fn with_suffix(game_path: &Path, file: &str, suffix: &str) -> PathBuf {
+    game_path.join(format!("{file}{suffix}"))
 }
 
-fn check_bdx_plugin_installed(game_path: &PathBuf) -> bool {
-    game_path
-        .join("BepInEx/plugins/BrownDustX/lynesth.bd2.browndustx.dll")
-        .exists()
+fn is_inside(game_path: &Path, path: &Path) -> bool {
+    let Ok(root) = game_path.canonicalize() else {
+        return false;
+    };
+
+    let mut current = path;
+    while !current.exists() {
+        match current.parent() {
+            Some(parent) => current = parent,
+            None => return false,
+        }
+    }
+
+    current
+        .canonicalize()
+        .is_ok_and(|current| current.starts_with(&root))
+}
+
+fn contains_path(list: &[String], file: &str) -> bool {
+    list.iter().any(|item| if cfg!(windows) { item.eq_ignore_ascii_case(file) } else { item == file })
+}
+
+fn is_user_file(name: &str, file: &str) -> bool {
+    let lower = file.trim_end_matches('/').to_ascii_lowercase();
+    if let Some(relative) = lower.strip_prefix("bepinex/plugins/browndustx/") {
+        let folder = relative.split('/').next().unwrap_or_default();
+        if folder == "mods" || folder == crate::manager::DISABLED_FOLDER {
+            return true;
+        }
+    }
+    lower == "bepinex/config" || lower.starts_with("bepinex/config/")
+        || ((name != "BepInEx" || is_configmanager_file(file)) && (lower.ends_with(".cfg") || lower.ends_with(".ini")))
+}
+
+fn install_files<R: Read + Seek>(
+    app_handle: &tauri::AppHandle,
+    game_path: &Path,
+    name: &str,
+    marker: &str,
+    archive: &mut ZipArchive<R>,
+) -> Result<(), String> {
+    if is_game_running(game_path) {
+        return Err("The game is running".to_string());
+    }
+
+    let entry = read_entry(app_handle, game_path, name)?;
+    let old_files = manifest_list(&entry, "files");
+    let mut backups = manifest_list(&entry, "backups");
+    let installed_by_hand = game_path.join(marker).exists() && old_files.is_empty();
+
+    let staging = tempfile::Builder::new()
+        .prefix(".bd2mm_install_")
+        .tempdir_in(game_path)
+        .map_err(|e| format!("Failed to create a temporary folder: {}", e))?;
+    let staging_path = staging.path();
+
+    let files = extract_zip(archive, staging_path).map_err(|e| e.to_string())?;
+
+    let mut installed: Vec<String> = Vec::new();
+    let mut placed: Vec<String> = Vec::new();
+    let mut moved: Vec<(String, &str)> = Vec::new();
+    let mut restored = Vec::new();
+    let mut created_dirs = Vec::new();
+
+    let mut place_files = || -> Result<(), String> {
+        for file in &old_files {
+            let path = game_path.join(file);
+            if contains_path(&files, file) || is_user_file(name, file) || !path.is_file() || !is_inside(game_path, &path) {
+                continue;
+            }
+
+            let backup = with_suffix(game_path, file, OLD_SUFFIX);
+            if backup.symlink_metadata().is_ok() {
+                return Err(format!("Backup already exists for {}", file));
+            }
+            fs::rename(&path, backup)
+                .map_err(|e| format!("Failed to move {}: {}", file, e))?;
+            moved.push((file.clone(), OLD_SUFFIX));
+        }
+
+        for file in &files {
+            let lower = file.to_ascii_lowercase();
+            if lower.ends_with(OLD_SUFFIX) || lower.ends_with(BACKUP_SUFFIX) {
+                return Err(format!("Archive contains a reserved backup name: {}", file));
+            }
+            let source = staging_path.join(file);
+            let target = game_path.join(file);
+
+            if !is_inside(game_path, &target) {
+                return Err(format!("{} is outside the game folder", file));
+            }
+
+            if is_user_file(name, file) && target.exists() {
+                continue;
+            }
+            let directory = if source.is_dir() { &target } else { target.parent().unwrap() };
+            let missing_dirs: Vec<_> = directory.ancestors().take_while(|dir| !dir.exists()).collect();
+            for dir in missing_dirs.into_iter().rev() {
+                fs::create_dir(dir).map_err(|e| format!("Failed to create {}: {}", dir.display(), e))?;
+                created_dirs.push(dir.to_owned());
+            }
+            if source.is_dir() {
+                if !target.is_dir() {
+                    return Err(format!("Expected a directory at {}", file));
+                }
+                installed.push(file.clone());
+                continue;
+            }
+
+            if target.exists() {
+                if !target.is_file() {
+                    return Err(format!("Expected a file at {}", file));
+                }
+                let manual_dll = installed_by_hand && (file == marker ||
+                    (name == "BrownDustX" && BDX_COMMON_FILES.contains(&file.as_str())));
+                let is_ours = manual_dll || contains_path(&old_files, file);
+                let suffix = if is_ours { OLD_SUFFIX } else { BACKUP_SUFFIX };
+
+                let backup = with_suffix(game_path, file, suffix);
+                if backup.symlink_metadata().is_ok() {
+                    return Err(format!("Backup already exists for {}", file));
+                }
+                fs::rename(&target, backup)
+                    .map_err(|e| format!("Failed to replace {}: {}", file, e))?;
+                moved.push((file.clone(), suffix));
+
+                if !is_ours {
+                    backups.push(file.clone());
+                }
+            }
+
+            fs::rename(&source, &target).map_err(|e| format!("Failed to copy {}: {}", file, e))?;
+            placed.push(file.clone());
+            installed.push(file.clone());
+        }
+
+        for file in &backups {
+            if contains_path(&files, file) {
+                continue;
+            }
+            let live = game_path.join(file);
+            let backup = with_suffix(game_path, file, BACKUP_SUFFIX);
+            if !is_inside(game_path, &live) || !is_inside(game_path, &backup) {
+                return Err(format!("Backup for {} is outside the game folder", file));
+            }
+            if live.try_exists().map_err(|e| e.to_string())? {
+                return Err(format!("Move {} aside to restore its backup", live.display()));
+            }
+            fs::rename(&backup, &live).map_err(|e| format!("Failed to restore {}: {}", file, e))?;
+            restored.push(file.clone());
+        }
+        backups.retain(|file| !contains_path(&restored, file));
+
+        let version = get_dll_version(&game_path.join(marker)).unwrap_or_else(|| "unknown".into());
+        write_manifest(app_handle, game_path, name, &version, installed.clone(), backups.clone())
+    };
+
+    let result = place_files();
+    drop(staging);
+
+    if let Err(error) = result {
+        for file in restored.iter().rev() {
+            if let Err(e) = fs::rename(game_path.join(file), with_suffix(game_path, file, BACKUP_SUFFIX)) {
+                error!("Failed to put the backup for {} back: {}", file, e);
+            }
+        }
+        for file in placed.iter().rev() {
+            if let Err(e) = fs::remove_file(game_path.join(file)) {
+                error!("Failed to remove {} while undoing the install: {}", file, e);
+            }
+        }
+        for dir in created_dirs.iter().rev() {
+            if let Err(e) = fs::remove_dir(dir) {
+                error!("Failed to remove {} while undoing the install: {}", dir.display(), e);
+            }
+        }
+        for (file, suffix) in moved.iter().rev() {
+            if let Err(e) = fs::rename(with_suffix(game_path, file, suffix), game_path.join(file)) {
+                error!("Failed to put back {} while undoing the install: {}", file, e);
+            }
+        }
+        return Err(error);
+    }
+
+    for (file, suffix) in &moved {
+        if *suffix == OLD_SUFFIX {
+            let _ = fs::remove_file(with_suffix(game_path, file, OLD_SUFFIX));
+        }
+    }
+    let obsolete: Vec<_> = old_files.into_iter()
+        .filter(|file| !contains_path(&files, file) && !is_user_file(name, file))
+        .collect();
+    cleanup_empty_dirs(game_path, &obsolete);
+
+    Ok(())
+}
+
+fn remove_component(
+    app_handle: &tauri::AppHandle,
+    game_path: &Path,
+    name: &str,
+    files: &[String],
+    backups: &[String],
+) -> Result<(), String> {
+    let removed = tempfile::tempdir_in(game_path).map_err(|e| e.to_string())?;
+    let mut moves = Vec::new();
+    let mut move_file = |from: PathBuf, to: PathBuf| -> Result<(), String> {
+        fs::rename(&from, &to).map_err(|e| format!("Failed to move {}: {}", from.display(), e))?;
+        moves.push((from, to));
+        Ok(())
+    };
+
+    let result = (|| {
+        for (index, file) in files.iter().enumerate() {
+            let live = game_path.join(file);
+            if is_user_file(name, file) || !is_inside(game_path, &live) || !live.is_file() {
+                continue;
+            }
+            if contains_path(backups, file) && !with_suffix(game_path, file, BACKUP_SUFFIX).try_exists().map_err(|e| e.to_string())? {
+                continue;
+            }
+            move_file(live, removed.path().join(index.to_string()))?;
+        }
+        for file in backups {
+            let backup = with_suffix(game_path, file, BACKUP_SUFFIX);
+            let live = game_path.join(file);
+            if !is_inside(game_path, &backup) || !is_inside(game_path, &live) {
+                return Err(format!("Backup for {} is outside the game folder", file));
+            }
+            if !backup.try_exists().map_err(|e| e.to_string())? {
+                continue;
+            }
+            if live.try_exists().map_err(|e| e.to_string())? {
+                return Err(format!("Move {} aside to restore its backup", live.display()));
+            }
+            move_file(backup, live)?;
+        }
+        clear_manifest(app_handle, game_path, name)
+    })();
+
+    if let Err(error) = result {
+        let mut failures = Vec::new();
+        for (from, to) in moves.iter().rev() {
+            if let Err(e) = fs::rename(to, from) {
+                failures.push(format!("{}: {}", from.display(), e));
+            }
+        }
+        if !failures.is_empty() {
+            return Err(format!("{}. Could not restore {}. Recovery folder: {}", error, failures.join(", "), removed.keep().display()));
+        }
+        return Err(error);
+    }
+
+    drop(removed);
+    for file in files.iter().rev() {
+        let path = game_path.join(file);
+        if !is_user_file(name, file) && path.is_dir() && is_inside(game_path, &path) {
+            let _ = fs::remove_dir(path);
+        }
+    }
+    let owned: Vec<_> = files.iter().filter(|file| !is_user_file(name, file)).cloned().collect();
+    cleanup_empty_dirs(game_path, &owned);
+    Ok(())
+}
+
+fn check_bepinex_installed(game_path: &Path) -> bool {
+    game_path.join(BEPINEX_DLL).exists()
+}
+
+fn check_bdx_plugin_installed(game_path: &Path) -> bool {
+    game_path.join(BDX_DLL).exists()
+}
+
+fn check_configmanager_installed(game_path: &Path) -> bool {
+    game_path.join(CONFIGMANAGER_DLL).exists()
+}
+
+async fn download_archive(url: &str) -> Result<Vec<u8>, String> {
+    let response = reqwest::get(url).await.map_err(|e| e.to_string())?;
+
+    if !response.status().is_success() {
+        return Err(format!("HTTP {}", response.status()));
+    }
+
+    Ok(response.bytes().await.map_err(|e| e.to_string())?.to_vec())
 }
 
 #[derive(Serialize, thiserror::Error, Debug)]
 pub enum InstallBepInExError {
     #[error("Game path is not set")]
     GamePathNotSet,
+    #[error("The game is running")]
+    GameRunning,
     #[error("BepInEx is already installed")]
     BepInExAlreadyInstalled,
     #[error("Invalid BepInEx archive: {0}")]
@@ -252,43 +645,52 @@ pub enum InstallBepInExError {
     Unknown(String),
 }
 
-pub async fn install_bepinex_from_archive(
-    app_handle: &tauri::AppHandle,
-    game_path: PathBuf,
-    path: PathBuf,
-) -> Result<(), InstallBepInExError> {
-    if check_bepinex_installed(&game_path) {
+fn check_can_install_bepinex(game_path: &Path) -> Result<(), InstallBepInExError> {
+    if !game_path.join(GAME_EXE).exists() {
+        return Err(InstallBepInExError::GamePathNotSet);
+    }
+    if is_game_running(game_path) {
+        return Err(InstallBepInExError::GameRunning);
+    }
+    if check_bepinex_installed(game_path) {
         return Err(InstallBepInExError::BepInExAlreadyInstalled);
     }
+    Ok(())
+}
 
-    if !path.exists() || !path.is_file() {
-        return Err(InstallBepInExError::ArchiveNotFound(
-            path.to_string_lossy().to_string(),
-        ));
-    }
+async fn install_bepinex<R: Read + Seek + Send + 'static>(
+    app_handle: &tauri::AppHandle,
+    game_path: PathBuf,
+    archive: Result<ZipArchive<R>, ZipError>,
+) -> Result<(), InstallBepInExError> {
+    let app_handle = app_handle.clone();
 
-    let game_path_clone = game_path.clone();
-    let extracted_files = tokio::task::spawn_blocking(move || {
-        let file = fs::File::open(&path)
-            .map_err(|e| InstallBepInExError::ArchiveNotFound(e.to_string()))?;
-        let mut archive = zip::ZipArchive::new(file)
+    tokio::task::spawn_blocking(move || {
+        let mut archive = archive
             .map_err(|_| InstallBepInExError::InvalidBepInExArchive("Failed to open zip".into()))?;
         if !is_bepinex_archive(&mut archive) {
             return Err(InstallBepInExError::InvalidBepInExArchive(
                 "Archive does not contain required BepInEx files".into(),
             ));
         }
-        extract_zip(&mut archive, game_path_clone)
-            .map_err(|e| InstallBepInExError::ExtractionFailed(e.to_string()))
+        install_files(&app_handle, &game_path, "BepInEx", BEPINEX_DLL, &mut archive)
+            .map_err(InstallBepInExError::ExtractionFailed)
     })
     .await
-    .map_err(|e| InstallBepInExError::ExtractionFailed(e.to_string()))??;
+    .map_err(|e| InstallBepInExError::ExtractionFailed(e.to_string()))?
+}
 
-    let version = get_dll_version(&game_path.join("BepInEx/core/BepInEx.dll"))
-        .unwrap_or_else(|| "unknown".into());
+pub async fn install_bepinex_from_archive(
+    app_handle: &tauri::AppHandle,
+    game_path: PathBuf,
+    path: PathBuf,
+) -> Result<(), InstallBepInExError> {
+    check_can_install_bepinex(&game_path)?;
 
-    write_manifest(&app_handle, "BepInEx", &version, extracted_files)
-        .map_err(|e| InstallBepInExError::Unknown(e))
+    let file = fs::File::open(&path)
+        .map_err(|_| InstallBepInExError::ArchiveNotFound(path.to_string_lossy().to_string()))?;
+
+    install_bepinex(app_handle, game_path, ZipArchive::new(file)).await
 }
 
 pub async fn install_bepinex_from_url(
@@ -296,54 +698,21 @@ pub async fn install_bepinex_from_url(
     game_path: PathBuf,
     url: String,
 ) -> Result<(), InstallBepInExError> {
-    if check_bepinex_installed(&game_path) {
-        return Err(InstallBepInExError::BepInExAlreadyInstalled);
-    }
+    check_can_install_bepinex(&game_path)?;
 
-    let response = reqwest::get(&url)
+    let bytes = download_archive(&url)
         .await
-        .map_err(|e| InstallBepInExError::DownloadFailed(e.to_string()))?;
+        .map_err(InstallBepInExError::DownloadFailed)?;
 
-    if !response.status().is_success() {
-        return Err(InstallBepInExError::DownloadFailed(format!(
-            "HTTP {}",
-            response.status()
-        )));
-    }
-
-    let bytes = response
-        .bytes()
-        .await
-        .map_err(|e| InstallBepInExError::DownloadFailed(e.to_string()))?
-        .to_vec();
-
-    let game_path_clone = game_path.clone();
-    let extracted_files = tokio::task::spawn_blocking(move || {
-        let cursor = std::io::Cursor::new(bytes);
-        let mut archive = zip::ZipArchive::new(cursor)
-            .map_err(|_| InstallBepInExError::InvalidBepInExArchive("Failed to open zip".into()))?;
-        if !is_bepinex_archive(&mut archive) {
-            return Err(InstallBepInExError::InvalidBepInExArchive(
-                "Archive does not contain required BepInEx files".into(),
-            ));
-        }
-        extract_zip(&mut archive, game_path_clone)
-            .map_err(|e| InstallBepInExError::ExtractionFailed(e.to_string()))
-    })
-    .await
-    .map_err(|e| InstallBepInExError::ExtractionFailed(e.to_string()))??;
-
-    let version = get_dll_version(&game_path.join("BepInEx/core/BepInEx.dll"))
-        .unwrap_or_else(|| "unknown".into());
-
-    write_manifest(&app_handle, "BepInEx", &version, extracted_files)
-        .map_err(|e| InstallBepInExError::Unknown(e))
+    install_bepinex(app_handle, game_path, ZipArchive::new(std::io::Cursor::new(bytes))).await
 }
 
 #[derive(Serialize, thiserror::Error, Debug)]
 pub enum UninstallBepInExError {
     #[error("Game path is not set")]
     GamePathNotSet,
+    #[error("The game is running")]
+    GameRunning,
     #[error("BepInEx is not installed")]
     BepInExNotInstalled,
     #[error("Cannot uninstall BepInEx while plugins are still installed: {0:?}")]
@@ -358,18 +727,23 @@ pub async fn uninstall_bepinex(
     app_handle: &tauri::AppHandle,
     game_path: &PathBuf,
 ) -> Result<(), UninstallBepInExError> {
-    if !check_bepinex_installed(&game_path) {
+    if !game_path.join(GAME_EXE).exists() {
+        return Err(UninstallBepInExError::GamePathNotSet);
+    }
+
+    if is_game_running(game_path) {
+        return Err(UninstallBepInExError::GameRunning);
+    }
+
+    if !check_bepinex_installed(game_path) {
         return Err(UninstallBepInExError::BepInExNotInstalled);
     }
 
     let mut installed_plugins = vec![];
-    if check_bdx_plugin_installed(&game_path) {
+    if check_bdx_plugin_installed(game_path) {
         installed_plugins.push("BrownDustX".to_string());
     }
-    if game_path
-        .join("BepInEx/plugins/ConfigurationManager/ConfigurationManager.dll")
-        .exists()
-    {
+    if check_configmanager_installed(game_path) {
         installed_plugins.push("ConfigurationManager".to_string());
     }
     if !installed_plugins.is_empty() {
@@ -379,64 +753,32 @@ pub async fn uninstall_bepinex(
     }
 
     migrate_old_manifest(
-        &app_handle,
+        app_handle,
+        game_path,
         game_path.join("BepInEx/.bd2mm_bepinex_manifest.json"),
         "BepInEx",
     )
-    .map_err(|e| UninstallBepInExError::Unknown(e))?;
+    .map_err(UninstallBepInExError::Unknown)?;
 
-    let mut files_to_remove = read_manifest_files(&app_handle, "BepInEx")
-        .map_err(|e| UninstallBepInExError::Unknown(e))?;
+    let entry = read_entry(app_handle, game_path, "BepInEx").map_err(UninstallBepInExError::Unknown)?;
+    let files = manifest_list(&entry, "files");
 
-    if files_to_remove.is_empty() {
+    if files.is_empty() {
         return Err(UninstallBepInExError::ManifestNotFound);
     }
 
-    files_to_remove.reverse();
-
-    for file_str in &files_to_remove {
-        let file_path = game_path.join(file_str);
-
-        if !file_path.exists() {
-            continue;
-        }
-
-        if file_path.is_file() {
-            fs::remove_file(&file_path).map_err(|e| {
-                UninstallBepInExError::Unknown(format!("Failed to remove file {}: {}", file_str, e))
-            })?;
-        } else if file_path.is_dir() {
-            match fs::remove_dir(&file_path) {
-                Ok(_) => {}
-                Err(e) if e.raw_os_error() == Some(145) || e.raw_os_error() == Some(39) => {
-                    continue;
-                }
-                Err(e) => {
-                    return Err(UninstallBepInExError::Unknown(format!(
-                        "Failed to remove directory {}: {}",
-                        file_str, e
-                    )))
-                }
-            }
-        }
-    }
-
-    clear_manifest(&app_handle, "BepInEx").map_err(|e| UninstallBepInExError::Unknown(e))?;
-
-    cleanup_empty_dirs(&game_path, &files_to_remove);
-
-    Ok(())
+    remove_component(app_handle, game_path, "BepInEx", &files, &manifest_list(&entry, "backups"))
+        .map_err(UninstallBepInExError::Unknown)
 }
 
-// BDX PLUGIN
 #[derive(Serialize, thiserror::Error, Debug)]
 pub enum InstallPluginError {
     #[error("Game path is not set")]
     GamePathNotSet,
+    #[error("The game is running")]
+    GameRunning,
     #[error("BepInEx is not installed")]
     BepInExNotInstalled,
-    #[error("Already installed")]
-    PluginAlreadyInstalled,
     #[error("Download failed: {0}")]
     DownloadFailed(String),
     #[error("Extraction failed: {0}")]
@@ -449,54 +791,78 @@ pub enum InstallPluginError {
     Unknown(String),
 }
 
+fn check_can_install_plugin(game_path: &Path) -> Result<(), InstallPluginError> {
+    if !game_path.join(GAME_EXE).exists() {
+        return Err(InstallPluginError::GamePathNotSet);
+    }
+    if is_game_running(game_path) {
+        return Err(InstallPluginError::GameRunning);
+    }
+    if !check_bepinex_installed(game_path) {
+        return Err(InstallPluginError::BepInExNotInstalled);
+    }
+    Ok(())
+}
+
+async fn install_plugin<R: Read + Seek + Send + 'static>(
+    app_handle: &tauri::AppHandle,
+    game_path: &Path,
+    name: &'static str,
+    marker: &'static str,
+    is_plugin_archive: fn(&mut ZipArchive<R>) -> bool,
+    archive: Result<ZipArchive<R>, ZipError>,
+) -> Result<(), InstallPluginError> {
+    let app_handle = app_handle.clone();
+    let game_path = game_path.to_path_buf();
+
+    tokio::task::spawn_blocking(move || {
+        let mut archive = archive
+            .map_err(|_| InstallPluginError::InvalidPluginArchive("Failed to open zip".into()))?;
+
+        for entry in archive.file_names() {
+            let entry = entry.map_err(|e| InstallPluginError::InvalidPluginArchive(e.to_string()))?;
+            let entry = entry.replace('\\', "/").to_ascii_lowercase();
+            let path = Path::new(entry.trim_start_matches("./"));
+            if path == Path::new("winhttp.dll") || path.starts_with("bepinex/core") {
+                return Err(InstallPluginError::InvalidPluginArchive(format!(
+                    "Select a standalone {} ZIP instead of the BepInEx bundle",
+                    name
+                )));
+            }
+        }
+        if !is_plugin_archive(&mut archive) {
+            return Err(InstallPluginError::InvalidPluginArchive(format!(
+                "Archive does not contain required {} files",
+                name
+            )));
+        }
+
+        install_files(&app_handle, &game_path, name, marker, &mut archive)
+            .map_err(InstallPluginError::ExtractionFailed)
+    })
+    .await
+    .map_err(|e| InstallPluginError::ExtractionFailed(e.to_string()))?
+}
+
 pub async fn install_browndustx_plugin_from_archive(
     app_handle: &tauri::AppHandle,
     game_path: &PathBuf,
     path: PathBuf,
 ) -> Result<(), InstallPluginError> {
-    if !check_bepinex_installed(&game_path) {
-        return Err(InstallPluginError::BepInExNotInstalled);
-    }
+    check_can_install_plugin(game_path)?;
 
-    if check_bdx_plugin_installed(&game_path) {
-        return Err(InstallPluginError::PluginAlreadyInstalled);
-    }
+    let file = fs::File::open(&path)
+        .map_err(|_| InstallPluginError::ArchiveNotFound(path.to_string_lossy().to_string()))?;
 
-    if !path.exists() || !path.is_file() {
-        return Err(InstallPluginError::ArchiveNotFound(
-            path.to_string_lossy().to_string(),
-        ));
-    }
-
-    let game_path_clone = game_path.clone();
-    let extracted_files = tokio::task::spawn_blocking(move || {
-        let file = fs::File::open(&path)
-            .map_err(|e| InstallPluginError::ArchiveNotFound(e.to_string()))?;
-        let mut archive = zip::ZipArchive::new(file)
-            .map_err(|_| InstallPluginError::InvalidPluginArchive("Failed to open zip".into()))?;
-        if !is_bdx_archive(&mut archive) {
-            return Err(InstallPluginError::InvalidPluginArchive(
-                "Archive does not contain required BrownDustX files".into(),
-            ));
-        }
-        extract_zip(&mut archive, game_path_clone)
-            .map_err(|e| InstallPluginError::ExtractionFailed(e.to_string()))
-    })
-    .await
-    .map_err(|e| InstallPluginError::ExtractionFailed(e.to_string()))??;
-
-    let version =
-        get_dll_version(&game_path.join("BepInEx/plugins/BrownDustX/lynesth.bd2.browndustx.dll"))
-            .unwrap_or_else(|| "unknown".into());
-
-    write_manifest(&app_handle, "BrownDustX", &version, extracted_files)
-        .map_err(|e| InstallPluginError::Unknown(e))
+    install_plugin(app_handle, game_path, "BrownDustX", BDX_DLL, is_bdx_archive, ZipArchive::new(file)).await
 }
 
 #[derive(Serialize, thiserror::Error, Debug)]
 pub enum UninstallPluginError {
     #[error("Game path is not set")]
     GamePathNotSet,
+    #[error("The game is running")]
+    GameRunning,
     #[error("BrownDustX is not installed")]
     PluginNotInstalled,
     #[error("Manifest not found")]
@@ -505,127 +871,77 @@ pub enum UninstallPluginError {
     Unknown(String),
 }
 
+fn read_plugin_entry(
+    app_handle: &tauri::AppHandle,
+    game_path: &Path,
+    name: &str,
+    plugin_dll: &str,
+    old_manifest: &str,
+) -> Result<Map<String, serde_json::Value>, UninstallPluginError> {
+    if !game_path.join(GAME_EXE).exists() {
+        return Err(UninstallPluginError::GamePathNotSet);
+    }
+
+    if is_game_running(game_path) {
+        return Err(UninstallPluginError::GameRunning);
+    }
+
+    if !game_path.join(plugin_dll).exists() {
+        return Err(UninstallPluginError::PluginNotInstalled);
+    }
+
+    migrate_old_manifest(app_handle, game_path, game_path.join(old_manifest), name)
+        .map_err(UninstallPluginError::Unknown)?;
+
+    let entry = read_entry(app_handle, game_path, name).map_err(UninstallPluginError::Unknown)?;
+
+    if manifest_list(&entry, "files").is_empty() {
+        return Err(UninstallPluginError::ManifestNotFound);
+    }
+
+    Ok(entry)
+}
+
 pub async fn uninstall_browndustx_plugin(
     app_handle: &tauri::AppHandle,
     game_path: &PathBuf,
 ) -> Result<(), UninstallPluginError> {
-    if !check_bdx_plugin_installed(&game_path) {
-        return Err(UninstallPluginError::PluginNotInstalled);
-    }
-
-    migrate_old_manifest(
-        &app_handle,
-        game_path.join("BepInEx/plugins/BrownDustX/.bd2mm_bdx_manifest.json"),
+    let entry = read_plugin_entry(
+        app_handle,
+        game_path,
         "BrownDustX",
-    )
-    .map_err(|e| UninstallPluginError::Unknown(e))?;
+        BDX_DLL,
+        "BepInEx/plugins/BrownDustX/.bd2mm_bdx_manifest.json",
+    )?;
 
-    let installed_files = read_manifest_files(&app_handle, "BrownDustX")
-        .map_err(|e| UninstallPluginError::Unknown(e))?;
-
-    if installed_files.is_empty() {
-        return Err(UninstallPluginError::ManifestNotFound);
-    }
-
-    let mut files_to_remove: Vec<String> = installed_files
-        .iter()
-        .map(|v| v.clone())
-        .filter(|f| {
-            let f = f.trim_end_matches('/');
-            f != "BepInEx"
-                && f != "BepInEx/plugins"
-                && !f.starts_with("BepInEx/plugins/BrownDustX/mods")
-        })
+    let files: Vec<String> = manifest_list(&entry, "files")
+        .into_iter()
+        .filter(|file| !matches!(file.trim_end_matches('/'), "BepInEx" | "BepInEx/plugins"))
         .collect();
 
-    files_to_remove.reverse();
-
-    for file_str in &files_to_remove {
-        let file_path = game_path.join(file_str);
-
-        if !file_path.exists() {
-            continue;
-        }
-
-        if file_path.is_file() {
-            fs::remove_file(&file_path).map_err(|e| {
-                UninstallPluginError::Unknown(format!("Failed to remove file {}: {}", file_str, e))
-            })?;
-        } else if file_path.is_dir() {
-            match fs::remove_dir(&file_path) {
-                Ok(_) => {}
-                Err(e) if e.raw_os_error() == Some(145) || e.raw_os_error() == Some(39) => {
-                    continue;
-                }
-                Err(e) => {
-                    return Err(UninstallPluginError::Unknown(format!(
-                        "Failed to remove directory {}: {}",
-                        file_str, e
-                    )))
-                }
-            }
-        }
-    }
-
-    clear_manifest(&app_handle, "BrownDustX").map_err(|e| UninstallPluginError::Unknown(e))?;
-
-    cleanup_empty_dirs(&game_path, &files_to_remove);
-
-    Ok(())
+    remove_component(app_handle, game_path, "BrownDustX", &files, &manifest_list(&entry, "backups"))
+        .map_err(UninstallPluginError::Unknown)
 }
 
-// config manager
 pub async fn install_configmanager_plugin_from_archive(
     app_handle: &tauri::AppHandle,
     game_path: &PathBuf,
     path: PathBuf,
 ) -> Result<(), InstallPluginError> {
-    if !check_bepinex_installed(&game_path) {
-        return Err(InstallPluginError::BepInExNotInstalled);
-    }
+    check_can_install_plugin(game_path)?;
 
-    if game_path
-        .join("BepInEx/plugins/ConfigurationManager/ConfigurationManager.dll")
-        .exists()
-    {
-        return Err(InstallPluginError::PluginAlreadyInstalled);
-    }
+    let file = fs::File::open(&path)
+        .map_err(|_| InstallPluginError::ArchiveNotFound(path.to_string_lossy().to_string()))?;
 
-    if !path.exists() || !path.is_file() {
-        return Err(InstallPluginError::ArchiveNotFound(
-            path.to_string_lossy().to_string(),
-        ));
-    }
-
-    let game_path_clone = game_path.clone();
-    let extracted_files = tokio::task::spawn_blocking(move || {
-        let file = fs::File::open(&path)
-            .map_err(|e| InstallPluginError::ArchiveNotFound(e.to_string()))?;
-        let mut archive = zip::ZipArchive::new(file)
-            .map_err(|_| InstallPluginError::InvalidPluginArchive("Failed to open zip".into()))?;
-        if !is_configmanager_archive(&mut archive) {
-            return Err(InstallPluginError::InvalidPluginArchive(
-                "Archive does not contain required ConfigurationManager files".into(),
-            ));
-        }
-        extract_zip(&mut archive, game_path_clone)
-            .map_err(|e| InstallPluginError::ExtractionFailed(e.to_string()))
-    })
-    .await
-    .map_err(|e| InstallPluginError::ExtractionFailed(e.to_string()))??;
-
-    let version = get_dll_version(
-        &game_path.join("BepInEx/plugins/ConfigurationManager/ConfigurationManager.dll"),
-    )
-    .unwrap_or_else(|| "unknown".into());
-
-    write_manifest(
-        &app_handle,
+    install_plugin(
+        app_handle,
+        game_path,
         "ConfigurationManager",
-        &version,
-        extracted_files,
+        CONFIGMANAGER_DLL,
+        is_configmanager_archive,
+        ZipArchive::new(file),
     )
-    .map_err(|e| InstallPluginError::Unknown(e))
+    .await
 }
 
 pub async fn install_configmanager_plugin_from_url(
@@ -633,128 +949,74 @@ pub async fn install_configmanager_plugin_from_url(
     game_path: &PathBuf,
     url: String,
 ) -> Result<(), InstallPluginError> {
-    if !check_bepinex_installed(&game_path) {
-        return Err(InstallPluginError::BepInExNotInstalled);
-    }
+    check_can_install_plugin(game_path)?;
 
-    if game_path
-        .join("BepInEx/plugins/ConfigurationManager/ConfigurationManager.dll")
-        .exists()
-    {
-        return Err(InstallPluginError::PluginAlreadyInstalled);
-    }
-
-    let response = reqwest::get(&url)
+    let bytes = download_archive(&url)
         .await
-        .map_err(|e| InstallPluginError::DownloadFailed(e.to_string()))?;
+        .map_err(InstallPluginError::DownloadFailed)?;
 
-    if !response.status().is_success() {
-        return Err(InstallPluginError::DownloadFailed(format!(
-            "HTTP {}",
-            response.status()
-        )));
-    }
-
-    let bytes = response
-        .bytes()
-        .await
-        .map_err(|e| InstallPluginError::DownloadFailed(e.to_string()))?
-        .to_vec();
-
-    let game_path_clone = game_path.clone();
-    let extracted_files = tokio::task::spawn_blocking(move || {
-        let cursor = std::io::Cursor::new(bytes);
-        let mut archive = zip::ZipArchive::new(cursor)
-            .map_err(|_| InstallPluginError::InvalidPluginArchive("Failed to open zip".into()))?;
-        if !is_configmanager_archive(&mut archive) {
-            return Err(InstallPluginError::InvalidPluginArchive(
-                "Archive does not contain required ConfigurationManager files".into(),
-            ));
-        }
-        extract_zip(&mut archive, game_path_clone)
-            .map_err(|e| InstallPluginError::ExtractionFailed(e.to_string()))
-    })
-    .await
-    .map_err(|e| InstallPluginError::ExtractionFailed(e.to_string()))??;
-
-    let version = get_dll_version(
-        &game_path.join("BepInEx/plugins/ConfigurationManager/ConfigurationManager.dll"),
-    )
-    .unwrap_or_else(|| "unknown".into());
-
-    write_manifest(
-        &app_handle,
+    install_plugin(
+        app_handle,
+        game_path,
         "ConfigurationManager",
-        &version,
-        extracted_files,
+        CONFIGMANAGER_DLL,
+        is_configmanager_archive,
+        ZipArchive::new(std::io::Cursor::new(bytes)),
     )
-    .map_err(|e| InstallPluginError::Unknown(e))
+    .await
 }
 
 pub async fn uninstall_configmanager_plugin(
     app_handle: &tauri::AppHandle,
     game_path: &PathBuf,
 ) -> Result<(), UninstallPluginError> {
-    if !game_path
-        .join("BepInEx/plugins/ConfigurationManager/ConfigurationManager.dll")
-        .exists()
-    {
-        return Err(UninstallPluginError::PluginNotInstalled);
-    }
-
-    migrate_old_manifest(
-        &app_handle,
-        game_path.join("BepInEx/plugins/ConfigurationManager/.bd2mm_configmanager_manifest.json"),
+    let entry = read_plugin_entry(
+        app_handle,
+        game_path,
         "ConfigurationManager",
-    )
-    .map_err(|e| UninstallPluginError::Unknown(e))?;
+        CONFIGMANAGER_DLL,
+        "BepInEx/plugins/ConfigurationManager/.bd2mm_configmanager_manifest.json",
+    )?;
 
-    let installed_files = read_manifest_files(&app_handle, "ConfigurationManager")
-        .map_err(|e| UninstallPluginError::Unknown(e))?;
-
-    if installed_files.is_empty() {
-        return Err(UninstallPluginError::ManifestNotFound);
-    }
-
-    let mut files_to_remove: Vec<String> = installed_files
-        .iter()
-        .map(|v| v.clone())
-        .filter(|f| {
-            let f = f.trim_end_matches('/');
-            f != "BepInEx" && f != "BepInEx/plugins"
+    let files: Vec<String> = manifest_list(&entry, "files")
+        .into_iter()
+        .filter(|file| {
+            let file = file.trim_end_matches('/');
+            file != "BepInEx" && file != "BepInEx/plugins"
         })
         .collect();
 
-    files_to_remove.reverse();
+    remove_component(
+        app_handle,
+        game_path,
+        "ConfigurationManager",
+        &files,
+        &manifest_list(&entry, "backups"),
+    )
+    .map_err(UninstallPluginError::Unknown)
+}
 
-    for file_str in &files_to_remove {
-        let file_path = game_path.join(file_str);
+#[cfg(test)]
+mod tests {
+    use super::*;
 
-        if !file_path.exists() {
-            continue;
-        }
+    #[test]
+    fn bundled_files_and_backups_belong_to_the_plugin_after_an_independent_update() {
+        let dir = tempfile::tempdir().unwrap();
+        let resource = "BepInEx/plugins/ConfigurationManager/resource.txt";
+        let mut game = serde_json::json!({
+            "BepInEx": {
+                "files": [BEPINEX_DLL, CONFIGMANAGER_DLL.replace('/', "\\"), resource],
+                "backups": ["winhttp.dll", resource]
+            },
+            "ConfigurationManager": { "version": "2.0", "files": [CONFIGMANAGER_DLL] }
+        });
+        split_bundled_configmanager(game.as_object_mut().unwrap(), dir.path()).unwrap();
 
-        if file_path.is_file() {
-            fs::remove_file(&file_path).map_err(|e| {
-                UninstallPluginError::Unknown(format!("Failed to remove file {}: {}", file_str, e))
-            })?;
-        } else if file_path.is_dir() {
-            match fs::remove_dir(&file_path) {
-                Ok(_) => {}
-                Err(e) if e.raw_os_error() == Some(145) || e.raw_os_error() == Some(39) => {
-                    continue;
-                }
-                Err(e) => {
-                    return Err(UninstallPluginError::Unknown(format!(
-                        "Failed to remove directory {}: {}",
-                        file_str, e
-                    )))
-                }
-            }
-        }
+        assert_eq!(game["BepInEx"]["files"], serde_json::json!([BEPINEX_DLL]));
+        assert_eq!(game["BepInEx"]["backups"], serde_json::json!(["winhttp.dll"]));
+        assert_eq!(game["ConfigurationManager"], serde_json::json!({
+            "version": "2.0", "files": [CONFIGMANAGER_DLL, resource], "backups": [resource]
+        }));
     }
-
-    clear_manifest(&app_handle, "ConfigurationManager")
-        .map_err(|e| UninstallPluginError::Unknown(e))?;
-    Ok(())
 }

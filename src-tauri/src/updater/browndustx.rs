@@ -11,12 +11,10 @@ use crate::{
     errors::AppError,
     game::{game::{get_browndustx_version, get_game_version}, installer},
     supporter::status::SupporterState,
-    utils::commands::get_machine_id,
+    utils::{commands::get_machine_id, misc::compare_versions},
 };
 
 const LATEST_URL: &str = "https://bd2mm.seladonia.cyou/v2/browndustx/latest";
-
-static BROWNDUSTX_INSTALL: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -93,8 +91,10 @@ pub async fn check_for_update(
         .map_err(|error| unknown(format!("BrownDustX check failed: {error}")))?;
 
     let installed_version = get_browndustx_version(app_handle, game_path).and_then(|result| result.version);
-    if installed_version.as_deref() == Some(build.version.as_str()) {
-        return Ok(None);
+    if let Some(installed_version) = installed_version {
+        if compare_versions(&build.version, &installed_version) != std::cmp::Ordering::Greater {
+            return Ok(None);
+        }
     }
 
     Ok(Some(build))
@@ -150,30 +150,38 @@ pub async fn install_update(
     app_handle: &AppHandle,
     supporter_state: &SupporterState,
     game_path: &PathBuf,
+    version: &str,
     on_event: Channel<BrownDustXDownloadEvent>,
 ) -> Result<Option<String>, AppError> {
-    let _install = BROWNDUSTX_INSTALL.lock().await;
+    let _install = installer::INSTALL_LOCK.lock().await;
+
+    if installer::is_game_running(game_path) {
+        return Err(unknown("close the game before installing BrownDustX"));
+    }
 
     let Some(build) = check_for_update(app_handle, supporter_state, game_path).await? else {
         return Ok(None);
     };
 
-    let zip_path = std::env::temp_dir().join(format!("BrownDustX-{}.zip", build.version));
-    let downloaded = download_zip(app_handle, supporter_state, &build, &zip_path, &on_event).await;
-    if let Err(error) = downloaded {
-        let _ = tokio::fs::remove_file(&zip_path).await;
-        return Err(error);
+    if build.version != version {
+        return Err(unknown(format!("BrownDustX v{} is available now, check for updates again", build.version)));
     }
 
-    if get_browndustx_version(app_handle, game_path).is_some_and(|result| result.version.is_some()) {
-        installer::uninstall_browndustx_plugin(app_handle, game_path)
+    let download_dir = tempfile::Builder::new()
+        .prefix("bd2mm-browndustx-")
+        .tempdir()
+        .map_err(|error| unknown(format!("could not create a temporary folder: {error}")))?;
+    let zip_path = download_dir.path().join("BrownDustX.zip");
+
+    let mut result = download_zip(app_handle, supporter_state, &build, &zip_path, &on_event).await;
+    if result.is_ok() {
+        result = installer::install_browndustx_plugin_from_archive(app_handle, game_path, zip_path.clone())
             .await
-            .map_err(|error| unknown(format!("could not remove the old BrownDustX: {error}")))?;
+            .map_err(|error| unknown(format!("could not install BrownDustX: {error}")));
     }
 
-    let installed = installer::install_browndustx_plugin_from_archive(app_handle, game_path, zip_path.clone()).await;
-    let _ = tokio::fs::remove_file(&zip_path).await;
-    installed.map_err(|error| unknown(format!("could not install BrownDustX: {error}")))?;
+    drop(download_dir);
+    result?;
 
     info!("BrownDustX {} installed", build.version);
     Ok(Some(build.version))

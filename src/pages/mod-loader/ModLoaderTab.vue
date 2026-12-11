@@ -37,7 +37,10 @@ const configurationManagerState = ref<PluginState>(defaultState())
 const isBepInExDialogOpen = ref(false)
 const isConfigManagerDialogOpen = ref(false)
 
+const isInstalling = ref(false)
+
 const gameDirectorySet = computed(() => !!settingsStore.settings.gameDirectory)
+const isBusy = computed(() => isInstalling.value || gameStore.isInstallingBrowndustx)
 const bepInExInstalled = computed(() => bepInExState.value.status === Status.Installed)
 
 function pushLog(level: LogMessage['level'], scope: LogMessage['scope'], message: string) {
@@ -47,8 +50,9 @@ function pushLog(level: LogMessage['level'], scope: LogMessage['scope'], message
 function mapInstallError(error: unknown): string {
     if (typeof error === 'string') {
         if (error === 'GamePathNotSet') return t('modLoaderTab.errors.gamePathNotSet')
+        if (error === 'GameRunning') return t('modLoaderTab.errors.gameRunning')
         if (error === 'BepInExNotInstalled') return t('modLoaderTab.errors.bepinexNotInstalled')
-        if (error === 'BepInExAlreadyInstalled' || error === 'PluginAlreadyInstalled') return t('modLoaderTab.errors.alreadyInstalled')
+        if (error === 'BepInExAlreadyInstalled') return t('modLoaderTab.errors.alreadyInstalled')
     }
 
     if (typeof error === 'object' && error !== null) {
@@ -119,6 +123,7 @@ async function installFromArchive(command: string, scope: LogMessage['scope'], p
 }
 
 async function installFromUrl(command: string, scope: LogMessage['scope'], url: string) {
+    isInstalling.value = true
     try {
         pushLog('info', scope, t('modLoaderTab.logs.installingFromUrl', { scope, url }))
         await invoke(command, {url})
@@ -127,6 +132,8 @@ async function installFromUrl(command: string, scope: LogMessage['scope'], url: 
     } catch (error) {
         loggingStore.logError(`Error installing ${scope} from URL:`, JSON.stringify(error))
         pushLog('error', scope, t('modLoaderTab.logs.installError', { scope, error: mapInstallError(error) }))
+    } finally {
+        isInstalling.value = false
     }
 }
 
@@ -134,10 +141,12 @@ async function promptForArchive(title: string, command: string, scope: LogMessag
     const selected = await open({
         title,
         multiple: false,
-        filters: [{ name: t('modLoaderTab.fileDialog.archiveFilter'), extensions: ['zip', 'rar', '7z'] }]
+        filters: [{ name: t('modLoaderTab.fileDialog.archiveFilter'), extensions: ['zip'] }]
     })
     if (selected && typeof selected === 'string') {
+        isInstalling.value = true
         await installFromArchive(command, scope, selected)
+        isInstalling.value = false
     }
 }
 
@@ -149,6 +158,7 @@ async function uninstallComponent(command: string, confirmKey: string, scope: Lo
         rejectButton: { label: t('common.actions.cancel') },
     })
     if (result.confirmed) {
+        isInstalling.value = true
         try {
             pushLog('info', scope, t('modLoaderTab.logs.uninstalling', { scope }))
             await invoke(command)
@@ -157,6 +167,8 @@ async function uninstallComponent(command: string, confirmKey: string, scope: Lo
         } catch (error) {
             loggingStore.logError(`Error uninstalling ${scope}:`, JSON.stringify(error))
             pushLog('error', scope, t('modLoaderTab.logs.uninstallError', { scope, error: mapInstallError(error) }))
+        } finally {
+            isInstalling.value = false
         }
     }
 }
@@ -166,26 +178,28 @@ const unlistenDragDrop = ref<(() => void) | null>(null)
 async function setupDragAndDrop() {
     unlistenDragDrop.value = await listen<{ paths: string[]; position: { x: number; y: number } }>("tauri://drag-drop", async (event) => {
         if (isOverPreviewPanel(event.payload?.position)) return
+        if (isBusy.value) return
 
+        isInstalling.value = true
         for (const path of event.payload?.paths as string[]) {
-            const lower = path.toLowerCase()
-            if (!lower.endsWith('.zip') && !lower.endsWith('.rar') && !lower.endsWith('.7z')) {
+            if (!path.toLowerCase().endsWith('.zip')) {
                 pushLog('warn', 'All', t('modLoaderTab.logs.unsupportedFile', { path }))
                 continue
             }
 
             let archiveType: 'BEPINEX' | 'BROWNDUSTX' | 'CONFIGMANAGER' | null = null
-
-            if (lower.includes('browndustx') || lower.includes('bdx')) archiveType = 'BROWNDUSTX'
-            else if (lower.includes('configurationmanager') || lower.includes('configmanager')) archiveType = 'CONFIGMANAGER'
-            else if (lower.includes('bepinex')) archiveType = 'BEPINEX'
-            else archiveType = await invoke<typeof archiveType>('determine_archive_type', { path })
+            try {
+                archiveType = await invoke<typeof archiveType>('determine_archive_type', { path })
+            } catch (error) {
+                loggingStore.logError(`Error reading archive ${path}:`, error)
+            }
 
             if (archiveType === 'BEPINEX') await installFromArchive('install_bepinex', 'BepInEx', path)
             else if (archiveType === 'BROWNDUSTX') await installFromArchive('install_browndustx', 'BrownDustX', path)
             else if (archiveType === 'CONFIGMANAGER') await installFromArchive('install_configmanager', 'Configuration Manager', path)
             else pushLog('warn', 'All', t('modLoaderTab.logs.unknownArchiveType', { path }))
         }
+        isInstalling.value = false
     })
 }
 
@@ -264,7 +278,7 @@ const CONFIGMANAGER_ASSETS_FILTER_REGEX = /BepInEx/i
                 </div>
             </div>
 
-            <div>
+            <div class="@container">
                 <h3 class="text-text-secondary uppercase text-xs font-semibold tracking-wider mb-1">
                     {{ $t('modLoaderTab.labels.frameworkAndPlugins') }}
                 </h3>
@@ -279,27 +293,29 @@ const CONFIGMANAGER_ASSETS_FILTER_REGEX = /BepInEx/i
                     </p>
                 </section>
 
-                <div class="flex flex-col">
+                <div class="grid grid-cols-[minmax(0,1fr)_auto] gap-x-2 @[44rem]:grid-cols-[minmax(0,1fr)_auto_minmax(5rem,7.5rem)_auto] @[44rem]:gap-x-4">
                     <ComponentRow label="BepInEx" :description="$t('modLoaderTab.descriptions.bepinex')"
-                        :state="bepInExState" :disabled="!gameDirectorySet" :show-github="true" 
+                        :state="bepInExState" :disabled="!gameDirectorySet || isBusy" :show-github="true"
                         @install-from-github="isBepInExDialogOpen = true"
                         @install="promptForArchive($t('modLoaderTab.fileDialog.bepinexTitle'), 'install_bepinex', 'BepInEx')"
                         @remove="uninstallComponent('uninstall_bepinex', 'removeBepInEx', 'BepInEx')" />
                     <ComponentRow label="BrownDustX" :description="$t('modLoaderTab.descriptions.browndustx')"
-                        :state="brownDustXState" :disabled="!gameDirectorySet" :requires-bep-in-ex="true"
+                        :state="brownDustXState" :disabled="!gameDirectorySet || isBusy" :requires-bep-in-ex="true"
                         :bep-in-ex-installed="bepInExInstalled"
                         :update-version="gameStore.browndustxUpdateVersion"
                         :installing-update="gameStore.isInstallingBrowndustx"
                         :can-check-update="supporterStore.isSupporter"
                         :checking-update="gameStore.isCheckingBrowndustx"
+                        can-update-from-file
                         @check-update="gameStore.checkBrowndustxUpdate()"
                         @install-update="installBrowndustxUpdate"
                         @install="promptForArchive($t('modLoaderTab.fileDialog.browndustxTitle'), 'install_browndustx', 'BrownDustX')"
                         @remove="uninstallComponent('uninstall_browndustx', 'removeBrownDustX', 'BrownDustX')" />
                     <ComponentRow label="Configuration Manager"
                         :description="$t('modLoaderTab.descriptions.configurationManager')"
-                        :state="configurationManagerState" :disabled="!gameDirectorySet" :show-github="true"
+                        :state="configurationManagerState" :disabled="!gameDirectorySet || isBusy" :show-github="true"
                         :requires-bep-in-ex="true" :bep-in-ex-installed="bepInExInstalled"
+                        can-update-from-file
                         @install-from-github="isConfigManagerDialogOpen = true"
                         @install="promptForArchive($t('modLoaderTab.fileDialog.configManagerTitle'), 'install_configmanager', 'Configuration Manager')"
                         @remove="uninstallComponent('uninstall_configmanager', 'removeConfigManager', 'Configuration Manager')" />

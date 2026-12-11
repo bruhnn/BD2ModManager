@@ -1036,6 +1036,7 @@
         "actions": {
             "installFromGithub": "從 GitHub 安裝",
             "selectFile": "選取檔案",
+            "updateFromFile": "從檔案更新",
             "installVersion": "安裝 v{version}",
             "checkForUpdate": "檢查更新",
             "remove": "移除"
@@ -1097,6 +1098,7 @@
         },
         "errors": {
             "gamePathNotSet": "尚未設定遊戲路徑。",
+            "gameRunning": "請先關閉遊戲。遊戲執行時無法變更檔案。",
             "bepinexNotInstalled": "尚未安裝 BepInEx，請先安裝 BepInEx。",
             "invalidArchive": "無效的壓縮檔。",
             "alreadyInstalled": "已安裝。",

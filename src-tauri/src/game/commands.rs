@@ -342,6 +342,8 @@ pub async fn install_bepinex(
             .ok_or_else(|| installer::InstallBepInExError::GamePathNotSet)?
     };
 
+    let _install = installer::INSTALL_LOCK.lock().await;
+
     let result = match (path, url) {
         (Some(path), None) => installer::install_bepinex_from_archive(&app_handle, game_path.clone(), path).await,
         (None, Some(url)) => installer::install_bepinex_from_url(&app_handle, game_path.clone(), url).await,
@@ -372,6 +374,8 @@ pub async fn uninstall_bepinex(state: tauri::State<'_, AppState>, app_handle: ta
             .ok_or_else(|| installer::UninstallBepInExError::GamePathNotSet)?
     };
 
+    let _install = installer::INSTALL_LOCK.lock().await;
+
     installer::uninstall_bepinex(&app_handle, &game_path).await
 }
 
@@ -390,6 +394,8 @@ pub async fn install_browndustx(
             .ok_or_else(|| installer::InstallPluginError::GamePathNotSet)?
     };
 
+    let _install = installer::INSTALL_LOCK.lock().await;
+
     installer::install_browndustx_plugin_from_archive(&app_handle, &game_path, path).await
 }
 
@@ -406,6 +412,8 @@ pub async fn uninstall_browndustx(
             .map(PathBuf::from)
             .ok_or_else(|| installer::UninstallPluginError::GamePathNotSet)?
     };
+
+    let _install = installer::INSTALL_LOCK.lock().await;
 
     installer::uninstall_browndustx_plugin(&app_handle, &game_path).await
 }
@@ -425,6 +433,8 @@ pub async fn install_configmanager(
             .map(PathBuf::from)
             .ok_or_else(|| installer::InstallPluginError::GamePathNotSet)?
     };
+
+    let _install = installer::INSTALL_LOCK.lock().await;
 
     match (path, url) {
         (Some(path), None) => installer::install_configmanager_plugin_from_archive(&app_handle, &game_path, path).await,
@@ -446,6 +456,8 @@ pub async fn uninstall_configmanager(
             .map(PathBuf::from)
             .ok_or_else(|| installer::UninstallPluginError::GamePathNotSet)?
     };
+
+    let _install = installer::INSTALL_LOCK.lock().await;
 
     installer::uninstall_configmanager_plugin(&app_handle, &game_path).await
 }

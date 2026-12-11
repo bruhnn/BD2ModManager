@@ -1036,6 +1036,7 @@
         "actions": {
             "installFromGithub": "从 GitHub 安装",
             "selectFile": "选择文件",
+            "updateFromFile": "从文件更新",
             "installVersion": "安装 v{version}",
             "checkForUpdate": "检查更新",
             "remove": "移除"
@@ -1097,6 +1098,7 @@
         },
         "errors": {
             "gamePathNotSet": "尚未设置游戏路径。",
+            "gameRunning": "请先关闭游戏。游戏运行时无法更改文件。",
             "bepinexNotInstalled": "尚未安装 BepInEx，请先安装 BepInEx。",
             "invalidArchive": "无效的压缩包文件。",
             "alreadyInstalled": "已安装。",

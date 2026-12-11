@@ -193,10 +193,11 @@ pub async fn install_browndustx_update(
     app_handle: AppHandle,
     state: tauri::State<'_, AppState>,
     supporter_state: tauri::State<'_, SupporterState>,
+    version: String,
     on_event: Channel<BrownDustXDownloadEvent>,
 ) -> Result<Option<String>, AppError> {
     let game_path = get_game_path(&state)?;
-    updater::browndustx::install_update(&app_handle, &supporter_state, &game_path, on_event).await
+    updater::browndustx::install_update(&app_handle, &supporter_state, &game_path, &version, on_event).await
 }
 
 

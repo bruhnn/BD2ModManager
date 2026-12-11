@@ -21,6 +21,7 @@ const props = defineProps<{
     installingUpdate?: boolean
     canCheckUpdate?: boolean
     checkingUpdate?: boolean
+    canUpdateFromFile?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -57,29 +58,27 @@ const cantRemoveReason = computed(() =>
         ? t(`modLoaderTab.canRemoveReasons.${props.state.canRemove.reason}`, { name: props.label })
         : null
 )
-// [TODO] make it more generic, so we can add other actions in the future, like "update" or "reinstall"
-// like: <ComponentRow :actions="[{ label: 'Install', icon: Upload, onClick: () => emit('install') }, { label: 'Remove', icon: Trash2, onClick: () => emit('remove') }]"/>
 </script>
 
 <template>
     <div
-        class="grid grid-cols-[minmax(0,1fr)_auto] lg:grid-cols-[minmax(0,2fr)_100px_120px_280px] gap-2 lg:gap-4 items-center py-2.5 border-t border-border-default">
+        class="col-span-full grid grid-cols-subgrid items-center py-2.5 border-t border-border-default">
         <div class="min-w-0">
             <div class="flex items-center gap-1.5">
                 <TriangleAlert v-if="state.status === Status.BepInExMissing" class="w-4 h-4 text-warning" />
                 <span class="text-sm text-text-primary">{{ label }}</span>
-                <span v-if="state.version" class="inline lg:hidden text-sm text-text-secondary">
+                <span v-if="state.version" class="inline @[44rem]:hidden text-sm text-text-secondary">
                     v{{ state.version }}
                 </span>
             </div>
             <p class="text-xs text-text-secondary truncate" :title="description">{{ description }}</p>
         </div>
 
-        <span class="hidden lg:inline text-sm" :class="state.version ? 'text-text-primary' : 'text-text-secondary'">
+        <span class="hidden @[44rem]:inline text-sm" :class="state.version ? 'text-text-primary' : 'text-text-secondary'">
             {{ state.version ?? '-' }}
         </span>
 
-        <div class="hidden lg:flex items-center gap-1">
+        <div class="hidden @[44rem]:flex items-center gap-1">
             <span class="text-xs" :class="{
                 'text-success': isInstalled(state.status),
                 'text-warning': state.status === Status.BepInExMissing || state.status === Status.InstalledButOutdated,
@@ -87,32 +86,34 @@ const cantRemoveReason = computed(() =>
             }">{{ getStatusMessage(state.status) }}</span>
         </div>
 
-        <div class="flex flex-wrap gap-1 justify-end items-center">
+        <div class="flex items-center justify-end gap-1 whitespace-nowrap">
             <template v-if="label == 'BrownDustX'">
-                <Button variant="text" label="Discord" :icon="DiscordIcon" label-class="hidden lg:inline" @click="openUrl('https://discord.gg/B3Aqz6tDG2')"></Button>
+                <Button variant="text" label="Discord" title="Discord" :icon="DiscordIcon" label-class="hidden @[60rem]:inline" @click="openUrl('https://discord.gg/B3Aqz6tDG2')"></Button>
             </template>
-            <Button v-if="canCheckUpdate && !updateVersion" variant="text" :label="$t('modLoaderTab.actions.checkForUpdate')"
-                :icon="RefreshCw" :icon-class="{ 'animate-spin': checkingUpdate }" label-class="hidden lg:inline"
+            <Button v-if="canCheckUpdate && !updateVersion" variant="text" :label="$t('modLoaderTab.actions.checkForUpdate')" :title="$t('modLoaderTab.actions.checkForUpdate')"
+                :icon="RefreshCw" :icon-class="{ 'animate-spin': checkingUpdate }" label-class="hidden @[60rem]:inline"
                 :disabled="disabled || checkingUpdate" @click="emit('checkUpdate')" />
             <Button v-if="updateVersion" variant="text"
-                :label="$t('modLoaderTab.actions.installVersion', { version: updateVersion })" :icon="Download"
-                label-class="hidden lg:inline" :disabled="disabled || installingUpdate" @click="emit('installUpdate')" />
+                :label="$t('modLoaderTab.actions.installVersion', { version: updateVersion })" :title="$t('modLoaderTab.actions.installVersion', { version: updateVersion })" :icon="Download"
+                label-class="hidden @[34rem]:inline" :disabled="disabled || installingUpdate" @click="emit('installUpdate')" />
             <template v-if="canInstall">
-                <Button v-if="showGithub" variant="text" :label="$t('modLoaderTab.actions.installFromGithub')"
-                    :icon="GithubIcon" label-class="hidden lg:inline" :disabled="disabled"
+                <Button v-if="showGithub" variant="text" :label="$t('modLoaderTab.actions.installFromGithub')" :title="$t('modLoaderTab.actions.installFromGithub')"
+                    :icon="GithubIcon" label-class="hidden @[34rem]:inline" :disabled="disabled"
                     @click="emit('installFromGithub')" />
-                <Button variant="text" :label="$t('modLoaderTab.actions.selectFile')" :icon="Upload"
-                    label-class="hidden lg:inline" :disabled="disabled" @click="emit('install')" />
+                <Button variant="text" :label="$t('modLoaderTab.actions.selectFile')" :title="$t('modLoaderTab.actions.selectFile')" :icon="Upload"
+                    :label-class="showGithub ? 'hidden @[60rem]:inline' : 'hidden @[34rem]:inline'" :disabled="disabled" @click="emit('install')" />
             </template>
 
             <template v-else-if="isInstalled(state.status)">
-                <Tooltip v-if="cantRemoveReason" class="hidden lg:inline-flex" :text="cantRemoveReason">
-                    <Button variant="text" :label="$t('modLoaderTab.actions.remove')" :icon="Trash2"
-                        label-class="hidden lg:inline" :disabled="disabled || state.canRemove?.type === 'No'"
+                <Button v-if="canUpdateFromFile" variant="text" :label="$t('modLoaderTab.actions.updateFromFile')" :title="$t('modLoaderTab.actions.updateFromFile')"
+                    :icon="Upload" :label-class="updateVersion ? 'hidden @[60rem]:inline' : 'hidden @[34rem]:inline'" :disabled="disabled" @click="emit('install')" />
+                <Tooltip v-if="cantRemoveReason" :text="cantRemoveReason">
+                    <Button variant="text" :label="$t('modLoaderTab.actions.remove')" :title="$t('modLoaderTab.actions.remove')" :icon="Trash2"
+                        label-class="hidden @[60rem]:inline" :disabled="disabled || state.canRemove?.type === 'No'"
                         @click="emit('remove')" />
                 </Tooltip>
-                <Button v-else variant="text" :label="$t('modLoaderTab.actions.remove')" :icon="Trash2"
-                    label-class="hidden lg:inline" :disabled="disabled" @click="emit('remove')" />
+                <Button v-else variant="text" :label="$t('modLoaderTab.actions.remove')" :title="$t('modLoaderTab.actions.remove')" :icon="Trash2"
+                    label-class="hidden @[60rem]:inline" :disabled="disabled" @click="emit('remove')" />
             </template>
         </div>
     </div>

@@ -1036,6 +1036,7 @@
         "actions": {
             "installFromGithub": "Instalar do GitHub",
             "selectFile": "Selecionar Arquivo",
+            "updateFromFile": "Atualizar por arquivo",
             "installVersion": "Instalar v{version}",
             "checkForUpdate": "Verificar atualização",
             "remove": "Remover"
@@ -1097,6 +1098,7 @@
         },
         "errors": {
             "gamePathNotSet": "O caminho do jogo não está definido.",
+            "gameRunning": "Feche o jogo primeiro. Os arquivos não podem ser alterados enquanto ele está aberto.",
             "bepinexNotInstalled": "O BepInEx não está instalado. Instale o BepInEx primeiro.",
             "invalidArchive": "Arquivo compactado inválido.",
             "alreadyInstalled": "Já instalado.",

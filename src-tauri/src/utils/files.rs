@@ -277,13 +277,14 @@ pub fn ensure_dir_exists(path: &PathBuf) -> Result<(), std::io::Error> {
     Ok(())
 }
 
-pub fn cleanup_empty_dirs(game_path: &PathBuf, file_list: &[String]) {
+pub fn cleanup_empty_dirs(game_path: &Path, file_list: &[String]) {
+    let Ok(root) = game_path.canonicalize() else { return };
     let mut dirs: Vec<PathBuf> = Vec::new();
     for f in file_list {
         let full = game_path.join(f);
         let mut current = full.parent().map(|p| p.to_path_buf());
         while let Some(dir) = current {
-            if !dir.starts_with(game_path) || dir == *game_path {
+            if !dir.starts_with(game_path) || dir == game_path {
                 break;
             }
             dirs.push(dir.clone());
@@ -295,7 +296,7 @@ pub fn cleanup_empty_dirs(game_path: &PathBuf, file_list: &[String]) {
     dirs.sort_by(|a, b| b.components().count().cmp(&a.components().count()));
 
     for dir in &dirs {
-        if dir.exists() && dir.is_dir() {
+        if dir.canonicalize().is_ok_and(|path| path != root && path.starts_with(&root)) && dir.is_dir() {
             let _ = fs::remove_dir(dir);
         }
     }

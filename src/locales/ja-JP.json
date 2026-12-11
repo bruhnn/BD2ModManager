@@ -1036,6 +1036,7 @@
         "actions": {
             "installFromGithub": "GitHubからインストール",
             "selectFile": "ファイルを選択",
+            "updateFromFile": "ファイルから更新",
             "installVersion": "v{version}をインストール",
             "checkForUpdate": "アップデートを確認",
             "remove": "削除"
@@ -1097,6 +1098,7 @@
         },
         "errors": {
             "gamePathNotSet": "ゲームパスが設定されていません。",
+            "gameRunning": "先にゲームを終了してください。ゲームの実行中はファイルを変更できません。",
             "bepinexNotInstalled": "BepInEx がインストールされていません。先に BepInEx をインストールしてください。",
             "invalidArchive": "無効なアーカイブファイルです。",
             "alreadyInstalled": "すでにインストールされています。",

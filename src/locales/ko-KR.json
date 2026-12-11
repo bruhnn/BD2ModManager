@@ -1036,6 +1036,7 @@
         "actions": {
             "installFromGithub": "GitHub에서 설치",
             "selectFile": "파일 선택",
+            "updateFromFile": "파일로 업데이트",
             "installVersion": "v{version} 설치",
             "checkForUpdate": "업데이트 확인",
             "remove": "제거"
@@ -1097,6 +1098,7 @@
         },
         "errors": {
             "gamePathNotSet": "게임 경로가 설정되지 않았습니다.",
+            "gameRunning": "먼저 게임을 종료하세요. 게임이 실행 중일 때는 파일을 변경할 수 없습니다.",
             "bepinexNotInstalled": "BepInEx가 설치되어 있지 않습니다. 먼저 BepInEx를 설치해 주세요.",
             "invalidArchive": "잘못된 압축 파일입니다.",
             "alreadyInstalled": "이미 설치되어 있습니다.",

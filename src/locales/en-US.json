@@ -1036,6 +1036,7 @@
         "actions": {
             "installFromGithub": "Install from GitHub",
             "selectFile": "Select File",
+            "updateFromFile": "Update from file",
             "installVersion": "Install v{version}",
             "checkForUpdate": "Check for update",
             "remove": "Remove"
@@ -1097,6 +1098,7 @@
         },
         "errors": {
             "gamePathNotSet": "Game path is not set.",
+            "gameRunning": "Close the game first. Files can't be changed while it is running.",
             "bepinexNotInstalled": "BepInEx is not installed. Please install BepInEx first.",
             "invalidArchive": "Invalid archive file.",
             "alreadyInstalled": "Already installed.",
