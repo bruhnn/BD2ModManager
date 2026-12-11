@@ -293,7 +293,49 @@ pub fn is_game_running(game_path: &Path) -> bool {
     )
 }
 
-#[cfg(not(windows))]
+#[cfg(target_os = "linux")]
+pub fn is_game_running(game_path: &Path) -> bool {
+    use std::{ffi::OsStr, os::unix::{ffi::OsStrExt, fs::MetadataExt}};
+
+    let Ok(exe) = fs::metadata(game_path.join(GAME_EXE)) else {
+        return false;
+    };
+    let inode = exe.ino().to_string();
+    let Ok(processes) = fs::read_dir("/proc") else {
+        return false;
+    };
+
+    processes.flatten().any(|process| {
+        let process = process.path();
+        let Ok(cmdline) = fs::read(process.join("cmdline")) else {
+            return false;
+        };
+        let program = cmdline.split(|&byte| byte == 0).next().unwrap_or_default();
+        let basename = program.rsplit(|&byte| matches!(byte, b'/' | b'\\')).next();
+        if !basename.is_some_and(|name| name.eq_ignore_ascii_case(GAME_EXE.as_bytes())) {
+            return false;
+        }
+
+        let Ok(maps) = fs::read(process.join("maps")) else {
+            return false;
+        };
+        let root = process.join("root");
+        maps.split(|&byte| byte == b'\n').any(|mapping| {
+            // btrfs can report different device IDs in maps and stat()
+            let mut fields = mapping.splitn(6, |&byte| byte == b' ').skip(4);
+            if fields.next() != Some(inode.as_bytes()) {
+                return false;
+            }
+            let Some(path) = fields.next().and_then(|path| path.trim_ascii_start().strip_prefix(b"/")) else {
+                return false;
+            };
+            fs::metadata(root.join(OsStr::from_bytes(path)))
+                .is_ok_and(|mapped| mapped.dev() == exe.dev() && mapped.ino() == exe.ino())
+        })
+    })
+}
+
+#[cfg(not(any(windows, target_os = "linux")))]
 pub fn is_game_running(_game_path: &Path) -> bool {
     false
 }

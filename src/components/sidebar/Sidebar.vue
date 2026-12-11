@@ -29,6 +29,11 @@ const modsStore = useModsStore()
 const gameStore = useGameStore()
 
 async function launchGame(vanilla: boolean = false) {
+    if (gameStore.isGameRunning) {
+        notificationStore.add({ type: 'warn', title: t('errors.AppError.GameRunning') })
+        return
+    }
+
     if (modsStore.isSyncNeeded && !vanilla) {
         const result = await confirm.confirm({
             title: t('sidebar.confirmations.unsyncedMods.title'),
@@ -43,7 +48,11 @@ async function launchGame(vanilla: boolean = false) {
             vanilla
         }).then(() => {
             notificationStore.add({ type: 'success', title: t('sidebar.notifications.launchGame.success.title'), duration: 3000 })
-        }).catch((error) => {
+        }).catch((error: unknown) => {
+            if (typeof error === 'object' && error !== null && 'type' in error && error.type === 'GameRunning') {
+                notificationStore.add({ type: 'warn', title: getErrorMessage(t, error) })
+                return
+            }
             loggingStore.logError('Failed to launch game', error)
             notificationStore.add({ type: 'error', title: t('sidebar.notifications.launchGame.error.title'), message: getErrorMessage(t, error) })
         })

@@ -243,6 +243,37 @@ export const useGameStore = defineStore("game", () => {
 
     watch(
         () => settingsStore.settings.gameDirectory,
+        (gameDirectory, _, onCleanup) => {
+            isGameRunning.value = false
+            if (!gameDirectory) return
+
+            let cancelled = false
+            let checking = false
+            async function checkGameRunning() {
+                if (checking) return
+                checking = true
+                try {
+                    const running = await invoke<boolean>('is_game_running')
+                    if (!cancelled) isGameRunning.value = running
+                } catch (error) {
+                    if (!cancelled) loggingStore.logError('Failed to check if the game is running:', error)
+                } finally {
+                    checking = false
+                }
+            }
+
+            void checkGameRunning()
+            const timer = window.setInterval(checkGameRunning, 3000)
+            onCleanup(() => {
+                cancelled = true
+                window.clearInterval(timer)
+            })
+        },
+        { immediate: true }
+    )
+
+    watch(
+        () => settingsStore.settings.gameDirectory,
         () => {
             // always refresh when game directory changes, even if it's null
             refresh()

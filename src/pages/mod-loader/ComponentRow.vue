@@ -14,6 +14,7 @@ const props = defineProps<{
     description: string
     state: PluginState,
     disabled?: boolean
+    gameRunning?: boolean
     showGithub?: boolean
     requiresBepInEx?: boolean
     bepInExInstalled?: boolean
@@ -95,25 +96,25 @@ const cantRemoveReason = computed(() =>
                 :disabled="disabled || checkingUpdate" @click="emit('checkUpdate')" />
             <Button v-if="updateVersion" variant="text"
                 :label="$t('modLoaderTab.actions.installVersion', { version: updateVersion })" :title="$t('modLoaderTab.actions.installVersion', { version: updateVersion })" :icon="Download"
-                label-class="hidden @[34rem]:inline" :disabled="disabled || installingUpdate" @click="emit('installUpdate')" />
+                label-class="hidden @[34rem]:inline" :disabled="disabled || gameRunning || installingUpdate" @click="emit('installUpdate')" />
             <template v-if="canInstall">
                 <Button v-if="showGithub" variant="text" :label="$t('modLoaderTab.actions.installFromGithub')" :title="$t('modLoaderTab.actions.installFromGithub')"
-                    :icon="GithubIcon" label-class="hidden @[34rem]:inline" :disabled="disabled"
+                    :icon="GithubIcon" label-class="hidden @[34rem]:inline" :disabled="disabled || gameRunning"
                     @click="emit('installFromGithub')" />
                 <Button variant="text" :label="$t('modLoaderTab.actions.selectFile')" :title="$t('modLoaderTab.actions.selectFile')" :icon="Upload"
-                    :label-class="showGithub ? 'hidden @[60rem]:inline' : 'hidden @[34rem]:inline'" :disabled="disabled" @click="emit('install')" />
+                    :label-class="showGithub ? 'hidden @[60rem]:inline' : 'hidden @[34rem]:inline'" :disabled="disabled || gameRunning" @click="emit('install')" />
             </template>
 
             <template v-else-if="isInstalled(state.status)">
                 <Button v-if="canUpdateFromFile" variant="text" :label="$t('modLoaderTab.actions.updateFromFile')" :title="$t('modLoaderTab.actions.updateFromFile')"
-                    :icon="Upload" :label-class="updateVersion ? 'hidden @[60rem]:inline' : 'hidden @[34rem]:inline'" :disabled="disabled" @click="emit('install')" />
+                    :icon="Upload" :label-class="updateVersion ? 'hidden @[60rem]:inline' : 'hidden @[34rem]:inline'" :disabled="disabled || gameRunning" @click="emit('install')" />
                 <Tooltip v-if="cantRemoveReason" :text="cantRemoveReason">
                     <Button variant="text" :label="$t('modLoaderTab.actions.remove')" :title="$t('modLoaderTab.actions.remove')" :icon="Trash2"
-                        label-class="hidden @[60rem]:inline" :disabled="disabled || state.canRemove?.type === 'No'"
+                        label-class="hidden @[60rem]:inline" :disabled="disabled || gameRunning || state.canRemove?.type === 'No'"
                         @click="emit('remove')" />
                 </Tooltip>
                 <Button v-else variant="text" :label="$t('modLoaderTab.actions.remove')" :title="$t('modLoaderTab.actions.remove')" :icon="Trash2"
-                    label-class="hidden @[60rem]:inline" :disabled="disabled" @click="emit('remove')" />
+                    label-class="hidden @[60rem]:inline" :disabled="disabled || gameRunning" @click="emit('remove')" />
             </template>
         </div>
     </div>

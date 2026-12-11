@@ -40,7 +40,8 @@ const isConfigManagerDialogOpen = ref(false)
 const isInstalling = ref(false)
 
 const gameDirectorySet = computed(() => !!settingsStore.settings.gameDirectory)
-const isBusy = computed(() => isInstalling.value || gameStore.isInstallingBrowndustx)
+const isPluginActionRunning = computed(() => isInstalling.value || gameStore.isInstallingBrowndustx)
+const pluginActionsDisabled = computed(() => !gameDirectorySet.value || isPluginActionRunning.value)
 const bepInExInstalled = computed(() => bepInExState.value.status === Status.Installed)
 
 function pushLog(level: LogMessage['level'], scope: LogMessage['scope'], message: string) {
@@ -178,7 +179,7 @@ const unlistenDragDrop = ref<(() => void) | null>(null)
 async function setupDragAndDrop() {
     unlistenDragDrop.value = await listen<{ paths: string[]; position: { x: number; y: number } }>("tauri://drag-drop", async (event) => {
         if (isOverPreviewPanel(event.payload?.position)) return
-        if (isBusy.value) return
+        if (pluginActionsDisabled.value || gameStore.isGameRunning) return
 
         isInstalling.value = true
         for (const path of event.payload?.paths as string[]) {
@@ -291,16 +292,19 @@ const CONFIGMANAGER_ASSETS_FILTER_REGEX = /BepInEx/i
                         <span>{{ $t("modLoaderTab.labels.gameDirectory") }}</span>
                         <span class="text-text-primary font-mono">{{ settingsStore.settings.gameDirectory }}</span>
                     </p>
+                    <p v-if="gameStore.isGameRunning" class="text-warning text-xs mt-1" role="status">
+                        {{ $t('modLoaderTab.errors.gameRunning') }}
+                    </p>
                 </section>
 
                 <div class="grid grid-cols-[minmax(0,1fr)_auto] gap-x-2 @[44rem]:grid-cols-[minmax(0,1fr)_auto_minmax(5rem,7.5rem)_auto] @[44rem]:gap-x-4">
                     <ComponentRow label="BepInEx" :description="$t('modLoaderTab.descriptions.bepinex')"
-                        :state="bepInExState" :disabled="!gameDirectorySet || isBusy" :show-github="true"
+                        :state="bepInExState" :disabled="pluginActionsDisabled" :game-running="gameStore.isGameRunning" :show-github="true"
                         @install-from-github="isBepInExDialogOpen = true"
                         @install="promptForArchive($t('modLoaderTab.fileDialog.bepinexTitle'), 'install_bepinex', 'BepInEx')"
                         @remove="uninstallComponent('uninstall_bepinex', 'removeBepInEx', 'BepInEx')" />
                     <ComponentRow label="BrownDustX" :description="$t('modLoaderTab.descriptions.browndustx')"
-                        :state="brownDustXState" :disabled="!gameDirectorySet || isBusy" :requires-bep-in-ex="true"
+                        :state="brownDustXState" :disabled="pluginActionsDisabled" :game-running="gameStore.isGameRunning" :requires-bep-in-ex="true"
                         :bep-in-ex-installed="bepInExInstalled"
                         :update-version="gameStore.browndustxUpdateVersion"
                         :installing-update="gameStore.isInstallingBrowndustx"
@@ -313,7 +317,7 @@ const CONFIGMANAGER_ASSETS_FILTER_REGEX = /BepInEx/i
                         @remove="uninstallComponent('uninstall_browndustx', 'removeBrownDustX', 'BrownDustX')" />
                     <ComponentRow label="Configuration Manager"
                         :description="$t('modLoaderTab.descriptions.configurationManager')"
-                        :state="configurationManagerState" :disabled="!gameDirectorySet || isBusy" :show-github="true"
+                        :state="configurationManagerState" :disabled="pluginActionsDisabled" :game-running="gameStore.isGameRunning" :show-github="true"
                         :requires-bep-in-ex="true" :bep-in-ex-installed="bepInExInstalled"
                         can-update-from-file
                         @install-from-github="isConfigManagerDialogOpen = true"
@@ -340,7 +344,7 @@ const CONFIGMANAGER_ASSETS_FILTER_REGEX = /BepInEx/i
                 </p>
             </div>
 
-            <div v-if="gameDirectorySet"
+            <div v-if="gameDirectorySet && !gameStore.isGameRunning"
                 class="p-4 rounded border-2 border-dashed border-border-default text-center text-sm text-text-secondary">
                 {{ $t("modLoaderTab.messages.dragAndDrop") }}
             </div>

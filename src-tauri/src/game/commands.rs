@@ -1,6 +1,9 @@
-use std::{fs, path::PathBuf};
-#[cfg(not(windows))]
-use std::path::Path;
+use std::{
+    fs,
+    path::{Path, PathBuf},
+    sync::Mutex,
+    time::{Duration, Instant},
+};
 use crate::{game::{diagnostics, game::{self, VersionResult}, installer::{self, is_bdx_archive, is_bepinex_archive, is_configmanager_archive}, locate::{self, LocatedGame}}, utils::path::get_characters_path};
 #[cfg(not(windows))]
 use crate::{config::LaunchMode, game::{launchers::{self, custom}, runners, wine}};
@@ -114,6 +117,24 @@ pub fn validate_staging_path(
 }
 
 #[tauri::command]
+pub async fn is_game_running(state: tauri::State<'_, AppState>) -> Result<bool, AppError> {
+    let Some(game_path) = get_game_path(&state) else {
+        return Ok(false);
+    };
+    tokio::task::spawn_blocking(move || {
+        let mut pending = PENDING_GAME_LAUNCHES.lock().unwrap();
+        let running = installer::is_game_running(&game_path);
+        if running && !pending.is_empty() {
+            let game_path = game_path.canonicalize().unwrap_or(game_path);
+            pending.retain(|(path, _)| path != &game_path);
+        }
+        running
+    })
+        .await
+        .map_err(|e| AppError::Unknown(e.to_string()))
+}
+
+#[tauri::command]
 pub fn get_game_version(state: tauri::State<AppState>) -> Option<String> {
     let game_path = get_game_path(&state)?;
     game::get_game_version(&game_path)
@@ -134,28 +155,50 @@ pub fn get_characters(app_handle: tauri::AppHandle) -> Result<serde_json::Value,
     serde_json::from_str(&content).map_err(|e| e.to_string())
 }
 
+const GAME_STARTUP_TIMEOUT: Duration = Duration::from_secs(10);
+static PENDING_GAME_LAUNCHES: Mutex<Vec<(PathBuf, Instant)>> = Mutex::new(Vec::new());
+
+fn launch_game_once(
+    game_path: &Path,
+    launch: impl FnOnce() -> Result<(), AppError>,
+) -> Result<(), AppError> {
+    let game_path = game_path.canonicalize().unwrap_or_else(|_| game_path.to_path_buf());
+    let mut pending = PENDING_GAME_LAUNCHES.lock().unwrap();
+    pending.retain(|(_, started)| started.elapsed() < GAME_STARTUP_TIMEOUT);
+
+    if pending.iter().any(|(path, _)| path == &game_path) || installer::is_game_running(&game_path) {
+        return Err(AppError::GameRunning);
+    }
+
+    launch()?;
+    pending.push((game_path, Instant::now()));
+    Ok(())
+}
+
 #[cfg(windows)]
 #[tauri::command]
 pub fn launch_game(state: tauri::State<AppState>, vanilla: bool) -> Result<(), AppError> {
     let game_path = get_game_path(&state).ok_or(AppError::GameDirectoryNotSet)?;
 
-    let exe_path = game_path.join("BrownDust II.exe");
+    launch_game_once(&game_path, || {
+        let exe_path = game_path.join("BrownDust II.exe");
 
-    if !exe_path.exists() {
-        return Err(AppError::GameExecutableNotFound {
-            path: exe_path.to_string_lossy().to_string(),
-        });
-    }
+        if !exe_path.exists() {
+            return Err(AppError::GameExecutableNotFound {
+                path: exe_path.to_string_lossy().to_string(),
+            });
+        }
 
-    let mut command = std::process::Command::new(exe_path);
-    if vanilla {
-        command.args(["--doorstop-enable", "false", "--doorstop-enabled", "false"]);
-    }
-    command
-        .spawn()
-        .map_err(|e| AppError::GameLaunchFailed { reason: e.to_string() })?;
+        let mut command = std::process::Command::new(exe_path);
+        if vanilla {
+            command.args(["--doorstop-enable", "false", "--doorstop-enabled", "false"]);
+        }
+        command
+            .spawn()
+            .map_err(|e| AppError::GameLaunchFailed { reason: e.to_string() })?;
 
-    Ok(())
+        Ok(())
+    })
 }
 
 #[cfg(not(windows))]
@@ -172,30 +215,32 @@ pub fn launch_game(
     };
     let game_path = game_path.ok_or(AppError::GameDirectoryNotSet)?;
 
-    if launch.mode == LaunchMode::Manual {
-        let host = custom::Host::system();
-        let spec = custom::build_command(&launch, &game_path, vanilla, &host)?;
-        if !vanilla {
-            wine::ensure_bepinex_override(&game_path, custom::wine_prefix(&launch, &host).as_deref());
+    launch_game_once(&game_path, || {
+        if launch.mode == LaunchMode::Manual {
+            let host = custom::Host::system();
+            let spec = custom::build_command(&launch, &game_path, vanilla, &host)?;
+            if !vanilla {
+                wine::ensure_bepinex_override(&game_path, custom::wine_prefix(&launch, &host).as_deref());
+            }
+            let log_path = app_handle.path().app_log_dir().ok().map(|dir| dir.join("game.log"));
+            let env_names: Vec<&str> = spec.env.iter().map(|(key, _)| key.as_str()).collect();
+            info!("Launching {:?} with {:?}: {:?} {:?}", game_path, env_names, spec.program, spec.args);
+            return custom::spawn(&spec, log_path.as_deref())
+                .map_err(|e| AppError::GameLaunchFailed { reason: e.to_string() });
         }
-        let log_path = app_handle.path().app_log_dir().ok().map(|dir| dir.join("game.log"));
-        let env_names: Vec<&str> = spec.env.iter().map(|(key, _)| key.as_str()).collect();
-        info!("Launching {:?} with {:?}: {:?} {:?}", game_path, env_names, spec.program, spec.args);
-        return custom::spawn(&spec, log_path.as_deref())
-            .map_err(|e| AppError::GameLaunchFailed { reason: e.to_string() });
-    }
 
-    if vanilla {
-        // launchers can't pass --doorstop-enable false; the manual mode can
-        return Err(AppError::LaunchWithoutModsUnsupported);
-    }
+        if vanilla {
+            // launchers can't pass --doorstop-enable false; the manual mode can
+            return Err(AppError::LaunchWithoutModsUnsupported);
+        }
 
-    let entry = launchers::entry_for(&game_path).ok_or(AppError::GameLauncherNotFound)?;
+        let entry = launchers::entry_for(&game_path).ok_or(AppError::GameLauncherNotFound)?;
 
-    wine::ensure_bepinex_override(&game_path, entry.prefix.as_deref());
+        wine::ensure_bepinex_override(&game_path, entry.prefix.as_deref());
 
-    info!("Launching {:?} through {:?} ({})", game_path, entry.app, entry.game_id);
-    launchers::launch(&entry).map_err(|e| AppError::GameLaunchFailed { reason: e.to_string() })
+        info!("Launching {:?} through {:?} ({})", game_path, entry.app, entry.game_id);
+        launchers::launch(&entry).map_err(|e| AppError::GameLaunchFailed { reason: e.to_string() })
+    })
 }
 
 /// the Wine prefix the game runs in, for the winhttp override

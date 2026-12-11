@@ -296,6 +296,7 @@ pub fn run() {
             game::commands::read_bepinex_log,
             game::commands::run_diagnostics,
             game::commands::fix_winhttp_override,
+            game::commands::is_game_running,
             game::commands::get_game_version,
             game::commands::get_game_service,
             game::commands::get_browndustx_version,
