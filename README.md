@@ -121,14 +121,17 @@ In manual mode the game's output is written to `game.log` in the logs folder.
 
 ## 📸 Screenshots
 
-### Mods Page (v4.0.1)
-![Mods Page](./docs/screenshots/mods_page_v401.png)
+### Mods Page (v4.5.0)
+![Mods Page](./docs/screenshots/mods_page_v450.png)
 
-### Characters Page (v4.0.1)
-![Characters Page](./docs/screenshots/characters_page_v401.png)
+### Characters Page (v4.5.0)
 
-### Mod Preview (BD2ModPreview v1.0.0)
-![Mod Preview](./docs/screenshots/bd2modpreview_v100v2.png)
+| Characters grid | Olivier · Magical Winter |
+| --- | --- |
+| [![Characters grid with costume cards and filters](./docs/screenshots/characters_page_v450.png)](./docs/screenshots/characters_page_v450.png) | [![Olivier's character page with her costumes and censored frames from HCoel's cutscene mods](./docs/screenshots/character_details_v450.png)](./docs/screenshots/character_details_v450.png) |
+
+### Built-in Mod Preview (v4.5.0)
+![The Mod Preview panel docked beside the Mods page, showing Luvencia's Override Santa cutscene](./docs/screenshots/mod_preview_embedded_v450.png)
 
 ---
 
