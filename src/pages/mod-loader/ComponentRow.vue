@@ -60,7 +60,7 @@ const cantRemoveReason = computed(() =>
 
 <template>
     <div
-        class="grid grid-cols-[1fr_auto] lg:grid-cols-[2fr_100px_120px_280px] gap-2 lg:gap-4 items-center py-2.5 border-t border-border-default">
+        class="grid grid-cols-[minmax(0,1fr)_auto] lg:grid-cols-[minmax(0,2fr)_100px_120px_280px] gap-2 lg:gap-4 items-center py-2.5 border-t border-border-default">
         <div class="min-w-0">
             <div class="flex items-center gap-1.5">
                 <TriangleAlert v-if="state.status === Status.BepInExMissing" class="w-4 h-4 text-warning" />
@@ -84,7 +84,7 @@ const cantRemoveReason = computed(() =>
             }">{{ getStatusMessage(state.status) }}</span>
         </div>
 
-        <div class="flex gap-1 justify-end items-center">
+        <div class="flex flex-wrap gap-1 justify-end items-center">
             <template v-if="label == 'BrownDustX'">
                 <Button variant="text" label="Discord" :icon="DiscordIcon" label-class="hidden lg:inline" @click="openUrl('https://discord.gg/B3Aqz6tDG2')"></Button>
             </template>
