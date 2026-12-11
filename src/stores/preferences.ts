@@ -29,7 +29,7 @@ export const usePreferencesStore = defineStore("preferences", () => {
   }
 
   const openCharactersInModal = useLocalStorage("characters-open-in-modal", false);
-  const characterGridPortrait = useLocalStorage<"compact" | "full">("characters-grid-portrait", "compact");
+  const characterGridPortrait = useLocalStorage<"compact" | "full">("characters-grid-portrait", "full");
   const dateFormat = useLocalStorage<DateFormat>("dateFormat", "language");
   
   const cutsceneThumbnailBackgrounds = useLocalStorage("cutsceneThumbnailBackgrounds", false);
