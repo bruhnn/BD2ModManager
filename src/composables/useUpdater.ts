@@ -7,6 +7,7 @@ import { getErrorMessage } from "../utils/errors"
 import { useCharactersStore } from "../stores/characters"
 import { useModsStore } from "../stores/mods"
 import { useSettingsStore } from "../stores/settings"
+import { formatCharName, useLang } from "../utils/formatCharName"
 
 export interface AppUpdateAvailable {
     versionAvailable: string,
@@ -175,6 +176,7 @@ export function useUpdater() {
     const notificationStore = useNotificationStore()
     const charactersStore = useCharactersStore()
     const settingsStore = useSettingsStore()
+    const lang = useLang()
 
 
     // installer and portable
@@ -431,6 +433,7 @@ export function useUpdater() {
 
             notificationStore.add({
                 type: "success",
+                persist: true,
                 title: t("app.notifications.modPreviewUpdate.updated.title", {
                     version: update.versionAvailable
                 }),
@@ -472,6 +475,7 @@ export function useUpdater() {
         state.gameData = { status: UpdateStatus.CheckingForUpdates }
 
         let characterAssetsProgressId: number | null = null
+        let characterListUpdated = false
 
         function removeCharacterAssetsProgress() {
             if (characterAssetsProgressId !== null) {
@@ -495,6 +499,10 @@ export function useUpdater() {
                     break
 
                 case "Updating": {
+                    if (event.data.resource === "characters" && event.data.label === "characters_updated") {
+                        characterListUpdated = true
+                    }
+
                     if (state.gameData?.status !== UpdateStatus.Updating) {
                         break
                     }
@@ -605,12 +613,35 @@ export function useUpdater() {
             const updated = await invoke<boolean>("update_game_data", { onEvent })
             if (!updated) return
 
+            const previousCostumeIds = new Set(charactersStore.characters.map(costume => costume.costume_id))
             await charactersStore.loadCharacters()
+
+            let newCostumes: string[] = []
+            if (previousCostumeIds.size > 0) {
+                newCostumes = charactersStore.characters
+                    .filter(costume => !previousCostumeIds.has(costume.costume_id))
+                    .map(costume => formatCharName(costume, lang.value))
+            }
+
+            let title
+            if (characterListUpdated) {
+                title = t("app.notifications.gameDataUpdate.updated.characterList")
+            } else {
+                title = t("app.notifications.gameDataUpdate.updated.characterImages")
+            }
+
+            let message
+            if (newCostumes.length > 5) {
+                message = t("app.notifications.gameDataUpdate.updated.newCostumesCount", { count: newCostumes.length })
+            } else if (newCostumes.length > 0) {
+                message = t("app.notifications.gameDataUpdate.updated.newCostumes", { names: newCostumes.join(", ") })
+            }
 
             notificationStore.add({
                 type: "success",
-                title: t("app.notifications.gameDataUpdate.updated.title"),
-                duration: 4000,
+                persist: true,
+                title,
+                message,
                 closable: true,
             })
 

@@ -233,7 +233,10 @@
             },
             "gameDataUpdate": {
                 "updated": {
-                    "title": "게임 데이터 업데이트 완료"
+                    "newCostumes": "새 코스튬: {names}",
+                    "newCostumesCount": "새 코스튬 {count}개",
+                    "characterList": "캐릭터 목록 업데이트됨",
+                    "characterImages": "캐릭터 이미지 다운로드됨"
                 },
                 "failed": {
                     "title": "게임 데이터 업데이트 실패"

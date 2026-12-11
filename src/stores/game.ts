@@ -160,6 +160,7 @@ export const useGameStore = defineStore("game", () => {
             if (installedVersion) {
                 notificationStore.add({
                     type: "success",
+                    persist: true,
                     title: t('app.notifications.brownDustXInstall.success', { version: installedVersion }),
                 })
             }

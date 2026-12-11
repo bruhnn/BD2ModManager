@@ -233,7 +233,10 @@
             },
             "gameDataUpdate": {
                 "updated": {
-                    "title": "Game data updated"
+                    "newCostumes": "New costumes: {names}",
+                    "newCostumesCount": "{count} new costumes",
+                    "characterList": "Character list updated",
+                    "characterImages": "Character images downloaded"
                 },
                 "failed": {
                     "title": "Failed to update game data"

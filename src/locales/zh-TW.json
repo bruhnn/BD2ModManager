@@ -233,7 +233,10 @@
             },
             "gameDataUpdate": {
                 "updated": {
-                    "title": "遊戲資料已更新"
+                    "newCostumes": "新服裝：{names}",
+                    "newCostumesCount": "{count} 套新服裝",
+                    "characterList": "角色列表已更新",
+                    "characterImages": "角色圖片已下載"
                 },
                 "failed": {
                     "title": "遊戲資料更新失敗"
