@@ -19,7 +19,7 @@
         "minWidth": 960,
         "minHeight": 540,
         "dragDropEnabled": true,
-        "visible": false,
+        "visible": true,
         "decorations": false,
         "titleBarStyle": "Overlay",
         "devtools": true,

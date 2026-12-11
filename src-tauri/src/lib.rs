@@ -53,7 +53,17 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
             if let Some(window) = app.get_webview_window("main") {
-                let _ = window.set_focus();
+                if let Err(error) = window.show() {
+                    warn!("Failed to show the main window: {error}");
+                }
+                if window.is_minimized().unwrap_or(false) {
+                    if let Err(error) = window.unminimize() {
+                        warn!("Failed to restore the main window: {error}");
+                    }
+                }
+                if let Err(error) = window.set_focus() {
+                    warn!("Failed to focus the main window: {error}");
+                }
             }
         }))
         .register_uri_scheme_protocol("bd2assets", |ctx, request| {
