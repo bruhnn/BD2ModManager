@@ -1,8 +1,4 @@
-use std::{
-    collections::{BTreeMap, HashMap},
-    fs,
-    path::PathBuf,
-};
+use std::{collections::HashMap, fs};
 
 use serde::{Deserialize, Serialize};
 use serde_json::json;
@@ -34,7 +30,6 @@ pub struct ThumbnailPlan {
 pub struct Cutscene {
     id: String,
     asset: String,
-    parts: BTreeMap<String, ThumbnailSource>,
     // revision of the timeline the preview will use, None if it has none
     timeline: Option<u64>,
     // how many thumbnail frames that timeline has (0, 1 or 2)
@@ -64,31 +59,18 @@ fn source_key(source: &ThumbnailSource) -> serde_json::Value {
 }
 
 // two mods with the same file names, sizes and dates must not share a thumbnail,
-// so the key also has the name of the mod and of each cutscene part's mod
+// so the key also has the name of the mod being rendered
 fn plan_key(
     preview_version: &str,
     mod_name: &str,
     source: &ThumbnailSource,
     cutscene: Option<&Cutscene>,
-    part_mods: &BTreeMap<String, String>,
     dating: Option<&String>,
 ) -> String {
-    let cutscene = cutscene.map(|cutscene| {
-        let parts: BTreeMap<_, _> = cutscene
-            .parts
-            .iter()
-            .map(|(asset, part)| (asset, json!([part_mods.get(asset), source_key(part)])))
-            .collect();
-
-        json!([cutscene.id, cutscene.asset, cutscene.timeline, parts])
-    });
+    let cutscene = cutscene.map(|scene| json!([scene.id, scene.asset, scene.timeline]));
 
     let key = json!([preview_version, mod_name, source_key(source), cutscene, dating]);
     format!("{:x}", Sha256::digest(key.to_string()))
-}
-
-fn is_cutscene(mod_type: &Option<BD2ModType>) -> bool {
-    matches!(mod_type, Some(BD2ModType::Cutscene { .. }))
 }
 
 // the timeline the preview downloaded and saved, if any
@@ -127,41 +109,6 @@ fn pick_timeline(bundled: Option<SceneInfo>, downloaded: Option<SceneInfo>) -> O
     }
 }
 
-fn find_parts(companions: Vec<(String, PathBuf)>) -> Option<BTreeMap<String, ThumbnailSource>> {
-    let mut parts = BTreeMap::new();
-
-    for (name, path) in companions {
-        if parts.contains_key(&name) {
-            return None;
-        }
-
-        let part = find_thumbnail(&path, false)?;
-        parts.insert(name, part);
-    }
-
-    Some(parts)
-}
-
-fn allow_files(
-    app: &tauri::AppHandle,
-    source: &ThumbnailSource,
-    cutscene: Option<&Cutscene>,
-) -> Result<(), String> {
-    let scope = app.asset_protocol_scope();
-
-    let parts = cutscene
-        .into_iter()
-        .flat_map(|cutscene| cutscene.parts.values());
-
-    for thumbnail in std::iter::once(source).chain(parts) {
-        for path in thumbnail.files() {
-            scope.allow_file(path).map_err(|e| e.to_string())?;
-        }
-    }
-
-    Ok(())
-}
-
 #[tauri::command]
 pub async fn get_mod_thumbnail(
     app: tauri::AppHandle,
@@ -171,45 +118,13 @@ pub async fn get_mod_thumbnail(
 ) -> Result<Option<ThumbnailPlan>, String> {
     only_from(&webview, "main")?;
 
-    let (item, companions, part_mods) = {
-        let manager = state.mod_manager.lock().map_err(|e| e.to_string())?;
-
-        let Some(item) = manager.get_mod_by_name(&mod_name) else {
-            return Ok(None);
-        };
-
-        let mut companions = Vec::new();
-        let mut part_mods = BTreeMap::new();
-
-        for other in manager.cached_mods.values() {
-            let is_part = is_cutscene(&item.mod_type)
-                && other.enabled
-                && other.mod_type == item.mod_type
-                && other.asset != item.asset;
-
-            if !is_part {
-                continue;
-            }
-
-            let Some(asset) = &other.asset else {
-                continue;
-            };
-
-            companions.push((asset.clone(), other.path.clone()));
-            part_mods.insert(asset.clone(), other.name.clone());
-        }
-
-        (item, companions, part_mods)
-    };
+    let item = state.mod_manager.lock().map_err(|e| e.to_string())?.get_mod_by_name(&mod_name);
+    let Some(item) = item else { return Ok(None) };
 
     tauri::async_runtime::spawn_blocking(move || {
-        // a picture in the mod folder is shown as it is, for every mod type
-        let source = find_thumbnail(&item.path, true);
-
-        let Some(source) = source else {
+        let Some(source) = find_thumbnail(&item.path) else {
             return Ok(None);
         };
-
         let dating = match &item.mod_type {
             Some(BD2ModType::Dating { real_id, .. }) => Some(format!("illust_dating{real_id}")),
             _ => None,
@@ -221,30 +136,27 @@ pub async fn get_mod_thumbnail(
         if let (ThumbnailSource::Spine { .. }, Some(BD2ModType::Cutscene { id }), Some(asset)) =
             (&source, item.mod_type, item.asset.clone())
         {
-            let Some(parts) = find_parts(companions) else {
-                return Ok(None);
-            };
-
             let mut scenes: HashMap<String, SceneInfo> = serde_json::from_str(&preview.scenes).unwrap_or_default();
             let timeline = pick_timeline(scenes.remove(&id), downloaded_timeline(&app, &id));
 
             cutscene = Some(Cutscene {
                 id,
                 asset,
-                parts,
                 timeline: timeline.as_ref().map(|scene| scene.revision),
                 frames: timeline.map_or(0, |scene| scene.frames),
             });
         }
 
-        allow_files(&app, &source, cutscene.as_ref())?;
+        let scope = app.asset_protocol_scope();
+        for path in source.files() {
+            scope.allow_file(path).map_err(|e| e.to_string())?;
+        }
 
         let key = plan_key(
             &preview.version.to_string(),
             &item.name,
             &source,
             cutscene.as_ref(),
-            &part_mods,
             dating.as_ref(),
         );
 

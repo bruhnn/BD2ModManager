@@ -185,7 +185,7 @@ fn page_files(names: Vec<String>, entries: &[PathBuf]) -> Option<BTreeMap<String
         .collect()
 }
 
-pub fn find_thumbnail(dir: &Path, allow_image: bool) -> Option<ThumbnailSource> {
+pub fn find_thumbnail(dir: &Path) -> Option<ThumbnailSource> {
     let entries = files_in(dir);
 
     let atlases: Vec<_> = entries
@@ -195,16 +195,14 @@ pub fn find_thumbnail(dir: &Path, allow_image: bool) -> Option<ThumbnailSource> 
         .collect();
 
     // a picture that can't be fingerprinted (too large) falls back to rendering
-    if allow_image {
-        let picture = preview_image(&entries, &atlases)
-            .and_then(|path| Some((path, files_fingerprint(&[path])?)));
+    let picture = preview_image(&entries, &atlases)
+        .and_then(|path| Some((path, files_fingerprint(&[path])?)));
 
-        if let Some((path, revision)) = picture {
-            return Some(ThumbnailSource::Image {
-                revision,
-                path: path.clone(),
-            });
-        }
+    if let Some((path, revision)) = picture {
+        return Some(ThumbnailSource::Image {
+            revision,
+            path: path.clone(),
+        });
     }
 
     let skeletons: Vec<_> = entries
@@ -213,7 +211,7 @@ pub fn find_thumbnail(dir: &Path, allow_image: bool) -> Option<ThumbnailSource> 
         .filter_map(|path| Some((path, read_spine_version(path)?)))
         .collect();
 
-    if allow_image && atlases.is_empty() && skeletons.is_empty() {
+    if atlases.is_empty() && skeletons.is_empty() {
         return texture_image(dir);
     }
 

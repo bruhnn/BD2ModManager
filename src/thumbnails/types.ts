@@ -18,7 +18,6 @@ export type Source = ImageSource | SpineSource
 export type Cutscene = {
     id: string
     asset: string
-    parts: Record<string, SpineSource>
     timeline: number | null
     // how many thumbnail frames the Preview has for this cutscene
     frames: number
