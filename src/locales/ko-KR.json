@@ -428,6 +428,8 @@
             "navigation": "모드 로더로 이동"
         },
         "header": {
+            "selectionHint": "모드를 모두 선택하려면 행을 마우스 오른쪽 버튼으로 클릭한 후 ‘{menu}’ 메뉴를 여세요.",
+            "dismissSelectionHint": "선택 도움말 닫기",
             "searchPlaceholder": "모드, 캐릭터, 제작자 검색... 예: character:anastasia, author:hcoel, mod:skillcut",
             "actions": {
                 "filters": "필터"

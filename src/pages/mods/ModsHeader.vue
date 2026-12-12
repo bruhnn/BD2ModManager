@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import { computed } from 'vue'
-import { Check, Filter, SearchIcon } from '@lucide/vue'
+import { Check, Filter, MouseRight, SearchIcon, X } from '@lucide/vue'
 import Input from '../../components/common/Input.vue'
 import Button from '../../components/common/Button.vue'
 import Checkbox from '../../components/common/Checkbox.vue'
@@ -21,6 +21,7 @@ interface Filters {
 
 defineProps<{
     filterCounts: Record<FilterKey, number>
+    hasVisibleMods: boolean
 }>()
 
 const filters = defineModel<Filters>('filters', {
@@ -192,8 +193,8 @@ function getModTypeClass(modType: string) {
         <!-- :class="{
             'bg-accent! text-text-on-accent!': filters.modTypes.includes(modType),
         }" -->
-        <div class="flex justify-between items-center gap-2">
-            <div class="flex gap-2">
+        <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+            <div class="flex flex-wrap gap-2">
                 <button
                     v-for="modType in modTypes"
                     :key="modType"
@@ -223,6 +224,25 @@ function getModTypeClass(modType: string) {
                     {{ $t(`common.modTypes.${modType.toLowerCase()}`) }}
                 </button>
             </div>
+            <aside
+                v-if="hasVisibleMods && !preferencesStore.modSelectionHintDismissed"
+                class="flex min-w-0 items-center gap-1.5 text-xs text-text-secondary"
+            >
+                <MouseRight class="size-3.5 shrink-0" aria-hidden="true" />
+                <i18n-t keypath="modsTab.header.selectionHint" tag="span" scope="global">
+                    <template #menu>
+                        <strong class="font-semibold">{{ $t('modsTab.modlist.contextMenu.selectMods') }}</strong>
+                    </template>
+                </i18n-t>
+                <button
+                    type="button"
+                    class="shrink-0 rounded p-1 hover:bg-state-hover hover:text-text-primary cursor-pointer"
+                    :aria-label="$t('modsTab.header.dismissSelectionHint')"
+                    @click="preferencesStore.modSelectionHintDismissed = true"
+                >
+                    <X class="size-3.5" aria-hidden="true" />
+                </button>
+            </aside>
         </div>
     </div>
 </template>

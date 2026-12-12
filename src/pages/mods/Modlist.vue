@@ -547,6 +547,7 @@ function handleSelect(key: string) {
         },
         'select-all': () => {
             rows.value.forEach(row => row.toggleSelected(true))
+            preferencesStore.modSelectionHintDismissed = true
         },
         'select-enabled': () => {
             table.resetRowSelection()
@@ -554,6 +555,7 @@ function handleSelect(key: string) {
                 .filter(row => row.original.enabled)
                 .filter(row => row.original.errors.every(e => e === 'SpineVersion41'))
                 .forEach(row => row.toggleSelected(true))
+            preferencesStore.modSelectionHintDismissed = true
         },
         'select-disabled': () => {
             table.resetRowSelection()
@@ -561,8 +563,12 @@ function handleSelect(key: string) {
                 .filter(row => !row.original.enabled)
                 .filter(row => row.original.errors.every(e => e === 'SpineVersion41'))
                 .forEach(row => row.toggleSelected(true))
+            preferencesStore.modSelectionHintDismissed = true
         },
-        'deselect-all': () => table.resetRowSelection(),
+        'deselect-all': () => {
+            table.resetRowSelection()
+            preferencesStore.modSelectionHintDismissed = true
+        },
         'enable': () => emit('enable-mods', selectedMods.value),
         'disable': () => emit('disable-mods', selectedMods.value),
         'convert': () => emit('convert-mods', selectedMods.value),

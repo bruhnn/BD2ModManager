@@ -428,6 +428,8 @@
             "navigation": "Ir para o carregador de mods"
         },
         "header": {
+            "selectionHint": "Para selecionar todos os mods, clique com o botão direito em uma linha e abra o menu {menu}.",
+            "dismissSelectionHint": "Dispensar dica de seleção",
             "searchPlaceholder": "Pesquisar mods, personagens, autores... ex.: character:anastasia, author:hcoel, mod:skillcut",
             "actions": {
                 "filters": "Filtros"

@@ -582,6 +582,7 @@ function convertMods(mods: BD2ModExtended[]) {
             <ModsHeader
                 v-model:filters="filters"
                 :filter-counts="filterCounts"
+                :has-visible-mods="filteredMods.length > 0 && !isRefreshing"
             />
         </div>
 

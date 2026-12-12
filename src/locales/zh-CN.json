@@ -428,6 +428,8 @@
             "navigation": "前往模组加载器"
         },
         "header": {
+            "selectionHint": "要选中所有模组，请右键点击任意一行，打开“{menu}”菜单。",
+            "dismissSelectionHint": "关闭选择提示",
             "searchPlaceholder": "搜索模组、角色、作者... 例如: character:anastasia, author:hcoel, mod:skillcut",
             "actions": {
                 "filters": "筛选"

@@ -428,6 +428,8 @@
             "navigation": "前往模組載入器"
         },
         "header": {
+            "selectionHint": "若要選取所有模組，請在任一列上按右鍵，開啟「{menu}」選單。",
+            "dismissSelectionHint": "關閉選取提示",
             "searchPlaceholder": "搜尋模組、角色、作者... 例如: character:anastasia, author:hcoel, mod:skillcut",
             "actions": {
                 "filters": "篩選"

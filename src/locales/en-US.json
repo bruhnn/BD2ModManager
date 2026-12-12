@@ -428,6 +428,8 @@
             "navigation": "Go to Mod Loader"
         },
         "header": {
+            "selectionHint": "To select all mods, right-click a row and open {menu}.",
+            "dismissSelectionHint": "Dismiss selection hint",
             "searchPlaceholder": "Search mods, characters, authors... e.g. character:anastasia, author:hcoel, mod:skillcut",
             "actions": {
                 "filters": "Filters"
