@@ -225,6 +225,7 @@ export const useGameStore = defineStore("game", () => {
         if (!settingsStore.settings.gameDirectory) {
             gameVersion.value = null
             gameService.value = null
+            bepinexVersion.value = null
             browndustxVersion.value = null
             configurationManagerVersion.value = null
             updateBrowndustxNotification(null)
