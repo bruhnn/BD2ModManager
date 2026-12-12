@@ -106,14 +106,17 @@
 
 ## 📸 截图
 
-### 模组页面 (v4.0.1)
-![模组页面](./screenshots/mods_page_v401.png)
+### 模组页面 (v4.5.0)
+![模组页面](./screenshots/mods_page_v450.png)
 
-### 角色页面 (v4.0.1)
-![角色页面](./screenshots/characters_page_v401.png)
+### 角色页面 (v4.5.0)
 
-### 模组预览 (BD2ModPreview v1.0.0)
-![模组预览](./screenshots/bd2modpreview_v100v2.png)
+| 角色网格 | 奥利维耶 · 魔法冬日 |
+| --- | --- |
+| [![带有服装卡片和筛选器的角色网格](./screenshots/characters_page_v450.png)](./screenshots/characters_page_v450.png) | [![奥利维耶的角色详情页，展示服装与 HCoel 技能动画模组的遮挡处理画面](./screenshots/character_details_v450.png)](./screenshots/character_details_v450.png) |
+
+### 内置模组预览 (v4.5.0)
+![停靠在模组页面旁的预览面板，展示卢班希亚的逾矩圣诞技能动画](./screenshots/mod_preview_embedded_v450.png)
 
 ---
 
