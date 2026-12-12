@@ -182,6 +182,7 @@
         "notifications": {
             "openModLoader": "Abrir Carregador de mods",
             "brownDustXCheck": {
+                "available": "BrownDustX v{version} está disponível para a sua versão do jogo",
                 "noUpdate": "Nenhum BrownDustX mais novo para esta versão do jogo",
                 "error": "Falha ao verificar atualização do BrownDustX"
             },

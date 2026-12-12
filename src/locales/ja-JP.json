@@ -182,6 +182,7 @@
         "notifications": {
             "openModLoader": "Modローダーを開く",
             "brownDustXCheck": {
+                "available": "お使いのゲームバージョン向けの BrownDustX v{version} が利用できます",
                 "noUpdate": "このゲームバージョン向けの新しいBrownDustXはありません",
                 "error": "BrownDustXのアップデート確認に失敗しました"
             },

@@ -53,25 +53,24 @@ export const useGameStore = defineStore("game", () => {
     const isCheckingBrowndustx = ref(false)
 
     let browndustxNotificationId: number | null = null
-    let browndustxNotificationStatus: VersionInfo["status"] | null = null
-    let browndustxNotificationForSupporter = false
+    let notificationContext = ""
+    let notificationCheck = 0
 
     async function updateBrowndustxNotification(bdx: VersionInfo | null) {
         const status = bdx?.status ?? null
         const isProblem = status === "NotInstalled" || status === "InstalledButOutdated"
         const isSupporter = supporterStore.isSupporter
 
-        if (isProblem && status === browndustxNotificationStatus && isSupporter === browndustxNotificationForSupporter) return
-
-        if (browndustxNotificationId !== null) {
-            notificationStore.remove(browndustxNotificationId)
+        const check = ++notificationCheck
+        const context = JSON.stringify([settingsStore.settings.gameDirectory, gameVersion.value, status, bdx?.version, isSupporter])
+        if (notificationContext !== context) {
+            if (browndustxNotificationId !== null) notificationStore.remove(browndustxNotificationId)
             browndustxNotificationId = null
+            browndustxUpdateVersion.value = null
+            notificationContext = context
         }
-        browndustxNotificationStatus = isProblem ? status : null
-        browndustxNotificationForSupporter = isSupporter
-        browndustxUpdateVersion.value = null
 
-        if (!isProblem) return
+        if (!status || (!isProblem && !isSupporter)) return
 
         let updateVersion: string | null = null
         if (isSupporter) {
@@ -82,9 +81,15 @@ export const useGameStore = defineStore("game", () => {
             }
         }
 
-        if (browndustxNotificationStatus !== status || browndustxNotificationId !== null) return
+        if (check !== notificationCheck) return
+        if (browndustxNotificationId !== null) {
+            if (browndustxUpdateVersion.value === updateVersion) return
+            notificationStore.remove(browndustxNotificationId)
+            browndustxNotificationId = null
+        }
 
         browndustxUpdateVersion.value = updateVersion
+        if (!isProblem && !updateVersion) return
 
         let action
         if (updateVersion) {
@@ -99,7 +104,14 @@ export const useGameStore = defineStore("game", () => {
             }
         }
 
-        if (status === "NotInstalled") {
+        if (status === "Installed") {
+            browndustxNotificationId = notificationStore.add({
+                type: "info",
+                persist: true,
+                title: t('app.notifications.brownDustXCheck.available', { version: updateVersion }),
+                action,
+            })
+        } else if (status === "NotInstalled") {
             browndustxNotificationId = notificationStore.add({
                 type: "warn",
                 title: t('app.notifications.brownDustXNotInstalled.title'),
@@ -279,6 +291,8 @@ export const useGameStore = defineStore("game", () => {
             refresh()
         }
     )
+
+    watch(() => supporterStore.isSupporter, () => updateBrowndustxNotification(browndustxVersion.value))
 
     return {
         gameVersion: readonly(gameVersion),

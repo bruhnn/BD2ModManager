@@ -182,6 +182,7 @@
         "notifications": {
             "openModLoader": "開啟模組載入器",
             "brownDustXCheck": {
+                "available": "適用於目前遊戲版本的 BrownDustX v{version} 已可使用",
                 "noUpdate": "沒有適用於此遊戲版本的更新 BrownDustX",
                 "error": "檢查 BrownDustX 更新失敗"
             },
