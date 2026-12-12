@@ -126,7 +126,7 @@ In manual mode the game's output is written to `game.log` in the logs folder.
 
 ### Characters Page (v4.5.0)
 
-| Characters grid | Olivier · Magical Winter |
+| Characters grid | Character Page |
 | --- | --- |
 | [![Characters grid with costume cards and filters](./docs/screenshots/characters_page_v450.png)](./docs/screenshots/characters_page_v450.png) | [![Olivier's character page with her costumes and censored frames from HCoel's cutscene mods](./docs/screenshots/character_details_v450.png)](./docs/screenshots/character_details_v450.png) |
 
