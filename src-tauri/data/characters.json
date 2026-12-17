@@ -1,5 +1,5 @@
 {
-    "version": "0.0.36",
+    "version": "0.0.37",
     "characters": [
         {
             "id": "000708",
@@ -5742,7 +5742,7 @@
             "is_collab": false,
             "cutscene": true,
             "standing": true,
-            "dating_id": null,
+            "dating_id": "24",
             "character_image": "illust_inven_char061103_187.png",
             "skill_preview_image": "illust_skill_char061103_187.png",
             "release_date": "2025-12-16",
