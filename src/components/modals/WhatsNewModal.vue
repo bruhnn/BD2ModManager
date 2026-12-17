@@ -25,6 +25,14 @@ type Release = {
 
 const versions: Release[] = [
     {
+        version: '4.5.1',
+        highlights: [],
+        changelog: [
+            'whatsNew.release451.portraits',
+            'whatsNew.release451.newCharacters'
+        ]
+    },
+    {
         version: '4.5.0',
         highlights: [
             {

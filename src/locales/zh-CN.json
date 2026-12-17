@@ -5,6 +5,10 @@
         "versionEnd": "{version} 版本结束",
         "changelog": "更新日志",
         "allReleases": "所有版本",
+        "release451": {
+            "portraits": "新角色的全身像现在会自动下载，无需等待应用更新即可显示。",
+            "newCharacters": "新增 3 个角色。"
+        },
         "release450": {
             "thumbnailsTitle": "模组缩略图",
             "thumbnailsDescription": "模组现在会显示由模组本身生成的图片，或模组自带的预览图。可以在角色页面、角色窗口和“冲突的模组”列表中看到。部分过场动画模组有第二帧，可以用 1/2 按钮切换。需要 Mod Preview 1.3.0 或更高版本。",

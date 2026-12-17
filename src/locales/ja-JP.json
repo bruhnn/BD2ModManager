@@ -5,6 +5,10 @@
         "versionEnd": "{version} の更新情報はここまで",
         "changelog": "変更履歴",
         "allReleases": "すべてのリリース",
+        "release451": {
+            "portraits": "新しいキャラクターの全身イラストが自動でダウンロードされるようになり、アプリの更新を待たずに表示されます。",
+            "newCharacters": "新しいキャラクターを3人追加しました。"
+        },
         "release450": {
             "thumbnailsTitle": "MODのサムネイル",
             "thumbnailsDescription": "MOD自体から作成した画像、またはMODに含まれるプレビュー画像が表示されるようになりました。キャラクターページ、キャラクターウィンドウ、「競合しているMOD」の一覧で確認できます。一部のカットシーンMODには2枚目のフレームがあり、1/2ボタンで切り替えられます。Mod Preview 1.3.0以降が必要です。",

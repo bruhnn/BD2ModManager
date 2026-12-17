@@ -5,6 +5,10 @@
         "versionEnd": "End of {version}",
         "changelog": "Changelog",
         "allReleases": "All releases",
+        "release451": {
+            "portraits": "Portraits of new characters now download automatically, so they show without waiting for an app update.",
+            "newCharacters": "Added 3 new characters."
+        },
         "release450": {
             "thumbnailsTitle": "Mod thumbnails",
             "thumbnailsDescription": "Mods now show a picture made from the mod itself, or the mod's own preview image. You can see them on the character page, in the character window and in the conflicting mods list. Some cutscene mods have a second frame you can switch to with the 1/2 button. Needs Mod Preview 1.3.0 or newer.",

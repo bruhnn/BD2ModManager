@@ -5,6 +5,10 @@
         "versionEnd": "Fim da versão {version}",
         "changelog": "Alterações",
         "allReleases": "Todas as versões",
+        "release451": {
+            "portraits": "Os retratos de novos personagens agora são baixados automaticamente, sem precisar esperar uma atualização do app.",
+            "newCharacters": "Adicionados 3 novos personagens."
+        },
         "release450": {
             "thumbnailsTitle": "Miniaturas dos mods",
             "thumbnailsDescription": "Os mods agora mostram uma imagem feita a partir do próprio mod, ou a imagem de prévia do mod. Elas aparecem na página do personagem, na janela do personagem e na lista de Mods em Conflito. Alguns mods de cutscene têm um segundo quadro que você pode trocar com o botão 1/2. Requer o Mod Preview 1.3.0 ou mais recente.",

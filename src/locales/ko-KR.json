@@ -5,6 +5,10 @@
         "versionEnd": "{version} 업데이트 내용 끝",
         "changelog": "변경 사항",
         "allReleases": "모든 릴리스",
+        "release451": {
+            "portraits": "새 캐릭터의 전신 일러스트가 자동으로 다운로드되어 앱 업데이트를 기다리지 않아도 표시됩니다.",
+            "newCharacters": "새 캐릭터 3명을 추가했습니다."
+        },
         "release450": {
             "thumbnailsTitle": "모드 썸네일",
             "thumbnailsDescription": "이제 모드 자체로 만든 이미지나 모드에 포함된 미리보기 이미지가 표시됩니다. 캐릭터 페이지, 캐릭터 창, 충돌하는 모드 목록에서 볼 수 있습니다. 일부 컷신 모드는 두 번째 프레임이 있으며 1/2 버튼으로 전환할 수 있습니다. Mod Preview 1.3.0 이상이 필요합니다.",
