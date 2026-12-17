@@ -126,7 +126,7 @@ pub fn compare_versions(first: &str, second: &str) -> std::cmp::Ordering {
 }
 
 fn game_asset_format(category: &str) -> (&'static str, &'static str) {
-    if category == "standing" {
+    if category == "standing" || category == "portraits" {
         ("webp", "image/webp")
     } else {
         ("png", "image/png")

@@ -5,7 +5,7 @@ import { Check, X } from '@lucide/vue'
 import { computed } from 'vue'
 import Image from '../../components/common/Image.vue'
 import { formatCharName, useLang } from '../../utils/formatCharName.ts'
-import { standingPortraitUrl } from '../../utils/characterPortrait'
+import { fullPortraitUrl, standingPortraitUrl } from '../../utils/characterPortrait'
 
 const props = defineProps<{
     fullPortrait: boolean
@@ -16,9 +16,7 @@ const compactUrl = computed(() => standingPortraitUrl(props.costume.id))
 const imageUrl = computed(() => {
     if (!props.fullPortrait) return compactUrl.value
 
-    const id = props.costume.id
-    const costumeId = typeof id === 'string' ? id : id[0]
-    return `/characters/portraits/${costumeId}.webp`
+    return fullPortraitUrl(props.costume.id)
 })
 
 const lang = useLang()
