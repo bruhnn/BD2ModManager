@@ -1,5 +1,5 @@
 {
-    "version": "0.0.35",
+    "version": "0.0.36",
     "characters": [
         {
             "id": "000708",
@@ -7925,6 +7925,117 @@
                 "character_image": "illust_inven_char067804_232.png",
                 "skill_image": "illust_skill_char067804_232.png"
             }
+        },
+        {
+            "id": "004292",
+            "character": "Palette",
+            "costume": "Miracle Present",
+            "is_collab": false,
+            "cutscene": true,
+            "standing": true,
+            "dating_id": null,
+            "character_image": "illust_inven_char004292_235.png",
+            "skill_preview_image": "illust_skill_char004292_235.png",
+            "release_date": "2026-12-17",
+            "gender": "female",
+            "costume_id": "004292",
+            "character_id": 42,
+            "character_name": {
+                "en": "Palette",
+                "cn": "帕莱特",
+                "jp": "パレット",
+                "tw": "帕萊特",
+                "kr": "팔레트"
+            },
+            "costume_name": {
+                "en": "Miracle Present",
+                "cn": "奇迹馈赠",
+                "jp": "ミラクル・プレゼント",
+                "tw": "奇蹟贈禮",
+                "kr": "미라클 프레젠트"
+            },
+            "skin_type": "special",
+            "grade": 5,
+            "element": "dark",
+            "assets": {
+                "head_image": "icon_char004292_241.png",
+                "character_image": "illust_inven_char004292_235.png",
+                "skill_image": "illust_skill_char004292_235.png"
+            }
+        },
+        {
+            "id": "068002",
+            "character": "Valze",
+            "costume": "Dominant Santa",
+            "is_collab": false,
+            "cutscene": true,
+            "standing": true,
+            "dating_id": null,
+            "character_image": "illust_inven_char068002_236.png",
+            "skill_preview_image": "illust_skill_char068002_236.png",
+            "release_date": "2026-12-17",
+            "gender": "female",
+            "costume_id": "068002",
+            "character_id": 680,
+            "character_name": {
+                "en": "Valze",
+                "cn": "斐杰",
+                "jp": "バルゼ",
+                "tw": "斐傑",
+                "kr": "발제"
+            },
+            "costume_name": {
+                "en": "Dominant Santa",
+                "cn": "禁忌圣诞",
+                "jp": "ドミナント・サンタ",
+                "tw": "聖誕主宰",
+                "kr": "도미넌트 산타"
+            },
+            "skin_type": "normal",
+            "grade": 5,
+            "element": "dark",
+            "assets": {
+                "head_image": "icon_char068002_242.png",
+                "character_image": "illust_inven_char068002_236.png",
+                "skill_image": "illust_skill_char068002_236.png"
+            }
+        },
+        {
+            "id": "068092",
+            "character": "Valze",
+            "costume": "Ace Hunter",
+            "is_collab": false,
+            "cutscene": true,
+            "standing": true,
+            "dating_id": null,
+            "character_image": "illust_inven_char068092_237.png",
+            "skill_preview_image": "illust_skill_char068092_237.png",
+            "release_date": "2026-12-17",
+            "gender": "female",
+            "costume_id": "068092",
+            "character_id": 680,
+            "character_name": {
+                "en": "Valze",
+                "cn": "斐杰",
+                "jp": "バルゼ",
+                "tw": "斐傑",
+                "kr": "발제"
+            },
+            "costume_name": {
+                "en": "Ace Hunter",
+                "cn": "王牌猎人",
+                "jp": "エースハンター",
+                "tw": "王牌獵人",
+                "kr": "에이스 헌터"
+            },
+            "skin_type": "special",
+            "grade": 5,
+            "element": "dark",
+            "assets": {
+                "head_image": "icon_char068092_243.png",
+                "character_image": "illust_inven_char068092_237.png",
+                "skill_image": "illust_skill_char068092_237.png"
+            }
         }
     ],
     "dating": {
@@ -7950,6 +8061,7 @@
         "20": "061302",
         "21": "065193",
         "22": "067902",
-        "23": "067592"
+        "23": "067592",
+        "24": "061103"
     }
 }
