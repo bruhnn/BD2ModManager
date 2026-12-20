@@ -25,6 +25,16 @@ type Release = {
 
 const versions: Release[] = [
     {
+        version: '4.5.2',
+        highlights: [],
+        changelog: [
+            'whatsNew.release452.restoreMods',
+            'whatsNew.release452.missingModsFolder',
+            'whatsNew.release452.brokenDefaultProfile',
+            'whatsNew.release452.gameDataTimeout'
+        ]
+    },
+    {
         version: '4.5.1',
         highlights: [],
         changelog: [

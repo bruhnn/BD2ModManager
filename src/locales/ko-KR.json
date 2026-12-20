@@ -5,6 +5,12 @@
         "versionEnd": "{version} 업데이트 내용 끝",
         "changelog": "변경 사항",
         "allReleases": "모든 릴리스",
+        "release452": {
+            "restoreMods": "'모드 동기화' 메뉴에 '게임에서 활성화된 모드 복원'을 추가했습니다. Windows 재설치 등으로 프로필이 사라졌을 때 게임 폴더에 남아 있는 모드를 활성화합니다 (issue #136).",
+            "missingModsFolder": "모드 폴더를 찾을 수 없을 때 시작 시 앱이 강제 종료되는 문제를 수정했습니다 (issue #135).",
+            "brokenDefaultProfile": "기본 프로필 파일이 손상되었을 때 시작 시 앱이 강제 종료되는 문제를 수정했습니다. 손상된 파일은 백업으로 남겨집니다 (issue #137).",
+            "gameDataTimeout": "이미지 다운로드 시간이 초과되면 게임 데이터 업데이트가 실패하는 문제를 수정했습니다."
+        },
         "release451": {
             "portraits": "새 캐릭터의 전신 일러스트가 자동으로 다운로드되어 앱 업데이트를 기다리지 않아도 표시됩니다.",
             "newCharacters": "새 캐릭터 3명을 추가했습니다."

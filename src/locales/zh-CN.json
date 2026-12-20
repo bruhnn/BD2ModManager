@@ -5,6 +5,12 @@
         "versionEnd": "{version} 版本结束",
         "changelog": "更新日志",
         "allReleases": "所有版本",
+        "release452": {
+            "restoreMods": "在“同步模组”菜单中新增了“从游戏恢复已启用的模组”。如果配置文件丢失（例如重装 Windows 后），它会启用仍在游戏文件夹中的模组（issue #136）。",
+            "missingModsFolder": "修复了找不到模组文件夹时启动崩溃的问题（issue #135）。",
+            "brokenDefaultProfile": "修复了默认配置文件损坏时启动崩溃的问题。损坏的文件会保留为备份（issue #137）。",
+            "gameDataTimeout": "修复了图片下载超时导致游戏数据更新失败的问题。"
+        },
         "release451": {
             "portraits": "新角色的全身像现在会自动下载，无需等待应用更新即可显示。",
             "newCharacters": "新增 3 个角色。"

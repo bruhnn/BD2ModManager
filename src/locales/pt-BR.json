@@ -5,6 +5,12 @@
         "versionEnd": "Fim da versão {version}",
         "changelog": "Alterações",
         "allReleases": "Todas as versões",
+        "release452": {
+            "restoreMods": "Adicionado \"Restaurar Mods Ativados do Jogo\" ao menu Sincronizar Mods. Se seus perfis foram perdidos, por exemplo depois de reinstalar o Windows, ele ativa os mods que ainda estão na pasta do jogo (issue #136).",
+            "missingModsFolder": "Corrigido um travamento ao iniciar quando a pasta de mods não é encontrada (issue #135).",
+            "brokenDefaultProfile": "Corrigido um travamento ao iniciar quando o arquivo do perfil padrão está corrompido. O arquivo corrompido é mantido como backup (issue #137).",
+            "gameDataTimeout": "Corrigida a atualização dos dados do jogo falhando quando o download de uma imagem excedia o tempo limite."
+        },
         "release451": {
             "portraits": "Os retratos de novos personagens agora são baixados automaticamente, sem precisar esperar uma atualização do app.",
             "newCharacters": "Adicionados 3 novos personagens."

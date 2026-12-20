@@ -5,6 +5,12 @@
         "versionEnd": "{version} 版本結束",
         "changelog": "更新紀錄",
         "allReleases": "所有版本",
+        "release452": {
+            "restoreMods": "在「同步模組」選單中新增了「從遊戲還原已啟用的模組」。如果設定檔遺失（例如重灌 Windows 後），它會啟用仍在遊戲資料夾中的模組（issue #136）。",
+            "missingModsFolder": "修正了找不到模組資料夾時啟動當機的問題（issue #135）。",
+            "brokenDefaultProfile": "修正了預設設定檔損壞時啟動當機的問題。損壞的檔案會保留為備份（issue #137）。",
+            "gameDataTimeout": "修正了圖片下載逾時導致遊戲資料更新失敗的問題。"
+        },
         "release451": {
             "portraits": "新角色的全身像現在會自動下載，不必等待應用程式更新即可顯示。",
             "newCharacters": "新增 3 個角色。"

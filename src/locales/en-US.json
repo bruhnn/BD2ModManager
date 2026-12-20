@@ -5,6 +5,12 @@
         "versionEnd": "End of {version}",
         "changelog": "Changelog",
         "allReleases": "All releases",
+        "release452": {
+            "restoreMods": "Added \"Restore Enabled Mods from Game\" to the Sync Mods menu. If your profiles were lost, for example after reinstalling Windows, it enables the mods that are still in the game folder (issue #136).",
+            "missingModsFolder": "Fixed a crash on startup when the mods folder is not found (issue #135).",
+            "brokenDefaultProfile": "Fixed a crash on startup when the default profile file is broken. The broken file is kept as a backup (issue #137).",
+            "gameDataTimeout": "Fixed the game data update failing when an image download timed out."
+        },
         "release451": {
             "portraits": "Portraits of new characters now download automatically, so they show without waiting for an app update.",
             "newCharacters": "Added 3 new characters."
