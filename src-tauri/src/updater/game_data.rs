@@ -26,13 +26,26 @@ impl Serialize for GameDataUpdateError {
     }
 }
 
-const CHARACTERS_URL: &str = "https://raw.githubusercontent.com/bruhnn/BD2ModManager/refs/heads/main/src-tauri/data/characters.json";
-const CHARACTER_IMAGES_BASE_URL: &str = "https://raw.githubusercontent.com/bruhnn/BD2ModManager/refs/heads/main/public/characters/";
+const REPOSITORY_BASE_URLS: [&str; 2] = [
+    "https://raw.githubusercontent.com/bruhnn/BD2ModManager/refs/heads/main/",
+    "https://cdn.jsdelivr.net/gh/bruhnn/BD2ModManager@main/",
+];
+const CHARACTERS_PATH: &str = "src-tauri/data/characters.json";
+const CHARACTER_IMAGES_PATH: &str = "public/characters/";
 const CHARACTER_IMAGE_FOLDERS: [(&str, &str); 3] = [
     ("standing", "webp"),
     ("heads", "png"),
     ("portraits", "webp"),
 ];
+
+async fn fetch_json(client: &reqwest::Client, url: &str) -> Result<serde_json::Value, String> {
+    let response = client.get(url).send().await.map_err(|e| e.to_string())?;
+    let response = response.error_for_status().map_err(|e| e.to_string())?;
+    response
+        .json::<serde_json::Value>()
+        .await
+        .map_err(|e| e.to_string())
+}
 
 async fn fetch_latest_characters_data() -> Result<(String, serde_json::Value), GameDataUpdateError>
 {
@@ -41,22 +54,69 @@ async fn fetch_latest_characters_data() -> Result<(String, serde_json::Value), G
         .build()
         .map_err(|e| GameDataUpdateError::CheckFailed(e.to_string()))?;
 
-    let json = client
-        .get(CHARACTERS_URL)
-        .send()
-        .await
-        .map_err(|e| GameDataUpdateError::CheckFailed(e.to_string()))?
-        .json::<serde_json::Value>()
-        .await
-        .map_err(|e| GameDataUpdateError::InvalidData(e.to_string()))?;
+    let mut errors = Vec::new();
 
-    let version = json
-        .get("version")
-        .and_then(|v| v.as_str())
-        .unwrap_or("0.0.0")
-        .to_string();
+    for base_url in REPOSITORY_BASE_URLS {
+        let url = format!("{base_url}{CHARACTERS_PATH}");
 
-    Ok((version, json))
+        match fetch_json(&client, &url).await {
+            Ok(json) => {
+                let version = json
+                    .get("version")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("0.0.0")
+                    .to_string();
+
+                return Ok((version, json));
+            }
+            Err(e) => {
+                warn!("Failed to get characters data from {url}: {e}");
+                errors.push(e);
+            }
+        }
+    }
+
+    Err(GameDataUpdateError::CheckFailed(errors.join("; ")))
+}
+
+async fn download_character_image(
+    client: &reqwest::Client,
+    image_path: &str,
+) -> Result<Option<Vec<u8>>, String> {
+    let mut errors = Vec::new();
+
+    for base_url in REPOSITORY_BASE_URLS {
+        let url = format!("{base_url}{CHARACTER_IMAGES_PATH}{image_path}");
+
+        let response = match client.get(&url).send().await {
+            Ok(response) => response,
+            Err(e) => {
+                warn!("Failed to download {url}: {e}");
+                errors.push(e.to_string());
+                continue;
+            }
+        };
+
+        if response.status() == reqwest::StatusCode::NOT_FOUND {
+            return Ok(None);
+        }
+
+        if !response.status().is_success() {
+            warn!("Failed to download {url}: status {}", response.status());
+            errors.push(format!("status {}", response.status()));
+            continue;
+        }
+
+        match response.bytes().await {
+            Ok(bytes) => return Ok(Some(bytes.to_vec())),
+            Err(e) => {
+                warn!("Failed to download {url}: {e}");
+                errors.push(e.to_string());
+            }
+        }
+    }
+
+    Err(errors.join("; "))
 }
 
 fn get_local_characters_version(app_handle: &tauri::AppHandle) -> Option<String> {
@@ -153,28 +213,23 @@ async fn download_missing_assets(
     for (character_id, folder, file_name) in missing_images.iter() {
         debug!("Downloading missing character image {folder}/{file_name}");
 
-        let url = format!("{CHARACTER_IMAGES_BASE_URL}{folder}/{file_name}");
-        let response = client.get(&url).send().await.map_err(|e| {
-            GameDataUpdateError::DownloadFailed(format!("{folder} image for {character_id}: {e}"))
-        })?;
+        let image_path = format!("{folder}/{file_name}");
 
-        if response.status().is_success() {
-            let bytes = response.bytes().await.map_err(|e| {
-                GameDataUpdateError::DownloadFailed(format!(
-                    "{folder} image for {character_id}: {e}"
-                ))
-            })?;
-
-            tokio::fs::write(assets_dir.join(folder).join(file_name), &bytes)
-                .await
-                .map_err(|e| {
-                    GameDataUpdateError::SaveFailed(format!(
-                        "{folder} image for {character_id}: {e}"
-                    ))
-                })?;
-            downloaded = true;
-        } else {
-            warn!("Character image not found for {character_id} at URL: {url}");
+        // A failed image is skipped, so one slow download doesn't stop the update.
+        // It is downloaded again the next time the game data is checked.
+        match download_character_image(&client, &image_path).await {
+            Ok(Some(bytes)) => {
+                tokio::fs::write(assets_dir.join(folder).join(file_name), &bytes)
+                    .await
+                    .map_err(|e| {
+                        GameDataUpdateError::SaveFailed(format!(
+                            "{folder} image for {character_id}: {e}"
+                        ))
+                    })?;
+                downloaded = true;
+            }
+            Ok(None) => warn!("Character image not found: {image_path}"),
+            Err(e) => warn!("Skipping {folder} image for {character_id}: {e}"),
         }
 
         current += 1;
