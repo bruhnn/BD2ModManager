@@ -1,6 +1,6 @@
 use std::{
     collections::HashMap,
-    fs::{create_dir, read_to_string, File},
+    fs::{create_dir, read_to_string, rename},
     io::Write,
     path::PathBuf,
 };
@@ -42,10 +42,10 @@ impl ProfileManager {
             enabled_mods: Vec::new(),
         };
 
-        self._create_profile_json(&default_profile)?;
+        // keep it even if saving fails, so there is always a profile to make active
         self.profiles
-            .insert(default_profile.id.clone(), default_profile);
-        Ok(())
+            .insert(default_profile.id.clone(), default_profile.clone());
+        self._create_profile_json(&default_profile)
     }
 
     fn _create_profile_json(&mut self, profile: &Profile) -> Result<(), ProfileError> {
@@ -61,25 +61,7 @@ impl ProfileManager {
 
         info!("Creating Profile -> {:?}", path);
 
-        let file = File::create(&path).map_err(|source| {
-            error!("Failed to create profile JSON '{}': {:?}", profile.name, source);
-            ProfileError::CreateFailed {
-                profile_name: profile.name.clone(),
-                source,
-            }
-        })?;
-
-        serde_json::to_writer_pretty(&file, profile).map_err(|source| {
-            error!("Failed to write profile JSON '{}': {:?}", profile.name, source);
-            ProfileError::SerializeFailed {
-                profile_name: profile.name.clone(),
-                source,
-            }
-        })?;
-
-        info!("Profile created successfully -> {:?}", profile);
-
-        Ok(())
+        self.save_profile(profile)
     }
 
     pub fn save_profile(&self, profile: &Profile) -> Result<(), ProfileError> {
@@ -115,6 +97,14 @@ impl ProfileManager {
             }
         })?;
 
+        tmp.as_file().sync_all().map_err(|source| {
+            error!("Failed to write profile json {:?} to disk: {}", path, source);
+            ProfileError::SaveFailed {
+                profile_name: profile.name.clone(),
+                source,
+            }
+        })?;
+
         tmp.persist(&path).map_err(|e| ProfileError::SaveFailed {
             profile_name: profile.name.clone(),
             source: e.error,
@@ -138,6 +128,9 @@ impl ProfileManager {
             };
         }
 
+        let default_path = self.directory.join(format!("{}.json", Self::DEFAULT_PROFILE_ID));
+        let mut default_is_broken = false;
+
         if let Ok(entries) = read_dir(&self.directory) {
             entries
                 .filter_map(Result::ok)
@@ -153,8 +146,9 @@ impl ProfileManager {
 
                     debug!("Profile found {:?}", path);
 
-                    if let Ok(data) = read_to_string(&path) {
-                        match serde_json::from_str::<Profile>(&data) {
+                    match read_to_string(&path) {
+                        Err(error) => warn!("Failed to read profile {:?}: {}", path, error),
+                        Ok(data) => match serde_json::from_str::<Profile>(&data) {
                             Ok(mut profile) => {
                                 info!("Profile {} ({}) was loaded.", profile.name, profile.id);
 
@@ -170,14 +164,33 @@ impl ProfileManager {
 
                                 self.profiles.insert(profile.id.clone(), profile);
                             }
-                            Err(error) => warn!("Failed to parse profile {:?}: {}", path, error),
-                        }
+                            Err(error) => {
+                                warn!("Failed to parse profile {:?}: {}", path, error);
+                                if path == default_path {
+                                    default_is_broken = true;
+                                }
+                            }
+                        },
                     }
                 });
         }
 
         if self.profiles.get(Self::DEFAULT_PROFILE_ID).is_none() {
             warn!("Default profile not found. Creating a new.");
+
+            // keep the broken file as a backup so a new default.json can be created
+            if default_is_broken {
+                let broken_path = self.directory.join(format!(
+                    "{}.json.broken-{}",
+                    Self::DEFAULT_PROFILE_ID,
+                    Utc::now().format("%Y%m%d-%H%M%S")
+                ));
+                warn!("Could not load {:?}, moving it to {:?}", default_path, broken_path);
+                if let Err(error) = rename(&default_path, &broken_path) {
+                    error!("Failed to move {:?}: {}", default_path, error);
+                }
+            }
+
             if let Err(error) = self._create_default_profile() {
                 error!("Failed to create default profile: {}", error);
             }

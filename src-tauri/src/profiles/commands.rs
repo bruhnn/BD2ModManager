@@ -11,15 +11,17 @@ pub struct ProfilesResult {
 }
 
 #[tauri::command]
-pub fn get_profiles(state: tauri::State<AppState>) -> ProfilesResult {
+pub fn get_profiles(state: tauri::State<AppState>) -> Result<ProfilesResult, ProfileError> {
     let mut mod_manager = state.mod_manager.lock().unwrap();
     let profiles: Vec<Profile> = mod_manager.get_profiles();
-    let active_profile: Profile = mod_manager.get_active_profile().unwrap().clone();
+    let Some(active_profile) = mod_manager.get_active_profile() else {
+        return Err(ProfileError::NoActiveProfile);
+    };
 
-    ProfilesResult {
-        active_profile: active_profile,
+    Ok(ProfilesResult {
+        active_profile: active_profile.clone(),
         profiles: profiles,
-    }
+    })
 }
 
 #[tauri::command]
