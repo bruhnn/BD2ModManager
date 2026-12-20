@@ -205,9 +205,9 @@ pub fn run() {
             ensure_dir_exists(&profiles_dir).unwrap_or_else(|e| {
                 panic!("Failed to create profiles folder {}: {e}", profiles_dir.display())
             });
-            ensure_dir_exists(&staging_dir).unwrap_or_else(|e| {
-                panic!("Failed to create mods folder {}: {e}", staging_dir.display())
-            });
+            if let Err(e) = ensure_dir_exists(&staging_dir) {
+                warn!("Failed to create mods folder {}: {e}", staging_dir.display());
+            }
 
             let profile_manager: ProfileManager = ProfileManager::new(profiles_dir);
 

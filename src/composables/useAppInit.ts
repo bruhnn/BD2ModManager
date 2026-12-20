@@ -8,12 +8,16 @@ import { globalModals } from "./useGlobalModals";
 import { useGameStore } from "../stores/game";
 import { useSupporterStore } from "../stores/supporter";
 import { useLocalStorage } from "@vueuse/core";
+import { useNotificationStore } from "../stores/notification";
+import { useI18n } from "vue-i18n";
 
 export function useAppInitializer() {
   const loggingStore = useLoggingStore();
   const settingsStore = useSettingsStore();
   const modsStore = useModsStore();
   const gameStore = useGameStore()
+  const notificationStore = useNotificationStore()
+  const { t } = useI18n()
   const skipUpdateVersion = useLocalStorage('skipUpdateVersion', '')
 
   const {
@@ -55,7 +59,19 @@ export function useAppInitializer() {
       useSupporterStore().load(),
     ]);
 
-    await modsStore.discoverMods()
+    try {
+      await modsStore.discoverMods()
+    } catch (error) {
+      loggingStore.logError("Failed to discover mods:", error)
+
+      if (!settingsStore.settings.useGameFolderAsStaging) {
+        notificationStore.add({
+          type: "error",
+          title: t("modsTab.notifications.openStagingModsFolder.error.notFound.title"),
+          message: t("modsTab.notifications.openStagingModsFolder.error.notFound.message", { stagingDir: settingsStore.settings.stagingDirectory }),
+        })
+      }
+    }
     await gameStore.refresh()
 
     const isFirstLaunch = settingsStore.settings.isFirstLaunch
