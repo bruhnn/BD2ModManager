@@ -421,6 +421,7 @@
             "syncMods": "Sync Mods",
             "unsyncMods": "Unsync Mods",
             "syncModsAndRemoveUnmanaged": "Sync and Remove Unmanaged Mods",
+            "restoreEnabledModsFromGame": "Restore Enabled Mods from Game",
             "unsyncModsAndRemoveUnmanaged": "Unsync and Remove Unmanaged Mods"
         },
         "modLoader": {
@@ -562,6 +563,23 @@
                 },
                 "error": {
                     "title": "Unsync Failed"
+                }
+            },
+            "restoreEnabledMods": {
+                "success": {
+                    "title": "Mods Restored",
+                    "message": "Enabled {count} mod that was already in the game folder. | Enabled {count} mods that were already in the game folder."
+                },
+                "skipped": {
+                    "title": "Some mods were skipped",
+                    "message": "{count} mod in the game folder was not enabled because it isn't in your mods folder or has errors. | {count} mods in the game folder were not enabled because they aren't in your mods folder or have errors."
+                },
+                "noChanges": {
+                    "title": "Nothing to Restore",
+                    "message": "No disabled mods were found in the game folder."
+                },
+                "error": {
+                    "title": "Restore Failed"
                 }
             },
             "renameMod": {

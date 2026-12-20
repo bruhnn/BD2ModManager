@@ -269,6 +269,7 @@ pub fn run() {
             mods::commands::get_mods,
             mods::commands::enable_mods,
             mods::commands::disable_mods,
+            mods::commands::restore_enabled_mods_from_game,
             mods::commands::delete_mods,
             mods::commands::rename_mod,
             mods::commands::set_mod_author,

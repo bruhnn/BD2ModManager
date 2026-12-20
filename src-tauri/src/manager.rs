@@ -1,11 +1,18 @@
 use std::{collections::{HashMap, HashSet}, path::{Path, PathBuf}};
 use log::{info, error, warn, debug};
+use serde::Serialize;
 use tauri::{AppHandle, Emitter};
 
-use crate::{errors::AppError, utils::files::copy_dir_all, mods::{self, BD2Mod, delete::ModDeleteError, install::{self, ExistingModAction, InstallResult, ModInstallError}, metadata::{MetadataError, ModMetadataStore}, rename::ModRenameError, sync::{ModSyncError, SyncMethod, SyncResult}, types::BD2ModError}, profiles::{ProfileManager, types::{Profile, ProfileError}}};
+use crate::{errors::AppError, utils::files::copy_dir_all, mods::{self, BD2Mod, delete::ModDeleteError, install::{self, ExistingModAction, InstallResult, ModInstallError}, metadata::{MetadataError, ModMetadataStore}, rename::ModRenameError, sync::{ModSyncError, SyncManifest, SyncMethod, SyncResult, SyncedMod}, types::BD2ModError}, profiles::{ProfileManager, types::{Profile, ProfileError}}};
 
 // sibling of BrownDustX/mods where disabled mods go when the game folder is the staging
 pub const DISABLED_FOLDER: &str = "mods_disabled";
+
+#[derive(Serialize)]
+pub struct RestoreModsResult {
+    pub enabled: usize,
+    pub skipped: usize,
+}
 
 // moves the mod folder between BrownDustX/mods and BrownDustX/mods_disabled
 fn move_mod_between_folders(bd2mod: &mut BD2Mod, base: &Path, enabled: bool) -> std::io::Result<()> {
@@ -262,6 +269,125 @@ impl BD2ModManager {
 
     pub fn disable_mods(&mut self, mod_names: Vec<String>, game_folder: Option<&Path>) -> Result<Vec<BD2Mod>, AppError> {
         self.change_mods_state(mod_names, false, game_folder)
+    }
+
+    pub fn restore_enabled_mods_from_game(&mut self, game_dir: &Path) -> Result<RestoreModsResult, AppError> {
+        let game_mods_path = game_dir.join("BepInEx/plugins/BrownDustX/mods/BD2MM");
+        let manifest_path = game_dir.join(".bd2mm.json");
+        let manifest = mods::sync::load_manifest(&manifest_path)?;
+
+        let mut in_game: Vec<String> = Vec::new();
+        let mut found_by_folder: Vec<String> = Vec::new();
+        let mut skipped = 0;
+
+        if let Some(manifest) = &manifest {
+            for entry in &manifest.synced_mods {
+                if !game_mods_path.join(&entry.game_folder).exists() {
+                    continue;
+                }
+                let mod_name = entry.mod_name.replace('\\', "/");
+                let staging_name = if self.cached_mods.contains_key(&mod_name) {
+                    Some(mod_name)
+                } else {
+                    self.cached_mods.keys().find(|name| name.eq_ignore_ascii_case(&mod_name)).cloned()
+                };
+
+                match staging_name {
+                    Some(name) if !in_game.contains(&name) => in_game.push(name),
+                    Some(_) => {}
+                    None => skipped += 1,
+                }
+            }
+        }
+
+        for bd2mod in self.cached_mods.values() {
+            let is_unmanaged_copy = bd2mod.errors.contains(&BD2ModError::UnmanagedButInStaging);
+            if is_unmanaged_copy
+                && !in_game.contains(&bd2mod.name)
+                && game_mods_path.join(mods::utils::game_folder_name(&bd2mod.name)).exists()
+            {
+                in_game.push(bd2mod.name.clone());
+                found_by_folder.push(bd2mod.name.clone());
+            }
+        }
+
+        let mut to_enable: Vec<String> = Vec::new();
+        let mut to_manage: Vec<String> = Vec::new();
+        for mod_name in in_game {
+            let bd2mod = &self.cached_mods[&mod_name];
+            let has_errors = bd2mod.errors.iter().any(|error| {
+                !matches!(error, BD2ModError::UnmanagedButInStaging | BD2ModError::SpineVersion41)
+            });
+
+            if has_errors {
+                skipped += 1;
+                continue;
+            }
+            if found_by_folder.contains(&mod_name) {
+                to_manage.push(mod_name.clone());
+            }
+            if !bd2mod.enabled {
+                to_enable.push(mod_name);
+            }
+        }
+
+        if !to_enable.is_empty() {
+            let Some(active_profile) = self.profile_manager.get_active_profile() else {
+                return Err(ProfileError::NoActiveProfile.into());
+            };
+
+            let mut profile = active_profile.clone();
+            for mod_name in &to_enable {
+                profile.set_mod_state(mod_name, true);
+            }
+            self.profile_manager.save_profile(&profile)?;
+
+            if let Some(active_profile) = self.profile_manager.get_active_profile() {
+                *active_profile = profile;
+            }
+            for mod_name in &to_enable {
+                if let Some(bd2mod) = self.cached_mods.get_mut(mod_name) {
+                    bd2mod.enabled = true;
+                }
+            }
+        }
+
+        if !to_manage.is_empty() {
+            let mut manifest = manifest.unwrap_or(SyncManifest {
+                method: SyncMethod::Symlink,
+                synced_mods: Vec::new(),
+                synced_at: chrono::Utc::now(),
+            });
+            for mod_name in &to_manage {
+                let game_folder = mods::utils::game_folder_name(mod_name);
+                let method = if game_mods_path.join(&game_folder).is_symlink() {
+                    SyncMethod::Symlink
+                } else {
+                    SyncMethod::Copy
+                };
+                let name_key = mod_name.to_lowercase();
+                let folder_key = game_folder.to_lowercase();
+                if manifest.synced_mods.iter().any(|entry| entry.game_folder.replace('\\', "/").to_lowercase() == folder_key) {
+                    continue;
+                }
+                manifest.synced_mods.retain(|entry| entry.mod_name.replace('\\', "/").to_lowercase() != name_key);
+                manifest.synced_mods.push(SyncedMod {
+                    mod_name: mod_name.clone(),
+                    game_folder,
+                    method,
+                });
+            }
+            if let Err(error) = mods::sync::save_manifest(&manifest_path, manifest) {
+                warn!("Failed to add the restored mods to the sync manifest: {}", error);
+            }
+        }
+
+        info!("Restored {} enabled mod(s) from the game folder, skipped {}, now managing {}", to_enable.len(), skipped, to_manage.len());
+
+        Ok(RestoreModsResult {
+            enabled: to_enable.len(),
+            skipped,
+        })
     }
 
     // profile

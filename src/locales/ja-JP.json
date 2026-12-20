@@ -419,6 +419,7 @@
             "syncMods": "MODを同期",
             "unsyncMods": "MODの同期を解除",
             "syncModsAndRemoveUnmanaged": "同期して未管理のMODを削除",
+            "restoreEnabledModsFromGame": "ゲームから有効なMODを復元",
             "unsyncModsAndRemoveUnmanaged": "同期を解除して未管理のMODを削除",
             "openGameFolder": "ゲームフォルダを開く",
             "openGameModsFolder": "ゲームの Mod フォルダを開く"
@@ -562,6 +563,23 @@
                 },
                 "error": {
                     "title": "同期解除に失敗しました"
+                }
+            },
+            "restoreEnabledMods": {
+                "success": {
+                    "title": "MODを復元しました",
+                    "message": "ゲームフォルダーにあった{count}個のMODを有効にしました。"
+                },
+                "skipped": {
+                    "title": "一部のMODをスキップしました",
+                    "message": "ゲームフォルダーにある{count}個のMODは、MODフォルダーにないかエラーがあるため有効にしませんでした。"
+                },
+                "noChanges": {
+                    "title": "復元するMODはありません",
+                    "message": "ゲームフォルダーに無効になっているMODは見つかりませんでした。"
+                },
+                "error": {
+                    "title": "復元に失敗しました"
                 }
             },
             "renameMod": {

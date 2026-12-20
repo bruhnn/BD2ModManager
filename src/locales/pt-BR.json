@@ -419,6 +419,7 @@
             "syncMods": "Sincronizar Mods",
             "unsyncMods": "Dessincronizar Mods",
             "syncModsAndRemoveUnmanaged": "Sincronizar e Remover Mods Não Gerenciados",
+            "restoreEnabledModsFromGame": "Restaurar Mods Ativados do Jogo",
             "unsyncModsAndRemoveUnmanaged": "Dessincronizar e Remover Mods Não Gerenciados",
             "openGameFolder": "Abrir Pasta do Jogo",
             "openGameModsFolder": "Abrir Pasta de Mods do Jogo"
@@ -562,6 +563,23 @@
                 },
                 "error": {
                     "title": "Falha na Dessincronização"
+                }
+            },
+            "restoreEnabledMods": {
+                "success": {
+                    "title": "Mods Restaurados",
+                    "message": "{count} mod que já estava na pasta do jogo foi ativado. | {count} mods que já estavam na pasta do jogo foram ativados."
+                },
+                "skipped": {
+                    "title": "Alguns mods foram ignorados",
+                    "message": "{count} mod na pasta do jogo não foi ativado porque não está na sua pasta de mods ou tem erros. | {count} mods na pasta do jogo não foram ativados porque não estão na sua pasta de mods ou têm erros."
+                },
+                "noChanges": {
+                    "title": "Nada para Restaurar",
+                    "message": "Nenhum mod desativado foi encontrado na pasta do jogo."
+                },
+                "error": {
+                    "title": "Falha ao Restaurar"
                 }
             },
             "renameMod": {

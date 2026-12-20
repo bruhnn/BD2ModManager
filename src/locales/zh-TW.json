@@ -419,6 +419,7 @@
             "syncMods": "同步模組",
             "unsyncMods": "取消同步模組",
             "syncModsAndRemoveUnmanaged": "同步並移除未管理的模組",
+            "restoreEnabledModsFromGame": "從遊戲還原已啟用的模組",
             "unsyncModsAndRemoveUnmanaged": "取消同步並移除未管理的模組",
             "openGameFolder": "開啟遊戲資料夾",
             "openGameModsFolder": "開啟遊戲 Mod 資料夾"
@@ -562,6 +563,23 @@
                 },
                 "error": {
                     "title": "取消同步失敗"
+                }
+            },
+            "restoreEnabledMods": {
+                "success": {
+                    "title": "模組已還原",
+                    "message": "已啟用遊戲資料夾中的 {count} 個模組。"
+                },
+                "skipped": {
+                    "title": "部分模組已略過",
+                    "message": "遊戲資料夾中有 {count} 個模組未啟用，因為它們不在你的模組資料夾中或有錯誤。"
+                },
+                "noChanges": {
+                    "title": "沒有可還原的模組",
+                    "message": "在遊戲資料夾中沒有找到未啟用的模組。"
+                },
+                "error": {
+                    "title": "還原失敗"
                 }
             },
             "renameMod": {

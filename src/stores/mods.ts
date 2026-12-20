@@ -63,6 +63,11 @@ export interface DeleteModsResult {
     failed: Record<string, ModDeleteError>,
 }
 
+export interface RestoreModsResult {
+    enabled: number,
+    skipped: number,
+}
+
 export type ExistingModAction = 'overwrite' | 'merge' | 'keepBoth'
 
 export interface ModVersionInfo {
@@ -271,6 +276,17 @@ export const useModsStore = defineStore('mods', () => {
 
             throw error
         }
+    }
+
+    async function restoreEnabledModsFromGame(): Promise<RestoreModsResult> {
+        const result = await invoke<RestoreModsResult>("restore_enabled_mods_from_game")
+        try {
+            await discoverMods()
+            await useProfilesStore().loadProfiles()
+        } catch (error) {
+            loggingStore.logError('Failed to refresh mods after restoring enabled mods:', error)
+        }
+        return result
     }
 
     async function disableMods(modNames: string[]): Promise<BD2Mod[]> {
@@ -507,6 +523,7 @@ export const useModsStore = defineStore('mods', () => {
         applyPreviewModChanges,
         enableMods,
         disableMods,
+        restoreEnabledModsFromGame,
         previewMods,
         installMod,
         restoreModBackup,

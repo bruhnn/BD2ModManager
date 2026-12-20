@@ -1,7 +1,7 @@
 use std::{collections::HashMap, path::PathBuf};
 
 use crate::{
-    errors::AppError, mods::{BD2Mod, delete::ModDeleteError, install::{ExistingModAction, InstallResult}, preview::{PreviewError, is_texture_mod, preview_image}, spine::{ConvertProgress, ConvertResult, OldSpineMod, convert_mods as convert_old_spine_mods_in_staging, default_backup_dir, extract_converter, find_old_spine_mods, is_valid_backup_dir}, sync::{SyncMethod, SyncResult}, types::BD2ModError}, previewer::{self, commands::open_previewer_window}, utils::path::{get_game_dir, get_game_folder_base, get_staging_dir, get_tools_dir},
+    errors::AppError, manager::RestoreModsResult, mods::{BD2Mod, delete::ModDeleteError, install::{ExistingModAction, InstallResult}, preview::{PreviewError, is_texture_mod, preview_image}, spine::{ConvertProgress, ConvertResult, OldSpineMod, convert_mods as convert_old_spine_mods_in_staging, default_backup_dir, extract_converter, find_old_spine_mods, is_valid_backup_dir}, sync::{SyncMethod, SyncResult}, types::BD2ModError}, previewer::{self, commands::open_previewer_window}, utils::path::{get_game_dir, get_game_folder_base, get_staging_dir, get_tools_dir},
 };
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager, ipc::Channel};
@@ -67,6 +67,32 @@ pub fn disable_mods(
     let game_folder = get_game_folder_base(&state.config.lock().unwrap());
     let mut mod_manager = state.mod_manager.lock().unwrap();
     mod_manager.disable_mods(mod_names, game_folder.as_deref())
+}
+
+#[tauri::command]
+pub fn restore_enabled_mods_from_game(state: tauri::State<AppState>) -> Result<RestoreModsResult, AppError> {
+    let config = state.config.lock().unwrap().clone();
+    if config.use_game_folder_as_staging {
+        return Err(AppError::SyncDisabledInGameFolder);
+    }
+    let Some(game_dir) = get_game_dir(&config) else {
+        return Err(AppError::GameDirectoryNotSet);
+    };
+
+    let mut mod_manager = state.mod_manager.lock().unwrap();
+    mod_manager
+        .discover_mods(
+            &get_staging_dir(&config),
+            &Some(game_dir.clone()),
+            config.search_mods_recursively,
+            None,
+            false,
+        )
+        .map_err(|error| {
+            error!("Failed to discover staging mods: {}", error);
+            AppError::Unknown(error.to_string())
+        })?;
+    mod_manager.restore_enabled_mods_from_game(&game_dir)
 }
 
 #[tauri::command]

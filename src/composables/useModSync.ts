@@ -252,11 +252,55 @@ export function useModSync() {
         }
     }
 
-    // should issyncneeded be here?
+    async function restoreEnabledModsFromGame() {
+        if (modsStore.isSyncing) return
+
+        try {
+            const result = await modsStore.restoreEnabledModsFromGame()
+
+            if (result.enabled === 0 && result.skipped === 0) {
+                notificationStore.add({
+                    type: 'info',
+                    closable: true,
+                    title: t('modsTab.notifications.restoreEnabledMods.noChanges.title'),
+                    message: t('modsTab.notifications.restoreEnabledMods.noChanges.message'),
+                    duration: 5000,
+                })
+            }
+
+            if (result.enabled > 0) {
+                notificationStore.add({
+                    type: 'success',
+                    closable: true,
+                    title: t('modsTab.notifications.restoreEnabledMods.success.title'),
+                    message: t('modsTab.notifications.restoreEnabledMods.success.message', { count: result.enabled }, result.enabled),
+                    persist: true,
+                })
+            }
+
+            if (result.skipped > 0) {
+                notificationStore.add({
+                    type: 'warn',
+                    closable: true,
+                    title: t('modsTab.notifications.restoreEnabledMods.skipped.title'),
+                    message: t('modsTab.notifications.restoreEnabledMods.skipped.message', { count: result.skipped }, result.skipped),
+                })
+            }
+        } catch (error) {
+            loggingStore.logError("Failed to restore enabled mods from the game folder:", error)
+            notificationStore.add({
+                type: 'error',
+                closable: true,
+                title: t('modsTab.notifications.restoreEnabledMods.error.title'),
+                message: getErrorMessage(t, error),
+            })
+        }
+    }
 
     return {
         // isSyncing: readonly(isSyncing),
         syncMods,
         unsyncMods,
+        restoreEnabledModsFromGame,
     }
 }

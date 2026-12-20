@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { isOverPreviewPanel } from '../../utils/previewPanel';
-import { Folder, FolderMinus, FolderPlus, FolderSync, Info, RefreshCcw, X } from '@lucide/vue'
+import { Folder, FolderMinus, FolderPlus, FolderSync, Info, RefreshCcw, RotateCcw, X } from '@lucide/vue'
 
 import { computed, defineComponent, h, nextTick, onActivated, onDeactivated, reactive, ref, useTemplateRef, watch } from 'vue'
 import { useEventListener, watchDebounced } from '@vueuse/core'
@@ -56,7 +56,7 @@ const { deleteMods } = useModDelete()
 
 const { installMods, installFromZip, installFromFolder } = useModInstall()
 
-const { syncMods, unsyncMods } = useModSync()
+const { syncMods, unsyncMods, restoreEnabledModsFromGame } = useModSync()
 
 const route = useRoute()
 const router = useRouter()
@@ -703,7 +703,10 @@ function convertMods(mods: BD2ModExtended[]) {
                     :label="$t('modsTab.actions.syncMods')"
                     :icon="FolderSync"
                     @click="syncMods()"
-                    :actions="[{ label: t('modsTab.actions.syncModsAndRemoveUnmanaged'), icon: FolderSync, clicked: () => syncMods(true), disabled: modsStore.isSyncing }]"
+                    :actions="[
+                        { label: t('modsTab.actions.syncModsAndRemoveUnmanaged'), icon: FolderSync, clicked: () => syncMods(true), disabled: modsStore.isSyncing },
+                        { label: t('modsTab.actions.restoreEnabledModsFromGame'), icon: RotateCcw, clicked: restoreEnabledModsFromGame, disabled: modsStore.isSyncing },
+                    ]"
                 />
             </div>
         </div>
