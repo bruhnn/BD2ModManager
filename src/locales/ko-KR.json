@@ -421,6 +421,7 @@
             "addMod": "모드 추가",
             "installFromZip": "ZIP에서 설치",
             "installFromFolder": "폴더에서 설치",
+            "findMods": "Discord에서 모드 찾기",
             "openModsFolder": "모드 폴더 열기",
             "syncMods": "모드 동기화",
             "unsyncMods": "모드 동기화 해제",

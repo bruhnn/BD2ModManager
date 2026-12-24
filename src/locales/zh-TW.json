@@ -421,6 +421,7 @@
             "addMod": "新增模組",
             "installFromZip": "從 ZIP 安裝",
             "installFromFolder": "從資料夾安裝",
+            "findMods": "在 Discord 上尋找模組",
             "openModsFolder": "開啟模組資料夾",
             "syncMods": "同步模組",
             "unsyncMods": "取消同步模組",

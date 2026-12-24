@@ -7,7 +7,7 @@ import { storeToRefs } from 'pinia'
 import { useI18n } from 'vue-i18n'
 
 import { dirname } from '@tauri-apps/api/path'
-import { openUrl } from '../../utils/opener'
+import { openBrownDustXDiscord, openUrl } from '../../utils/opener'
 import { open } from '@tauri-apps/plugin-dialog'
 
 import { useSettingsStore, type Language, type LocatedGame } from '../../stores/settings'
@@ -123,7 +123,6 @@ async function handleLanguageSelected(language: string) {
 }
 
 const GITHUB_URL = 'https://github.com/bruhnn/BD2ModManager'
-const DISCORD_URL = 'https://discord.gg/B3Aqz6tDG2'
 // const KOFI_URL = 'https://ko-fi.com/bruhnn'
 // const AFDIAN_URL = 'https://afdian.com/a/bruhnn'
 </script>
@@ -157,7 +156,7 @@ const DISCORD_URL = 'https://discord.gg/B3Aqz6tDG2'
                     <RefinedGithub class="w-4 h-4 fill-text-primary" />
                     {{ $t('app.modals.welcome.chips.github') }}
                 </span>
-                <span @click="openUrl(DISCORD_URL)"
+                <span @click="openBrownDustXDiscord()"
                     class="text-sm flex items-center gap-1.5 text-text-primary bg-surface-card border border-border-default rounded-full px-3 py-1 hover:text-text-primary! hover:bg-state-hover! cursor-pointer transition-colors">
                     <DiscordIcon class="w-4 h-4 fill-text-primary" />
                     {{ $t('app.modals.welcome.chips.discord') }}

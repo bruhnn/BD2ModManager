@@ -9,7 +9,7 @@ import { useRoute, useRouter } from 'vue-router'
 
 import { listen } from '@tauri-apps/api/event'
 import { join } from '@tauri-apps/api/path'
-import { openPath } from '../../utils/opener'
+import { openBrownDustXDiscord, openPath } from '../../utils/opener'
 import { invoke } from '@tauri-apps/api/core'
 
 import { useModsStore, BD2Mod, BD2ModExtended } from '../../stores/mods'
@@ -505,6 +505,7 @@ watch(
 const addModMenuItems = computed(() => [
     { label: t('modsTab.actions.installFromZip'), clicked: installFromZip },
     { label: t('modsTab.actions.installFromFolder'), clicked: installFromFolder },
+    { label: t('modsTab.actions.findMods'), clicked: openBrownDustXDiscord },
 ])
 
 const AddModMenu = defineComponent({

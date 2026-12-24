@@ -421,6 +421,7 @@
             "addMod": "Adicionar Mod",
             "installFromZip": "Instalar do ZIP",
             "installFromFolder": "Instalar da Pasta",
+            "findMods": "Buscar mods no Discord",
             "openModsFolder": "Abrir Pasta de Mods",
             "syncMods": "Sincronizar Mods",
             "unsyncMods": "Dessincronizar Mods",
