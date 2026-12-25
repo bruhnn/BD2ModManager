@@ -421,6 +421,7 @@
             "addMod": "MODを追加",
             "installFromZip": "ZIPからインストール",
             "installFromFolder": "フォルダからインストール",
+            "findMods": "Discord で Mod を探す",
             "openModsFolder": "MODフォルダを開く",
             "syncMods": "MODを同期",
             "unsyncMods": "MODの同期を解除",

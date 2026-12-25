@@ -7,7 +7,7 @@ import { computed } from 'vue';
 import { PluginState, Status } from './types';
 import GithubIcon from '../../components/icons/GithubIcon.vue';
 import DiscordIcon from '../../components/icons/DiscordIcon.vue';
-import { openUrl } from '../../utils/opener';
+import { openBrownDustXDiscord } from '../../utils/opener';
 
 const props = defineProps<{
     label: string
@@ -89,7 +89,7 @@ const cantRemoveReason = computed(() =>
 
         <div class="flex items-center justify-end gap-1 whitespace-nowrap">
             <template v-if="label == 'BrownDustX'">
-                <Button variant="text" label="Discord" title="Discord" :icon="DiscordIcon" label-class="hidden @[60rem]:inline" @click="openUrl('https://discord.gg/B3Aqz6tDG2')"></Button>
+                <Button variant="text" label="Discord" title="Discord" :icon="DiscordIcon" label-class="hidden @[60rem]:inline" @click="openBrownDustXDiscord()"></Button>
             </template>
             <Button v-if="canCheckUpdate && !updateVersion" variant="text" :label="$t('modLoaderTab.actions.checkForUpdate')" :title="$t('modLoaderTab.actions.checkForUpdate')"
                 :icon="RefreshCw" :icon-class="{ 'animate-spin': checkingUpdate }" label-class="hidden @[60rem]:inline"

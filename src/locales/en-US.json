@@ -421,6 +421,7 @@
             "addMod": "Add Mod",
             "installFromZip": "Install from ZIP",
             "installFromFolder": "Install from Folder",
+            "findMods": "Find mods on Discord",
             "openModsFolder": "Open Mods Folder",
             "openGameFolder": "Open Game Folder",
             "openGameModsFolder": "Open Game Mods Folder",
