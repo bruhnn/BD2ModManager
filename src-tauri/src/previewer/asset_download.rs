@@ -78,6 +78,45 @@ pub async fn fetch(
     Err(failures.join("; "))
 }
 
+pub async fn fetch_quiet(
+    sources: &[(String, String)],
+    file: &str,
+    limit: usize,
+    verify: impl Fn(&[u8]) -> bool,
+) -> Result<Vec<u8>, String> {
+    let mut failures = Vec::new();
+
+    for (source, base) in sources {
+        match download_quiet(&format!("{base}{file}"), limit).await {
+            Ok(data) if verify(&data) => return Ok(data),
+            Ok(_) => failures.push(format!("{source}: verification failed")),
+            Err(error) => failures.push(format!("{source}: {error}")),
+        }
+    }
+
+    Err(failures.join("; "))
+}
+
+async fn download_quiet(url: &str, limit: usize) -> Result<Vec<u8>, String> {
+    let response = CLIENT
+        .get(url)
+        .send()
+        .await
+        .and_then(|r| r.error_for_status())
+        .map_err(describe)?;
+
+    if response.content_length().is_some_and(|total| total > limit as u64) {
+        return Err("file is too large".into());
+    }
+
+    let data = response.bytes().await.map_err(describe)?;
+    if data.len() > limit {
+        return Err("file is too large".into());
+    }
+
+    Ok(data.to_vec())
+}
+
 async fn download(app: &AppHandle, id: &str, url: &str, limit: usize) -> Result<Vec<u8>, String> {
     let mut response = CLIENT
         .get(url)

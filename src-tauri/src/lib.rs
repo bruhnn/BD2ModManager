@@ -371,6 +371,10 @@ pub fn run() {
             previewer::game_backgrounds::clear_game_background_cache,
             previewer::preview_audio::get_dating_audio,
             previewer::preview_audio::get_cutscene_audio,
+            previewer::offline_assets::get_offline_assets,
+            previewer::offline_assets::download_offline_assets,
+            previewer::offline_assets::cancel_offline_download,
+            previewer::offline_assets::delete_offline_assets,
             ])
         .run(context)
         .unwrap_or_else(|e| panic!("error while running tauri application: {e}"));
