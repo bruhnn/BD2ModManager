@@ -14,7 +14,7 @@ use crate::{
     utils::{commands::get_machine_id, misc::compare_versions},
 };
 
-const LATEST_URL: &str = "https://bd2mm.seladonia.cyou/v2/browndustx/latest";
+const LATEST_URL: &str = "https://bd2mm.irminia.com/v2/browndustx/latest";
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]

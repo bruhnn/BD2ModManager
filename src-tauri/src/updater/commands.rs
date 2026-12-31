@@ -24,7 +24,7 @@ mod portable {
 
     use crate::updater::commands::get_app_version;
 
-    const RELEASES_URL: &str = "https://bd2mm.seladonia.cyou/";
+    const RELEASES_URL: &str = "https://bd2mm.irminia.com/";
 
     #[derive(Debug, Deserialize)]
     struct GitHubRelease {

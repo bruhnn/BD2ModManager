@@ -132,7 +132,7 @@ function shuffle<T>(items: T[]) {
 async function fetchCredits() {
     try {
         const response = await fetch(
-            "https://bd2mm.seladonia.cyou/credits"
+            "https://bd2mm.irminia.com/credits"
         )
 
         if (!response.ok) {
