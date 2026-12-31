@@ -1,5 +1,5 @@
 {
-    "version": "0.0.37",
+    "version": "0.0.38",
     "characters": [
         {
             "id": "000708",
@@ -4575,7 +4575,7 @@
             "costume_name": {
                 "en": "Anvil of Creation",
                 "cn": "创造铁砧",
-                "jp": "想像の金床",
+                "jp": "創造の金床",
                 "tw": "創造的鐵砧",
                 "kr": "창조의 모루"
             },
@@ -8035,6 +8035,80 @@
                 "head_image": "icon_char068092_243.png",
                 "character_image": "illust_inven_char068092_237.png",
                 "skill_image": "illust_skill_char068092_237.png"
+            }
+        },
+        {
+            "id": "003393",
+            "character": "Nebris",
+            "costume": "Wistful Heart",
+            "is_collab": false,
+            "cutscene": true,
+            "standing": true,
+            "dating_id": null,
+            "character_image": "illust_inven_char003393_241.png",
+            "skill_preview_image": "illust_skill_char003393_241.png",
+            "release_date": "2026-12-31",
+            "gender": "female",
+            "costume_id": "003393",
+            "character_id": 33,
+            "character_name": {
+                "en": "Nebris",
+                "cn": "内布利斯",
+                "jp": "ネブリス",
+                "tw": "內布利斯",
+                "kr": "네브리스"
+            },
+            "costume_name": {
+                "en": "Wistful Heart",
+                "cn": "缱绻旧忆",
+                "jp": "大切な記憶",
+                "tw": "眷戀的回憶",
+                "kr": "애틋한 기억"
+            },
+            "skin_type": "gluring",
+            "grade": 5,
+            "element": "wind",
+            "assets": {
+                "head_image": "icon_char003393_247.png",
+                "character_image": "illust_inven_char003393_241.png",
+                "skill_image": "illust_skill_char003393_241.png"
+            }
+        },
+        {
+            "id": "060707",
+            "character": "Rafina",
+            "costume": "Geared Patroller",
+            "is_collab": false,
+            "cutscene": true,
+            "standing": true,
+            "dating_id": null,
+            "character_image": "illust_inven_char060707_243.png",
+            "skill_preview_image": "illust_skill_char060707_243.png",
+            "release_date": "2026-12-31",
+            "gender": "female",
+            "costume_id": "060707",
+            "character_id": 607,
+            "character_name": {
+                "en": "Rafina",
+                "cn": "拉菲娜",
+                "jp": "ラフィーナ",
+                "tw": "拉菲娜",
+                "kr": "라피나"
+            },
+            "costume_name": {
+                "en": "Geared Patroller",
+                "cn": "巡逻战甲",
+                "jp": "パトロール・ギア",
+                "tw": "巡邏裝甲",
+                "kr": "패트롤 기어"
+            },
+            "skin_type": "normal",
+            "grade": 5,
+            "element": "water",
+            "assets": {
+                "head_image": "icon_char060707_249.png",
+                "character_image": "illust_inven_char060707_243.png",
+                "skill_image": "illust_skill_char060707_243.png"
             }
         }
     ],

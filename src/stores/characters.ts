@@ -23,7 +23,7 @@ export interface Character {
     character_id: Int16Array,
     character_name: { [Lang in Language]: string }
     costume_name: { [Lang in Language]: string }
-    skin_type: "normal" | "special" | "prestige"
+    skin_type: "normal" | "special" | "prestige" | "gluring"
     grade: number
     element: "dark" | "light" | "water" | "fire" | "wind"
 }
