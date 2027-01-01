@@ -25,6 +25,15 @@ type Release = {
 
 const versions: Release[] = [
     {
+        version: '4.5.3',
+        highlights: [],
+        changelog: [
+            'whatsNew.release453.chinaConnection',
+            'whatsNew.release453.newCharacters',
+            'whatsNew.release453.findMods'
+        ]
+    },
+    {
         version: '4.5.2',
         highlights: [],
         changelog: [

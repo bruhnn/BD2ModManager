@@ -5,6 +5,11 @@
         "versionEnd": "{version} の更新情報はここまで",
         "changelog": "変更履歴",
         "allReleases": "すべてのリリース",
+        "release453": {
+            "chinaConnection": "中国でアップデートの確認、有効化、オンライン機能が動作しない問題を修正しました。",
+            "newCharacters": "ラフィーナ - パトロール・ギアとネブリス - 大切な記憶を追加しました。",
+            "findMods": "「MODを追加」メニューに「Discord で Mod を探す」を追加しました(issue #139)。"
+        },
         "release452": {
             "restoreMods": "「MODを同期」メニューに「ゲームから有効なMODを復元」を追加しました。Windowsの再インストールなどでプロファイルが消えた場合に、ゲームフォルダーに残っているMODを有効にします(issue #136)。",
             "missingModsFolder": "MODフォルダーが見つからないと起動時にクラッシュする問題を修正しました(issue #135)。",

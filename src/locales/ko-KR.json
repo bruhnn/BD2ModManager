@@ -5,6 +5,11 @@
         "versionEnd": "{version} 업데이트 내용 끝",
         "changelog": "변경 사항",
         "allReleases": "모든 릴리스",
+        "release453": {
+            "chinaConnection": "중국에서 업데이트 확인, 활성화, 온라인 기능이 작동하지 않던 문제를 수정했습니다.",
+            "newCharacters": "라피나 - 패트롤 기어와 네브리스 - 애틋한 기억을 추가했습니다.",
+            "findMods": "'모드 추가' 메뉴에 'Discord에서 모드 찾기'를 추가했습니다 (issue #139)."
+        },
         "release452": {
             "restoreMods": "'모드 동기화' 메뉴에 '게임에서 활성화된 모드 복원'을 추가했습니다. Windows 재설치 등으로 프로필이 사라졌을 때 게임 폴더에 남아 있는 모드를 활성화합니다 (issue #136).",
             "missingModsFolder": "모드 폴더를 찾을 수 없을 때 시작 시 앱이 강제 종료되는 문제를 수정했습니다 (issue #135).",

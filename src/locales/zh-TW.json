@@ -5,6 +5,11 @@
         "versionEnd": "{version} 版本結束",
         "changelog": "更新紀錄",
         "allReleases": "所有版本",
+        "release453": {
+            "chinaConnection": "修正了在中國無法檢查更新、啟用和使用線上功能的問題。",
+            "newCharacters": "新增拉菲娜 - 巡邏裝甲和內布利斯 - 眷戀的回憶。",
+            "findMods": "在「新增模組」選單中新增了「在 Discord 上尋找模組」（issue #139）。"
+        },
         "release452": {
             "restoreMods": "在「同步模組」選單中新增了「從遊戲還原已啟用的模組」。如果設定檔遺失（例如重灌 Windows 後），它會啟用仍在遊戲資料夾中的模組（issue #136）。",
             "missingModsFolder": "修正了找不到模組資料夾時啟動當機的問題（issue #135）。",

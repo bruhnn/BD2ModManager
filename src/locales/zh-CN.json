@@ -5,6 +5,11 @@
         "versionEnd": "{version} 版本结束",
         "changelog": "更新日志",
         "allReleases": "所有版本",
+        "release453": {
+            "chinaConnection": "修复了在中国无法检查更新、激活和使用在线功能的问题。",
+            "newCharacters": "新增拉菲娜 - 巡逻战甲和内布利斯 - 缱绻旧忆。",
+            "findMods": "在“添加模组”菜单中新增了“在 Discord 上查找模组”（issue #139）。"
+        },
         "release452": {
             "restoreMods": "在“同步模组”菜单中新增了“从游戏恢复已启用的模组”。如果配置文件丢失（例如重装 Windows 后），它会启用仍在游戏文件夹中的模组（issue #136）。",
             "missingModsFolder": "修复了找不到模组文件夹时启动崩溃的问题（issue #135）。",

@@ -5,6 +5,11 @@
         "versionEnd": "End of {version}",
         "changelog": "Changelog",
         "allReleases": "All releases",
+        "release453": {
+            "chinaConnection": "Fixed update checks, activation and online features not working in China.",
+            "newCharacters": "Added Rafina - Geared Patroller and Nebris - Wistful Heart.",
+            "findMods": "Added \"Find mods on Discord\" to the Add Mod menu (issue #139)."
+        },
         "release452": {
             "restoreMods": "Added \"Restore Enabled Mods from Game\" to the Sync Mods menu. If your profiles were lost, for example after reinstalling Windows, it enables the mods that are still in the game folder (issue #136).",
             "missingModsFolder": "Fixed a crash on startup when the mods folder is not found (issue #135).",
